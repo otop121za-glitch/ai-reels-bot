@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 import anthropic
-from . import config, trends, pipeline, facebook
+from . import config, trends, pipeline, facebook, llm_gemini
 
 MAX_TURNS = 25
 
@@ -79,14 +79,20 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
     work = config.WORK_DIR / job_id
     work.mkdir(parents=True, exist_ok=True)
     k = config.ANTHROPIC_API_KEY
-    if not k:
-        log("❌ ยังไม่ได้ใส่คีย์ Claude (ANTHROPICAPIKEY) ใน GitHub Secrets")
+    provider = "claude" if k else ("gemini" if config.GEMINI_API_KEY else None)
+    if not provider:
+        log("❌ ยังไม่ได้ใส่คีย์ AI — ใส่ GEMINIAPIKEY (ฟรี) หรือ ANTHROPICAPIKEY ใน GitHub Secrets")
         job.update(status="error")
-        _summary("## ❌ ยังไม่ได้ใส่คีย์ Claude")
+        _summary("## ❌ ยังไม่ได้ใส่คีย์ AI (GEMINIAPIKEY หรือ ANTHROPICAPIKEY)")
         return job
-    log(f"🔑 คีย์ Claude: ขึ้นต้นด้วย {k[:7]}… ยาว {len(k)} ตัวอักษร"
-        + ("" if k.startswith("sk-ant-") else " ⚠️ รูปแบบไม่ถูกต้อง (ควรขึ้นต้นด้วย sk-ant-)"))
-    client = anthropic.Anthropic(api_key=k)
+    if provider == "claude":
+        log(f"🔑 ใช้ Claude: คีย์ขึ้นต้นด้วย {k[:7]}… ยาว {len(k)} ตัวอักษร"
+            + ("" if k.startswith("sk-ant-") else " ⚠️ รูปแบบไม่ถูกต้อง (ควรขึ้นต้นด้วย sk-ant-)"))
+        client = anthropic.Anthropic(api_key=k)
+    else:
+        g = config.GEMINI_API_KEY
+        log(f"🔑 ใช้ Google Gemini (ฟรี): คีย์ขึ้นต้นด้วย {g[:4]}… ยาว {len(g)} ตัวอักษร"
+            + ("" if g.startswith("AIza") else " ⚠️ รูปแบบไม่คุ้น (คีย์ Gemini มักขึ้นต้นด้วย AIza)"))
     state = {"video": None, "script": None, "published": None, "attempts": 0}
 
     _summary(f"# 🤖 AI Reels Agent — {datetime.now():%d/%m/%Y %H:%M}\n")
@@ -130,7 +136,14 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         raise ValueError(f"ไม่รู้จักเครื่องมือ {name}")
 
     try:
-        for _ in range(MAX_TURNS):
+        if provider == "gemini":
+            done = llm_gemini.loop(SYSTEM, TOOLS, task, tool, log, MAX_TURNS)
+            if done is not None:
+                log(f"🏁 จบงาน: {done}")
+                _summary(f"\n## 🏁 สรุป\n{done}")
+            else:
+                log("⏱️ ครบจำนวนรอบสูงสุด หยุดงาน")
+        for _ in range(MAX_TURNS if provider == "claude" else 0):
             resp = client.messages.create(model=config.CLAUDE_MODEL, max_tokens=8000,
                                           system=SYSTEM, tools=TOOLS, messages=messages)
             messages.append({"role": "assistant", "content": resp.content})
@@ -165,7 +178,8 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 continue
             messages.append({"role": "user", "content": results})
         else:
-            log("⏱️ ครบจำนวนรอบสูงสุด หยุดงาน")
+            if provider == "claude":
+                log("⏱️ ครบจำนวนรอบสูงสุด หยุดงาน")
 
         if not state["video"]:
             raise RuntimeError("agent จบงานโดยไม่ได้สร้างคลิป")

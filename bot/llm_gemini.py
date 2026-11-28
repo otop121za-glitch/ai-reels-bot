@@ -1,0 +1,111 @@
+"""Google Gemini (ใช้ฟรี) สำหรับ AI agent: function calling + ค้นข้อมูลด้วย Google Search"""
+import json
+import time
+import requests
+from . import config
+
+API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# ลองตามลำดับ ถ้ารุ่นไหนไม่มี/หมดโควตา จะข้ามไปรุ่นถัดไป
+MODELS = [m for m in [config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3-flash-preview",
+                      "gemini-flash-lite-latest", "gemini-3.1-flash-lite"] if m]
+
+
+def _schema(s: dict) -> dict:
+    """แปลง JSON schema แบบ Claude -> แบบ Gemini"""
+    out = {"type": s.get("type", "string").upper()}
+    if "description" in s:
+        out["description"] = s["description"]
+    if "enum" in s:
+        out["enum"] = s["enum"]
+    if "properties" in s:
+        out["properties"] = {k: _schema(v) for k, v in s["properties"].items()}
+        if s.get("required"):
+            out["required"] = s["required"]
+    if "items" in s:
+        out["items"] = _schema(s["items"])
+    return out
+
+
+def _post(body: dict, state: dict) -> dict:
+    last = None
+    for model in MODELS[state.get("mi", 0):]:
+        for attempt in range(4):
+            r = requests.post(API.format(model=model), json=body, timeout=180,
+                              headers={"x-goog-api-key": config.GEMINI_API_KEY})
+            if r.status_code == 200:
+                state["model"] = model
+                return r.json()
+            last = f"{model}: HTTP {r.status_code} {r.text[:300]}"
+            if r.status_code in (429, 500, 503):  # โควตา/เซิร์ฟเวอร์ยุ่ง รอแล้วลองใหม่
+                time.sleep(10 * (attempt + 1))
+                continue
+            break  # 404/400 -> ลองรุ่นถัดไป
+        state["mi"] = MODELS.index(model) + 1
+        print(f"[gemini] เปลี่ยนรุ่น: {last}", flush=True)
+    raise RuntimeError(f"Gemini ใช้ไม่ได้: {last}")
+
+
+def research(query: str) -> dict:
+    """ค้นข้อมูลด้วย Google Search ผ่าน Gemini แล้วสรุปพร้อมแหล่งที่มา"""
+    body = {"contents": [{"role": "user", "parts": [{"text":
+            f"ค้นข้อมูลล่าสุดที่ถูกต้องเกี่ยวกับ: {query}\nสรุปข้อเท็จจริงสำคัญเป็นข้อๆ ภาษาไทย พร้อมตัวเลขที่ยืนยันได้"}]}],
+            "tools": [{"google_search": {}}]}
+    data = _post(body, {})
+    cand = data["candidates"][0]
+    text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
+    chunks = cand.get("groundingMetadata", {}).get("groundingChunks", [])
+    sources = [c["web"].get("title", "") + " " + c["web"].get("uri", "") for c in chunks if "web" in c][:6]
+    return {"facts": text[:4000], "sources": sources}
+
+
+def loop(system: str, tools: list[dict], task: str, tool_fn, log, max_turns: int) -> str | None:
+    decls = [{"name": t["name"], "description": t["description"], "parameters": _schema(t["input_schema"])}
+             for t in tools if "input_schema" in t]
+    decls.append({"name": "web_search", "description": "ค้นข้อมูลจริงบน Google เพื่อเช็กข้อเท็จจริง",
+                  "parameters": {"type": "OBJECT", "required": ["query"],
+                                 "properties": {"query": {"type": "STRING"}}}})
+    contents = [{"role": "user", "parts": [{"text": task}]}]
+    state: dict = {}
+    for _ in range(max_turns):
+        data = _post({"systemInstruction": {"parts": [{"text": system}]}, "contents": contents,
+                      "tools": [{"functionDeclarations": decls}],
+                      "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8192}}, state)
+        if "model" in state and not state.get("announced"):
+            log(f"🧠 ใช้ Gemini รุ่น {state['model']} (ฟรี)")
+            state["announced"] = True
+        cand = (data.get("candidates") or [{}])[0]
+        parts = cand.get("content", {}).get("parts", [])
+        if not parts:
+            contents.append({"role": "user", "parts": [{"text": "ทำขั้นต่อไป หรือเรียก finish ถ้าเสร็จแล้ว"}]})
+            continue
+        contents.append({"role": "model", "parts": parts})  # เก็บทั้งหมด (รวม thoughtSignature)
+        responses, done = [], None
+        for p in parts:
+            if p.get("text", "").strip() and not p.get("thought"):
+                log(f"💭 {p['text'].strip()}")
+            fc = p.get("functionCall")
+            if not fc:
+                continue
+            name, args = fc["name"], fc.get("args", {}) or {}
+            if name == "finish":
+                done = args.get("summary", "")
+                responses.append({"functionResponse": {"name": name, "response": {"result": "ok"}}})
+                continue
+            if name == "web_search":
+                log(f"🔎 ค้นเว็บ: {args.get('query', '')}")
+            else:
+                log(f"🛠️ ใช้เครื่องมือ: {name}")
+            try:
+                out = research(args.get("query", "")) if name == "web_search" else tool_fn(name, args)
+                resp = {"result": json.loads(json.dumps(out, ensure_ascii=False, default=str))}
+            except Exception as e:
+                log(f"⚠️ {name} ผิดพลาด: {e}")
+                resp = {"error": str(e)[:1000]}
+            responses.append({"functionResponse": {"name": name, "response": resp}})
+        if done is not None:
+            return done
+        if responses:
+            contents.append({"role": "user", "parts": responses})
+        else:
+            contents.append({"role": "user", "parts": [{"text": "ทำขั้นต่อไปด้วยการเรียกเครื่องมือ หรือ finish ถ้าเสร็จแล้ว"}]})
+    return None
