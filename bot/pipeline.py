@@ -64,7 +64,10 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     mood = sc.get("music_mood", "chill")
     _log(job, f"🎵 เพลง: {Path(music).name if music else 'แต่งใหม่ อารมณ์ ' + mood} + เสียงเอฟเฟกต์")
     editor.assemble(scene_files, durs, narration, ass, final, work, music, mood, fx_times)
-    caption = f"{sc.get('caption', '')}\n\n{' '.join(sc.get('hashtags', []))}".strip()
+    cap = sc.get("caption", "").strip()
+    tags = ["#" + str(h).strip().lstrip("#").replace(" ", "") for h in sc.get("hashtags", []) if str(h).strip()]
+    tags = [h for h in dict.fromkeys(tags) if h not in cap]
+    caption = (cap + ("\n\n" + " ".join(tags) if tags else "")).strip()
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),
             "caption": caption, "duration": round(t, 1)}

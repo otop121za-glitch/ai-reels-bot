@@ -75,12 +75,17 @@ def wikipedia(query: str) -> dict:
     return {}
 
 
+_GOOGLE = {"ok": True}
+
+
 def research(query: str) -> dict:
     """ค้นข้อมูลด้วย Google Search ผ่าน Gemini -> สำรองด้วย Wikipedia"""
-    try:
-        return _google(query)
-    except Exception as e:
-        print(f"[research] Google Search ใช้ไม่ได้ ({str(e)[:80]}) -> ใช้ Wikipedia", flush=True)
+    if _GOOGLE["ok"]:
+        try:
+            return _google(query)
+        except Exception as e:
+            _GOOGLE["ok"] = False  # โควตาหมด: รอบนี้ใช้ Wikipedia ไปเลย ไม่ต้องเสียเวลาลองซ้ำ
+            print(f"[research] Google Search ใช้ไม่ได้ ({str(e)[:80]}) -> ใช้ Wikipedia", flush=True)
     w = wikipedia(query)
     if not w:
         raise RuntimeError("ค้นไม่เจอทั้ง Google และ Wikipedia — ลองคำค้นที่สั้นลง/กว้างขึ้น หรือเปลี่ยนหัวข้อ")
