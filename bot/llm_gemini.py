@@ -26,10 +26,11 @@ def _schema(s: dict) -> dict:
     return out
 
 
-def _post(body: dict, state: dict) -> dict:
+def _post(body: dict, state: dict, fast: bool = False) -> dict:
     last = None
-    for model in MODELS[state.get("mi", 0):]:
-        for attempt in range(4):
+    models = MODELS[state.get("mi", 0):]
+    for model in (models[:2] if fast else models):
+        for attempt in range(1 if fast else 4):
             r = requests.post(API.format(model=model), json=body, timeout=180,
                               headers={"x-goog-api-key": config.GEMINI_API_KEY})
             if r.status_code == 200:
@@ -37,7 +38,7 @@ def _post(body: dict, state: dict) -> dict:
                 return r.json()
             last = f"{model}: HTTP {r.status_code} {r.text[:300]}"
             if r.status_code in (429, 500, 503):  # โควตา/เซิร์ฟเวอร์ยุ่ง รอแล้วลองใหม่
-                time.sleep(10 * (attempt + 1))
+                time.sleep(2 if fast else 8 * (attempt + 1))
                 continue
             break  # 404/400 -> ลองรุ่นถัดไป
         state["mi"] = MODELS.index(model) + 1
@@ -45,12 +46,45 @@ def _post(body: dict, state: dict) -> dict:
     raise RuntimeError(f"Gemini ใช้ไม่ได้: {last}")
 
 
+def wikipedia(query: str) -> dict:
+    """แหล่งข้อมูลสำรอง ฟรี ไม่มีโควตา: Wikipedia ภาษาไทย แล้วค่อยภาษาอังกฤษ"""
+    ua = {"User-Agent": "ai-reels-bot/1.0 (educational short videos)"}
+    for lang in ("th", "en"):
+        api = f"https://{lang}.wikipedia.org/w/api.php"
+        r = requests.get(api, headers=ua, timeout=20, params={
+            "action": "query", "list": "search", "srsearch": query, "srlimit": 3, "format": "json"})
+        hits = r.json().get("query", {}).get("search", [])
+        if not hits:
+            continue
+        titles = "|".join(h["title"] for h in hits[:2])
+        r = requests.get(api, headers=ua, timeout=20, params={
+            "action": "query", "prop": "extracts", "explaintext": 1, "exchars": 2500,
+            "titles": titles, "format": "json"})
+        pages = r.json().get("query", {}).get("pages", {}).values()
+        facts = "\n\n".join(f"[{p['title']}]\n{p.get('extract', '')}" for p in pages if p.get("extract"))
+        if facts.strip():
+            return {"facts": facts[:5000], "sources": [
+                f"https://{lang}.wikipedia.org/wiki/{p['title'].replace(' ', '_')}" for p in pages]}
+    return {}
+
+
 def research(query: str) -> dict:
-    """ค้นข้อมูลด้วย Google Search ผ่าน Gemini แล้วสรุปพร้อมแหล่งที่มา"""
+    """ค้นข้อมูลด้วย Google Search ผ่าน Gemini -> สำรองด้วย Wikipedia"""
+    try:
+        return _google(query)
+    except Exception as e:
+        print(f"[research] Google Search ใช้ไม่ได้ ({str(e)[:80]}) -> ใช้ Wikipedia", flush=True)
+    w = wikipedia(query)
+    if not w:
+        raise RuntimeError("ค้นไม่เจอทั้ง Google และ Wikipedia — ลองคำค้นที่สั้นลง/กว้างขึ้น หรือเปลี่ยนหัวข้อ")
+    return w
+
+
+def _google(query: str) -> dict:
     body = {"contents": [{"role": "user", "parts": [{"text":
             f"ค้นข้อมูลล่าสุดที่ถูกต้องเกี่ยวกับ: {query}\nสรุปข้อเท็จจริงสำคัญเป็นข้อๆ ภาษาไทย พร้อมตัวเลขที่ยืนยันได้"}]}],
             "tools": [{"google_search": {}}]}
-    data = _post(body, {})
+    data = _post(body, {}, fast=True)
     cand = data["candidates"][0]
     text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
     chunks = cand.get("groundingMetadata", {}).get("groundingChunks", [])
@@ -96,7 +130,7 @@ def loop(system: str, tools: list[dict], task: str, tool_fn, log, max_turns: int
             else:
                 log(f"🛠️ ใช้เครื่องมือ: {name}")
             try:
-                out = research(args.get("query", "")) if name == "web_search" else tool_fn(name, args)
+                out = tool_fn("web_search", args) if name == "web_search" else tool_fn(name, args)
                 resp = {"result": json.loads(json.dumps(out, ensure_ascii=False, default=str))}
             except Exception as e:
                 log(f"⚠️ {name} ผิดพลาด: {e}")

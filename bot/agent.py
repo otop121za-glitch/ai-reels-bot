@@ -17,6 +17,8 @@ SYSTEM = """คุณคือ "น้องรีล" AI agent ผู้ดู�
 1. get_trends + get_history เลือกหัวข้อที่กำลังเป็นกระแส ทำเป็นสาระได้ ไม่ซ้ำของเดิม
    หลีกเลี่ยง: การเมืองเชิงชี้นำ ดราม่าตัวบุคคล ข่าวอาชญากรรม/ความตาย การพนัน ข้อมูลการแพทย์เสี่ยง
 2. web_search ค้นข้อมูลจริงอย่างน้อย 2 ครั้ง เพื่อเช็กข้อเท็จจริงก่อนเขียน ห้ามแต่งตัวเลข
+   ใช้เฉพาะข้อมูลที่ค้นเจอ ถ้าค้นหัวข้อไหนไม่เจอ ให้เปลี่ยนหัวข้อ ห้ามเขียนจากความจำ
+   ใส่ลิงก์แหล่งข้อมูลใน sources ของ make_video
 3. เขียนบทแบบมืออาชีพ 10-14 ฉาก รวม 50-75 วินาที
    เสียงพากย์ไทยพูดราว 9 ตัวอักษร/วินาที -> บทรวมทั้งหมด 500-650 ตัวอักษร, ฉากละ 40-60 ตัวอักษร
    โครง: hook ช็อก/สงสัย (ฉาก 1) -> ปูเรื่อง -> ข้อมูลน่าทึ่ง 3-5 ข้อ -> หักมุม/สรุปที่จำง่าย -> ชวนติดตาม
@@ -92,8 +94,8 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
     else:
         g = config.GEMINI_API_KEY
         log(f"🔑 ใช้ Google Gemini (ฟรี): คีย์ขึ้นต้นด้วย {g[:4]}… ยาว {len(g)} ตัวอักษร"
-            + ("" if g.startswith("AIza") else " ⚠️ รูปแบบไม่คุ้น (คีย์ Gemini มักขึ้นต้นด้วย AIza)"))
-    state = {"video": None, "script": None, "published": None, "attempts": 0}
+            )
+    state = {"video": None, "script": None, "published": None, "attempts": 0, "sources": []}
 
     _summary(f"# 🤖 AI Reels Agent — {datetime.now():%d/%m/%Y %H:%M}\n")
     task = f"หัวข้อที่เจ้าของเพจกำหนด: {topic}" if topic else "ให้เลือกหัวข้อจากเทรนด์เอง"
@@ -102,6 +104,11 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
     log(f"🚀 เริ่มงาน — {task.replace(chr(10), ' | ')}")
 
     def tool(name: str, inp: dict):
+        if name == "web_search":  # ใช้กับ Gemini (Claude มี web_search ในตัว)
+            res = llm_gemini.research(inp.get("query", ""))
+            state["sources"] += res.get("sources", [])
+            log(f"📚 ได้ข้อมูลจาก {len(res.get('sources', []))} แหล่ง")
+            return res
         if name == "get_trends":
             t = trends.get_trends()
             log(f"📈 ได้เทรนด์ {len(t)} หัวข้อ: " + ", ".join(x["title"] for x in t[:8]))
@@ -109,6 +116,9 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         if name == "get_history":
             return [h.get("topic") for h in pipeline.load_history()][-40:]
         if name == "make_video":
+            if provider == "gemini" and not state["sources"]:
+                return {"error": "ห้ามทำคลิปโดยไม่มีข้อมูลยืนยัน: ต้อง web_search สำเร็จก่อนอย่างน้อย 1 ครั้ง "
+                                 "ถ้าค้นหัวข้อนี้ไม่เจอ ให้เปลี่ยนไปหัวข้ออื่นที่ค้นเจอ"}
             state["attempts"] += 1
             if state["attempts"] > 3:
                 return {"error": "ทำคลิปครบ 3 ครั้งแล้ว ให้ใช้คลิปล่าสุดหรือ finish"}
@@ -117,7 +127,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 log(f"   {i}. {s['text']}")
             _summary(f"## 📝 {inp['title']}\n**หัวข้อ:** {inp['topic']}\n\n" +
                      "\n".join(f"{i}. {s['text']}" for i, s in enumerate(inp['scenes'], 1)) +
-                     ("\n\n**แหล่งข้อมูล:** " + " · ".join(inp.get("sources", [])) if inp.get("sources") else ""))
+                     ("\n\n**แหล่งข้อมูล:** " + " · ".join((inp.get("sources") or state["sources"])[:6]) if (inp.get("sources") or state["sources"]) else ""))
             res = pipeline.produce_video(job, inp, work, f"{job_id}-v{state['attempts']}")
             res["topic"] = inp["topic"]
             state.update(video=res, script=inp)
