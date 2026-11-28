@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Reels Bot</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --tx:#e8eaf0; --mut:#8b93a7; --ac:#4f8cff; --ok:#33c481; --err:#ff5d5d; }
+  * { box-sizing:border-box } body { margin:0; font-family:system-ui,"Noto Sans Thai",sans-serif; background:var(--bg); color:var(--tx); }
+  header { padding:18px 20px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+  h1 { font-size:20px; margin:0 } .pill { font-size:12px; padding:3px 8px; border-radius:99px; border:1px solid var(--line); color:var(--mut) }
+  .pill.on { color:var(--ok); border-color:var(--ok) } .pill.off { color:var(--err); border-color:var(--err) }
+  main { max-width:1100px; margin:auto; padding:20px; display:grid; gap:18px; grid-template-columns:1fr 1fr }
+  @media (max-width:800px){ main{ grid-template-columns:1fr } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px }
+  h2 { font-size:15px; margin:0 0 12px } .full { grid-column:1/-1 }
+  input,textarea { width:100%; background:#0b0d11; color:var(--tx); border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit }
+  button { background:var(--ac); color:#fff; border:0; border-radius:8px; padding:10px 14px; font:inherit; cursor:pointer }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--tx) } button:disabled{ opacity:.5 }
+  .row { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap }
+  .trend { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px }
+  .trend small { color:var(--mut) } .log { font-family:ui-monospace,monospace; font-size:12px; color:var(--mut); white-space:pre-wrap; max-height:220px; overflow:auto }
+  .job { border-top:1px solid var(--line); padding:10px 0 } .st-running{color:var(--ac)} .st-done{color:var(--ok)} .st-error{color:var(--err)}
+  .vids { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px }
+  video { width:100%; aspect-ratio:9/16; background:#000; border-radius:8px }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 AI Reels Bot</h1>
+  <span id="keys"></span>
+</header>
+<main>
+  <section>
+    <h2>สร้างคลิปใหม่</h2>
+    <input id="topic" placeholder="หัวข้อ (เว้นว่าง = ให้ AI เลือกจากเทรนด์เอง)">
+    <div class="row">
+      <label><input type="checkbox" id="publish" style="width:auto"> โพสต์ลง Reels ทันทีเมื่อเสร็จ</label>
+    </div>
+    <div class="row"><button id="go" onclick="run()">▶ เริ่มทำคลิป</button></div>
+    <p id="sched" style="color:var(--mut);font-size:13px"></p>
+  </section>
+
+  <section>
+    <h2>เทรนด์ตอนนี้ <button class="ghost" style="padding:4px 10px;float:right" onclick="loadTrends()">รีเฟรช</button></h2>
+    <div id="trends" style="max-height:260px;overflow:auto">กำลังโหลด...</div>
+  </section>
+
+  <section class="full">
+    <h2>งานที่กำลังทำ</h2>
+    <div id="jobs"><small style="color:var(--mut)">ยังไม่มีงาน</small></div>
+  </section>
+
+  <section class="full">
+    <h2>คลิปที่ทำแล้ว</h2>
+    <div id="vids" class="vids"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(url, body){ const r = await fetch(url, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {}); if(!r.ok) throw new Error(await r.text()); return r.json(); }
+
+async function loadConfig(){
+  const c = await api('/api/config');
+  $('keys').innerHTML = Object.entries(c.keys).map(([k,v]) => `<span class="pill ${v?'on':'off'}">${k}</span>`).join(' ');
+  $('sched').textContent = c.schedule.length ? `ตั้งเวลาอัตโนมัติ: ${c.schedule.join(', ')} น. (${c.auto_publish ? 'โพสต์เอง' : 'รอตรวจก่อนโพสต์'})` : 'ยังไม่ได้ตั้งเวลาอัตโนมัติ (SCHEDULE_HOURS ใน .env)';
+}
+async function loadTrends(){
+  $('trends').textContent = 'กำลังโหลด...';
+  try {
+    const t = await api('/api/trends');
+    $('trends').innerHTML = t.map(x => `<div class="trend"><div>${esc(x.title)}<br><small>${esc(x.source)} · ${esc(x.traffic)}</small></div><button class="ghost" onclick='useTopic(${JSON.stringify(x.title)})'>ใช้</button></div>`).join('') || 'ไม่มีข้อมูล';
+  } catch(e){ $('trends').textContent = 'โหลดไม่ได้: ' + e.message; }
+}
+function useTopic(t){ $('topic').value = t; window.scrollTo({top:0, behavior:'smooth'}); }
+async function run(){
+  $('go').disabled = true;
+  try { await api('/api/run', {topic: $('topic').value.trim(), publish: $('publish').checked}); $('topic').value=''; }
+  catch(e){ alert(e.message); }
+  $('go').disabled = false; loadJobs();
+}
+async function loadJobs(){
+  const j = await api('/api/jobs');
+  if (j.length) $('jobs').innerHTML = j.slice(0,5).map(x => `<div class="job"><b class="st-${x.status}">● ${x.status}</b> ${esc(x.id)}<div class="log">${esc(x.log.join('\n'))}</div></div>`).join('');
+  if (j.some(x => x.status==='running')) setTimeout(loadJobs, 3000); else loadVids();
+}
+async function loadVids(){
+  const h = await api('/api/history');
+  $('vids').innerHTML = h.map((v,i) => `<div>
+    <video src="/videos/${encodeURIComponent(v.video)}" controls preload="metadata"></video>
+    <b>${esc(v.title)}</b><br><small style="color:var(--mut)">${esc(v.topic)} · ${v.duration}s</small>
+    <textarea id="cap${i}" rows="3" style="margin-top:6px">${esc(v.caption)}</textarea>
+    <div class="row">${v.facebook ? '<span class="pill on">โพสต์แล้ว</span>' : `<button onclick="pub(${i}, ${JSON.stringify(v.video).replace(/"/g,'&quot;')})">โพสต์ลง Reels</button>`}</div>
+  </div>`).join('') || '<small style="color:var(--mut)">ยังไม่มีคลิป</small>';
+}
+async function pub(i, video){
+  if(!confirm('โพสต์คลิปนี้ลง Facebook Reels?')) return;
+  try { const r = await api('/api/publish', {video, caption: $('cap'+i).value}); alert('โพสต์แล้ว video_id: ' + r.video_id); }
+  catch(e){ alert('โพสต์ไม่สำเร็จ: ' + e.message); }
+}
+loadConfig(); loadTrends(); loadJobs(); loadVids();
+</script>
+</body>
+</html>

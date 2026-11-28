@@ -1,0 +1,51 @@
+"""อัปโหลดลง Facebook Page Reels ผ่าน Reels Publishing API (start -> upload -> finish)"""
+import time
+from pathlib import Path
+import requests
+from . import config
+
+
+def _graph(path: str) -> str:
+    return f"https://graph.facebook.com/{config.FB_API_VERSION}/{path}"
+
+
+def publish_reel(video: Path, description: str, state: str = "PUBLISHED") -> dict:
+    if not (config.FB_PAGE_ID and config.FB_PAGE_TOKEN):
+        raise RuntimeError("ยังไม่ได้ตั้ง FB_PAGE_ID / FB_PAGE_TOKEN ในไฟล์ .env")
+    token = config.FB_PAGE_TOKEN
+
+    # 1) เริ่ม session
+    r = requests.post(_graph(f"{config.FB_PAGE_ID}/video_reels"),
+                      json={"upload_phase": "start", "access_token": token}, timeout=30)
+    r.raise_for_status()
+    video_id = r.json()["video_id"]
+
+    # 2) อัปโหลดไฟล์ไปที่ rupload.facebook.com
+    size = video.stat().st_size
+    with open(video, "rb") as f:
+        r = requests.post(
+            f"https://rupload.facebook.com/video-upload/{config.FB_API_VERSION}/{video_id}",
+            headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
+            data=f, timeout=600)
+    r.raise_for_status()
+
+    # 3) เผยแพร่
+    r = requests.post(_graph(f"{config.FB_PAGE_ID}/video_reels"), params={
+        "access_token": token, "video_id": video_id, "upload_phase": "finish",
+        "video_state": state, "description": description}, timeout=60)
+    r.raise_for_status()
+    return {"video_id": video_id, "finish": r.json(), "status": wait_status(video_id)}
+
+
+def wait_status(video_id: str, tries: int = 20) -> dict:
+    """เช็กสถานะประมวลผลวิดีโอ (ไม่บังคับ แต่ช่วยดูว่า error ไหม)"""
+    st = {}
+    for _ in range(tries):
+        r = requests.get(_graph(video_id), params={"fields": "status",
+                         "access_token": config.FB_PAGE_TOKEN}, timeout=30)
+        st = r.json().get("status", {})
+        if st.get("video_status") in ("ready", "error") or \
+                st.get("publishing_phase", {}).get("status") == "complete":
+            break
+        time.sleep(6)
+    return st

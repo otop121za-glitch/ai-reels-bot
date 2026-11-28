@@ -1,0 +1,81 @@
+name: AI Reels Bot
+
+on:
+  # ทำเองอัตโนมัติ (เวลา UTC): 02:00 UTC = 09:00 ไทย, 11:30 UTC = 18:30 ไทย
+  schedule:
+    - cron: "0 2 * * *"
+    - cron: "30 11 * * *"
+  # ปุ่มกดสั่งทำเองในแท็บ Actions
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "หัวข้อ (เว้นว่าง = ให้ AI เลือกจากเทรนด์)"
+        required: false
+        default: ""
+      publish:
+        description: "โพสต์ลง Facebook Reels เลยไหม"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reels-bot
+  cancel-in-progress: false
+
+jobs:
+  make-reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: ติดตั้ง ffmpeg + ฟอนต์ไทย
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-thai-tlwg
+
+      - name: ติดตั้ง Python packages
+        run: pip install -r requirements.txt
+
+      - name: ทำคลิป
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FONT_NAME: Loma
+          TZ: Asia/Bangkok
+          TOPIC: ${{ inputs.topic }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            # รอบอัตโนมัติ: โพสต์เองเมื่อตั้ง Variable AUTO_PUBLISH = true
+            [ "${{ vars.AUTO_PUBLISH }}" = "true" ] && ARGS="--publish"
+          else
+            [ "${{ inputs.publish }}" = "true" ] && ARGS="--publish"
+          fi
+          python cli.py --topic "$TOPIC" $ARGS
+
+      - name: เก็บคลิปไว้ดาวน์โหลด
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_number }}
+          path: output/*.mp4
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: บันทึกประวัติหัวข้อ (กันทำซ้ำ)
+        if: success()
+        run: |
+          git config user.name "reels-bot"
+          git config user.email "reels-bot@users.noreply.github.com"
+          git add history.json
+          git commit -m "history: $(date +%F_%H%M)" || echo "nothing to commit"
+          git push || echo "push skipped"
