@@ -31,8 +31,15 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
     models = MODELS[state.get("mi", 0):]
     for model in (models[:2] if fast else models):
         for attempt in range(1 if fast else 4):
-            r = requests.post(API.format(model=model), json=body, timeout=180,
-                              headers={"x-goog-api-key": config.GEMINI_API_KEY})
+            try:
+                r = requests.post(API.format(model=model), json=body, timeout=(15, 100),
+                                  headers={"x-goog-api-key": config.GEMINI_API_KEY})
+            except requests.RequestException as e:  # หมดเวลา/เน็ตสะดุด -> ลองใหม่/รุ่นถัดไป
+                last = f"{model}: {type(e).__name__}"
+                print(f"[gemini] {last}", flush=True)
+                if attempt >= 1:
+                    break
+                continue
             if r.status_code == 200:
                 state["model"] = model
                 return r.json()
