@@ -22,8 +22,34 @@ def save_history(item: dict):
 
 def _log(job: dict, msg: str):
     line = f"[{datetime.now():%H:%M:%S}] {msg}"
-    print(line)
+    print(line, flush=True)
     job["log"].append(line)
+
+
+def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
+    """บท (dict มี title/scenes/caption/hashtags) -> ไฟล์คลิป .mp4 พร้อมโพสต์"""
+    used, scene_files, timeline, t = set(), [], [], 0.0
+    for i, s in enumerate(sc["scenes"]):
+        _log(job, f"🎙️ ฉาก {i + 1}/{len(sc['scenes'])}: พากย์เสียง + หาฟุตเทจ '{s.get('keywords', '')}'")
+        audio = work / f"a{i}.mp3"
+        dur = tts.speak(s["text"], audio) + 0.25
+        clip = footage.get_clip(s.get("keywords") or sc.get("title", "nature"), dur,
+                                work / f"c{i}.mp4", used)
+        out = work / f"s{i}.mp4"
+        editor.make_scene(clip, audio, dur, out)
+        scene_files.append(out)
+        timeline.append({"text": s["text"], "start": t, "dur": dur})
+        t += dur
+    _log(job, f"✂️ กำลังตัดต่อรวมคลิป (ยาว {t:.1f} วินาที)...")
+    ass = work / "subs.ass"
+    editor.write_ass(timeline, ass)
+    editor.write_title(sc.get("title", ""), t, ass)
+    final = config.OUTPUT_DIR / f"{name}.mp4"
+    editor.assemble(scene_files, ass, final, work)
+    caption = f"{sc.get('caption', '')}\n\n{' '.join(sc.get('hashtags', []))}".strip()
+    _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB)")
+    return {"title": sc.get("title"), "video": final.name, "path": str(final),
+            "caption": caption, "duration": round(t, 1)}
 
 
 def run_job(job_id: str, topic: str | None = None, publish: bool | None = None):

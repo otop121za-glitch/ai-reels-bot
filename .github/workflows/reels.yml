@@ -46,7 +46,7 @@ jobs:
       - name: ติดตั้ง Python packages
         run: pip install -r requirements.txt
 
-      - name: ทำคลิป
+      - name: 🤖 AI Agent ทำคลิป (กดเพื่อดูสด)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
@@ -55,6 +55,7 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           FONT_NAME: Loma
           TZ: Asia/Bangkok
+          PYTHONUNBUFFERED: "1"
           TOPIC: ${{ inputs.topic }}
         run: |
           ARGS=""

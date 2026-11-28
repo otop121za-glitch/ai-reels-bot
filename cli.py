@@ -6,12 +6,15 @@ python cli.py --publish           -> โพสต์ลง Reels ด้วย
 import argparse
 import sys
 from datetime import datetime
-from bot import pipeline
+from bot import pipeline, agent
 
 p = argparse.ArgumentParser()
 p.add_argument("--topic", default="")
 p.add_argument("--publish", action="store_true")
+p.add_argument("--simple", action="store_true", help="ใช้โหมดเดิม (ไม่ใช่ agent)")
 a = p.parse_args()
 
-job = pipeline.run_job(datetime.now().strftime("%Y%m%d-%H%M%S"), a.topic.strip() or None, a.publish)
+jid = datetime.now().strftime("%Y%m%d-%H%M%S")
+run = pipeline.run_job if a.simple else agent.run_agent
+job = run(jid, a.topic.strip() or None, a.publish)
 sys.exit(0 if job["status"] == "done" else 1)

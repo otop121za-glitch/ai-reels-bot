@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from bot import config, pipeline, trends
+from bot import config, pipeline, trends, agent
 
 app = FastAPI(title="AI Reels Bot")
 app.mount("/videos", StaticFiles(directory=config.OUTPUT_DIR), name="videos")
@@ -24,10 +24,11 @@ class PubReq(BaseModel):
 
 
 def start_job(topic=None, publish=None) -> str:
+    publish = config.AUTO_PUBLISH if publish is None else publish
     job_id = datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     pipeline.JOBS[job_id] = {"id": job_id, "status": "running", "log": [], "result": None,
                              "topic": topic}
-    threading.Thread(target=pipeline.run_job, args=(job_id, topic, publish), daemon=True).start()
+    threading.Thread(target=agent.run_agent, args=(job_id, topic, publish), daemon=True).start()
     return job_id
 
 

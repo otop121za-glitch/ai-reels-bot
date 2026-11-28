@@ -1,0 +1,166 @@
+"""AI Agent: Claude คิดและตัดสินใจเองทีละขั้น ใช้เครื่องมือ (tools) จนได้คลิปและโพสต์
+ทุกความคิด/การกระทำของ agent ถูกพิมพ์ออกมาแบบสด ดูได้ใน GitHub Actions หรือหน้าเว็บ
+"""
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+import anthropic
+from . import config, trends, pipeline, facebook
+
+MAX_TURNS = 25
+
+SYSTEM = """คุณคือ "น้องรีล" AI agent ผู้ดูแลเพจ Facebook สายสาระภาษาไทย ทำงานเองทั้งหมดด้วยเครื่องมือที่มี
+เป้าหมาย: ทำคลิป Reels สาระ 1 คลิป ที่ถูกต้อง น่าสนใจ ปลอดภัย แล้วโพสต์ (ถ้าได้รับอนุญาต)
+
+ขั้นตอนที่ควรทำ:
+1. get_trends + get_history เลือกหัวข้อที่กำลังเป็นกระแส ทำเป็นสาระได้ ไม่ซ้ำของเดิม
+   หลีกเลี่ยง: การเมืองเชิงชี้นำ ดราม่าตัวบุคคล ข่าวอาชญากรรม/ความตาย การพนัน ข้อมูลการแพทย์เสี่ยง
+2. web_search ค้นข้อมูลจริงอย่างน้อย 2 ครั้ง เพื่อเช็กข้อเท็จจริงก่อนเขียน ห้ามแต่งตัวเลข
+3. เขียนบท 5-8 ฉาก (รวม 30-60 วินาที) เปิดด้วย hook ปิดด้วยชวนติดตาม
+   - ข้อความในฉากเว้นวรรคระหว่างวลีทุก 2-4 คำ (ใช้ทำซับ)
+   - keywords เป็นภาษาอังกฤษ 2-4 คำ สำหรับค้นฟุตเทจ stock ทั่วไป (ไม่ใช่ชื่อคน/แบรนด์)
+4. make_video สร้างคลิป แล้วตรวจผล: ถ้าความยาวไม่อยู่ใน 20-90 วินาที ให้แก้บทแล้วทำใหม่ (สูงสุด 2 ครั้ง)
+5. publish_reel ถ้าได้รับอนุญาต
+6. finish พร้อมสรุปสั้นๆ
+
+ก่อนเรียกเครื่องมือทุกครั้ง ให้พูดสั้นๆ 1 ประโยคเป็นภาษาไทยว่ากำลังคิด/จะทำอะไร เพราะเจ้าของเพจดูอยู่"""
+
+TOOLS = [
+    {"type": "web_search_20250305", "name": "web_search", "max_uses": 6},
+    {"name": "get_trends", "description": "ดึงหัวข้อที่กำลังเป็นกระแสในไทยตอนนี้",
+     "input_schema": {"type": "object", "properties": {}}},
+    {"name": "get_history", "description": "ดูหัวข้อที่เพจเคยทำไปแล้ว (กันทำซ้ำ)",
+     "input_schema": {"type": "object", "properties": {}}},
+    {"name": "make_video",
+     "description": "สร้างคลิป Reels 9:16 จากบท: พากย์เสียงไทย หาฟุตเทจ ตัดต่อ ใส่ซับ คืนค่าความยาวและชื่อไฟล์",
+     "input_schema": {"type": "object", "required": ["topic", "title", "scenes", "caption", "hashtags"],
+                      "properties": {
+                          "topic": {"type": "string"},
+                          "title": {"type": "string", "description": "ชื่อคลิปสั้นๆ ขึ้นจอ 3 วินาทีแรก"},
+                          "scenes": {"type": "array", "items": {
+                              "type": "object", "required": ["text", "keywords"],
+                              "properties": {"text": {"type": "string"}, "keywords": {"type": "string"}}}},
+                          "caption": {"type": "string"},
+                          "hashtags": {"type": "array", "items": {"type": "string"}},
+                          "sources": {"type": "array", "items": {"type": "string"},
+                                      "description": "ลิงก์แหล่งข้อมูลที่ใช้เช็กข้อเท็จจริง"}}}},
+    {"name": "publish_reel", "description": "โพสต์คลิปล่าสุดที่สร้างลง Facebook Page Reels",
+     "input_schema": {"type": "object", "required": ["caption"],
+                      "properties": {"caption": {"type": "string"}}}},
+    {"name": "finish", "description": "จบงาน พร้อมสรุป",
+     "input_schema": {"type": "object", "required": ["summary"],
+                      "properties": {"summary": {"type": "string"}}}},
+]
+
+
+def _summary(md: str):
+    """เขียนรายงานสวยๆ ลงหน้า Summary ของ GitHub Actions"""
+    path = os.getenv("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(md + "\n")
+
+
+def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> dict:
+    job = pipeline.JOBS.setdefault(job_id, {"id": job_id, "status": "running", "log": [], "result": None})
+    log = lambda m: pipeline._log(job, m)
+    work = config.WORK_DIR / job_id
+    work.mkdir(parents=True, exist_ok=True)
+    client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
+    state = {"video": None, "script": None, "published": None, "attempts": 0}
+
+    _summary(f"# 🤖 AI Reels Agent — {datetime.now():%d/%m/%Y %H:%M}\n")
+    task = f"หัวข้อที่เจ้าของเพจกำหนด: {topic}" if topic else "ให้เลือกหัวข้อจากเทรนด์เอง"
+    task += f"\nอนุญาตให้โพสต์: {'ใช่' if publish else 'ไม่ (ทำคลิปอย่างเดียว)'}"
+    messages = [{"role": "user", "content": task}]
+    log(f"🚀 เริ่มงาน — {task.replace(chr(10), ' | ')}")
+
+    def tool(name: str, inp: dict):
+        if name == "get_trends":
+            t = trends.get_trends()
+            log(f"📈 ได้เทรนด์ {len(t)} หัวข้อ: " + ", ".join(x["title"] for x in t[:8]))
+            return t
+        if name == "get_history":
+            return [h.get("topic") for h in pipeline.load_history()][-40:]
+        if name == "make_video":
+            state["attempts"] += 1
+            if state["attempts"] > 3:
+                return {"error": "ทำคลิปครบ 3 ครั้งแล้ว ให้ใช้คลิปล่าสุดหรือ finish"}
+            log(f"📝 บท: {inp['title']} ({len(inp['scenes'])} ฉาก)")
+            for i, s in enumerate(inp["scenes"], 1):
+                log(f"   {i}. {s['text']}")
+            _summary(f"## 📝 {inp['title']}\n**หัวข้อ:** {inp['topic']}\n\n" +
+                     "\n".join(f"{i}. {s['text']}" for i, s in enumerate(inp['scenes'], 1)) +
+                     ("\n\n**แหล่งข้อมูล:** " + " · ".join(inp.get("sources", [])) if inp.get("sources") else ""))
+            res = pipeline.produce_video(job, inp, work, f"{job_id}-v{state['attempts']}")
+            res["topic"] = inp["topic"]
+            state.update(video=res, script=inp)
+            return {k: res[k] for k in ("video", "duration", "title")}
+        if name == "publish_reel":
+            if not publish:
+                return {"error": "ไม่ได้รับอนุญาตให้โพสต์ในรอบนี้ — ให้ finish ได้เลย"}
+            if not state["video"]:
+                return {"error": "ยังไม่มีคลิป"}
+            log("📤 กำลังอัปโหลดลง Facebook Reels...")
+            fb = facebook.publish_reel(Path(state["video"]["path"]), inp["caption"])
+            state["published"] = fb
+            state["video"]["caption"] = inp["caption"]
+            log(f"🎉 โพสต์แล้ว! video_id={fb['video_id']}")
+            return {"video_id": fb["video_id"], "status": fb.get("status")}
+        raise ValueError(f"ไม่รู้จักเครื่องมือ {name}")
+
+    try:
+        for _ in range(MAX_TURNS):
+            resp = client.messages.create(model=config.CLAUDE_MODEL, max_tokens=4096,
+                                          system=SYSTEM, tools=TOOLS, messages=messages)
+            messages.append({"role": "assistant", "content": resp.content})
+            results, done = [], None
+            for b in resp.content:
+                if b.type == "text" and b.text.strip():
+                    log(f"💭 {b.text.strip()}")
+                elif b.type == "server_tool_use":
+                    log(f"🔎 ค้นเว็บ: {b.input.get('query', '')}")
+                elif b.type == "tool_use":
+                    if b.name == "finish":
+                        done = b.input.get("summary", "")
+                        results.append({"type": "tool_result", "tool_use_id": b.id, "content": "ok"})
+                        continue
+                    log(f"🛠️ ใช้เครื่องมือ: {b.name}")
+                    try:
+                        out = tool(b.name, b.input)
+                        results.append({"type": "tool_result", "tool_use_id": b.id,
+                                         "content": json.dumps(out, ensure_ascii=False)[:8000]})
+                    except Exception as e:
+                        log(f"⚠️ {b.name} ผิดพลาด: {e}")
+                        results.append({"type": "tool_result", "tool_use_id": b.id,
+                                        "content": f"ERROR: {e}", "is_error": True})
+            if done is not None:
+                log(f"🏁 จบงาน: {done}")
+                _summary(f"\n## 🏁 สรุป\n{done}")
+                break
+            if resp.stop_reason == "pause_turn":
+                continue  # web search ยาว ให้ทำต่อ
+            if not results:
+                messages.append({"role": "user", "content": "ทำขั้นต่อไป หรือเรียก finish ถ้าเสร็จแล้ว"})
+                continue
+            messages.append({"role": "user", "content": results})
+        else:
+            log("⏱️ ครบจำนวนรอบสูงสุด หยุดงาน")
+
+        if not state["video"]:
+            raise RuntimeError("agent จบงานโดยไม่ได้สร้างคลิป")
+        result = {**state["video"], "time": datetime.now().timestamp()}
+        result.pop("path", None)
+        if state["published"]:
+            result["facebook"] = state["published"]
+        pipeline.save_history(result)
+        _summary(f"\n**คลิป:** `{result['video']}` · {result['duration']} วินาที · "
+                 f"{'✅ โพสต์แล้ว' if state['published'] else '⏸️ ยังไม่โพสต์'}\n\n"
+                 "⬇️ ดาวน์โหลดคลิปได้ที่ Artifacts ด้านล่าง")
+        job.update(status="done", result=result)
+    except Exception as e:
+        log(f"❌ ผิดพลาด: {e}")
+        _summary(f"\n## ❌ ผิดพลาด\n{e}")
+        job.update(status="error")
+    return job
