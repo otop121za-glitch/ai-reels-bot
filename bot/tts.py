@@ -8,7 +8,7 @@ from . import config
 
 async def _edge(text: str, out: Path, voice: str):
     import edge_tts
-    await edge_tts.Communicate(text, voice, rate="+8%").save(str(out))
+    await edge_tts.Communicate(text, voice, rate="+0%").save(str(out))
 
 
 def _gtts(text: str, out: Path):
@@ -20,17 +20,31 @@ def _gtts(text: str, out: Path):
                     str(out)], check=True)
 
 
+_LOCKED: dict = {}  # ล็อกเสียงเดียวตลอดคลิป ไม่ให้เสียงปนกัน
+
+
+def reset_voice():
+    _LOCKED.clear()
+
+
 def speak(text: str, out: Path, voice: str = None) -> float:
-    voices = [voice or config.TTS_VOICE, "th-TH-NiwatNeural", "th-TH-AcharaNeural"]
+    if "voice" in _LOCKED:
+        voices = [_LOCKED["voice"]]
+    else:
+        voices = [voice or config.TTS_VOICE, "th-TH-NiwatNeural"]
     for v in dict.fromkeys(voices):
-        for attempt in range(2):
+        if v == "gtts":
+            break
+        for attempt in range(4 if "voice" in _LOCKED else 2):
             try:
                 asyncio.run(_edge(text, out, v))
                 if out.exists() and out.stat().st_size > 1000:
+                    _LOCKED["voice"] = v
                     return duration(out)
             except Exception as e:
                 print(f"[tts] edge {v} failed ({attempt + 1}): {e}", flush=True)
-                time.sleep(2)
+                time.sleep(2 + attempt * 2)
+    _LOCKED["voice"] = "gtts"
     print("[tts] ใช้เสียงสำรอง Google TTS", flush=True)
     _gtts(text, out)
     return duration(out)

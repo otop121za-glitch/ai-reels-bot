@@ -30,6 +30,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     """บท (dict มี title/scenes/caption/hashtags/highlights) -> คลิป .mp4 ตัดต่อแบบมืออาชีพ"""
     used, scene_files, narration, durs, timeline, t = set(), [], [], [], [], 0.0
     n = len(sc["scenes"])
+    tts.reset_voice()
     for i, s in enumerate(sc["scenes"]):
         _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง")
         raw = work / f"a{i}.mp3"
