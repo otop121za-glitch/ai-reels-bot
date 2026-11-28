@@ -10,15 +10,17 @@ SYSTEM = """คุณคือนักเขียนบทคลิปสั�
 - เล่าข้อเท็จจริงที่ถูกต้อง ห้ามแต่งตัวเลข/ข่าวขึ้นเอง ถ้าไม่แน่ใจให้เล่าเชิงความรู้ทั่วไปของหัวข้อ
 - ห้ามหมิ่นประมาท ห้ามเนื้อหาการเมืองเชิงชี้นำ ห้ามข้อมูลการแพทย์อันตราย
 - ปิดด้วยคำชวนกดติดตาม
-- แบ่งเป็น 5-8 ฉาก ฉากละ 1-2 ประโยค
+- แบ่งเป็น 9-12 ฉาก ฉากละ 1-2 ประโยค รวม 50-75 วินาที
 - ในบทพากย์ให้เว้นวรรคระหว่างวลีสั้นๆ ทุก 2-4 คำ (ใช้ทำซับขึ้นจอ)
-- ทุกฉากมี keyword ภาษาอังกฤษ 2-4 คำ สำหรับค้นฟุตเทจ stock (ภาพทั่วไป ไม่ใช่ชื่อคน/แบรนด์)
+- ทุกฉากมี keywords ภาษาอังกฤษ 2-3 แบบ คั่นด้วย , สำหรับค้นฟุตเทจ stock (ภาพทั่วไป ไม่ใช่ชื่อคน/แบรนด์)
+- มี highlights คำสำคัญ 4-8 คำที่อยู่ในบทตรงตัว
 ตอบเป็น JSON อย่างเดียว"""
 
 SCHEMA = """{
   "topic": "หัวข้อที่เลือก",
   "title": "ชื่อคลิปสั้นๆ",
   "scenes": [{"text": "บทพากย์ภาษาไทย", "keywords": "english stock keywords"}],
+  "highlights": ["คำสำคัญ"],
   "caption": "แคปชันโพสต์ 1-3 บรรทัด",
   "hashtags": ["#สาระ", "..."]
 }"""
@@ -52,7 +54,7 @@ def pick_topic(trends: list[dict], history: list[str]) -> dict:
 
 def write_script(topic: str, angle: str = "", context: str = "") -> dict:
     msg = _client().messages.create(
-        model=config.CLAUDE_MODEL, max_tokens=2000, system=SYSTEM,
+        model=config.CLAUDE_MODEL, max_tokens=4000, system=SYSTEM,
         messages=[{"role": "user", "content":
                    f"หัวข้อ: {topic}\nมุมเล่า: {angle}\nบริบทข่าว: {context}\n\nรูปแบบ JSON:\n{SCHEMA}"}],
     )

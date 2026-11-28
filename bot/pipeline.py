@@ -27,27 +27,44 @@ def _log(job: dict, msg: str):
 
 
 def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
-    """บท (dict มี title/scenes/caption/hashtags) -> ไฟล์คลิป .mp4 พร้อมโพสต์"""
-    used, scene_files, timeline, t = set(), [], [], 0.0
+    """บท (dict มี title/scenes/caption/hashtags/highlights) -> คลิป .mp4 ตัดต่อแบบมืออาชีพ"""
+    used, scene_files, narration, durs, timeline, t = set(), [], [], [], [], 0.0
+    n = len(sc["scenes"])
     for i, s in enumerate(sc["scenes"]):
-        _log(job, f"🎙️ ฉาก {i + 1}/{len(sc['scenes'])}: พากย์เสียง + หาฟุตเทจ '{s.get('keywords', '')}'")
-        audio = work / f"a{i}.mp3"
-        dur = tts.speak(s["text"], audio) + 0.25
-        clip = footage.get_clip(s.get("keywords") or sc.get("title", "nature"), dur,
-                                work / f"c{i}.mp4", used)
+        _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง")
+        raw = work / f"a{i}.mp3"
+        dur = round(tts.speak(s["text"], raw) + 0.35, 3)
+        pad = work / f"a{i}.wav"
+        editor.pad_audio(raw, dur, pad)
+        lens = editor.plan_shots(dur)
+        if i < n - 1:
+            lens[-1] += editor.T  # เผื่อช่วงทรานซิชัน
+        shots = []
+        kws = [k.strip() for k in str(s.get("keywords") or sc.get("title", "nature")).split(",") if k.strip()]
+        for j, ln in enumerate(lens):
+            kw = kws[j % len(kws)]
+            _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: หาฟุตเทจ '{kw}'")
+            clip = footage.get_clip(kw, ln, work / f"c{i}_{j}.mp4", used)
+            shots.append((clip, ln))
+        _log(job, f"🎨 ฉาก {i + 1}: เกรดสี + เคลื่อนกล้อง")
         out = work / f"s{i}.mp4"
-        editor.make_scene(clip, audio, dur, out)
+        editor.make_scene(shots, i, out, work)
         scene_files.append(out)
+        narration.append(pad)
+        durs.append(dur)
         timeline.append({"text": s["text"], "start": t, "dur": dur})
         t += dur
-    _log(job, f"✂️ กำลังตัดต่อรวมคลิป (ยาว {t:.1f} วินาที)...")
+
+    _log(job, f"✂️ ตัดต่อรวม: ทรานซิชัน + ซับเด้ง + เสียงเอฟเฟกต์ (ยาว {t:.1f} วินาที)...")
     ass = work / "subs.ass"
-    editor.write_ass(timeline, ass)
-    editor.write_title(sc.get("title", ""), t, ass)
+    editor.write_ass(timeline, sc.get("title", ""), t, ass, sc.get("highlights", []))
     final = config.OUTPUT_DIR / f"{name}.mp4"
-    editor.assemble(scene_files, ass, final, work)
+    music = editor.pick_music(config.BASE_DIR / "music")
+    if music:
+        _log(job, f"🎵 เพลงพื้นหลัง: {Path(music).name}")
+    editor.assemble(scene_files, durs, narration, ass, final, work, music)
     caption = f"{sc.get('caption', '')}\n\n{' '.join(sc.get('hashtags', []))}".strip()
-    _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB)")
+    _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),
             "caption": caption, "duration": round(t, 1)}
 
@@ -75,31 +92,10 @@ def run_job(job_id: str, topic: str | None = None, publish: bool | None = None):
         (work / "script.json").write_text(json.dumps(sc, ensure_ascii=False, indent=2), "utf-8")
         _log(job, f"ได้บท {len(sc['scenes'])} ฉาก: {sc.get('title', '')}")
 
-        # 3-4) เสียง + ฟุตเทจ + ฉาก
-        used, scene_files, timeline, t = set(), [], [], 0.0
-        for i, s in enumerate(sc["scenes"]):
-            _log(job, f"ฉาก {i + 1}: พากย์เสียง + หาฟุตเทจ '{s.get('keywords', '')}'")
-            audio = work / f"a{i}.mp3"
-            dur = tts.speak(s["text"], audio) + 0.25
-            clip = footage.get_clip(s.get("keywords") or pick["topic"], dur, work / f"c{i}.mp4", used)
-            out = work / f"s{i}.mp4"
-            editor.make_scene(clip, audio, dur, out)
-            scene_files.append(out)
-            timeline.append({"text": s["text"], "start": t, "dur": dur})
-            t += dur
-
-        # 5) ซับ + รวมคลิป
-        _log(job, f"กำลังตัดต่อ (ยาว {t:.1f} วินาที)...")
-        ass = work / "subs.ass"
-        editor.write_ass(timeline, ass)
-        editor.write_title(sc.get("title", ""), t, ass)
-        final = config.OUTPUT_DIR / f"{job_id}.mp4"
-        editor.assemble(scene_files, ass, final, work)
-        _log(job, f"ตัดต่อเสร็จ: {final.name}")
-
-        caption = f"{sc.get('caption', '')}\n\n{' '.join(sc.get('hashtags', []))}".strip()
+        res = produce_video(job, sc, work, job_id)
+        final, caption, t = Path(res["path"]), res["caption"], res["duration"]
         result = {"topic": pick["topic"], "title": sc.get("title"), "video": final.name,
-                  "caption": caption, "duration": round(t, 1), "time": time.time()}
+                  "caption": caption, "duration": t, "time": time.time()}
 
         # 6) โพสต์
         if publish:

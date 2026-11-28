@@ -1,5 +1,5 @@
-.env
 work/
 output/
+.env
 __pycache__/
 .venv/

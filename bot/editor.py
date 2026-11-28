@@ -1,37 +1,97 @@
-"""ตัดต่ออัตโนมัติด้วย ffmpeg: ครอป 9:16, ต่อฉาก, ใส่เสียงพากย์, ซับไทย, เพลงพื้นหลัง"""
+"""ตัดต่อระดับมืออาชีพด้วย ffmpeg
+- ตัดช็อตทุก ~3.5 วินาที, กล้องเคลื่อนไหว (ซูมเข้า/ออก, แพน), เกรดสีโทนภาพยนตร์ + vignette
+- ทรานซิชันหลายแบบระหว่างฉาก + เสียง whoosh
+- ซับเด้งทีละวลี (ไฮไลต์คำสำคัญสีเหลือง), ชื่อเรื่องเปิดคลิป, แถบความคืบหน้า, การ์ดปิดท้าย
+- เพลงพื้นหลังลดเสียงอัตโนมัติเวลาพากย์ (ducking)
+"""
+import math
+import random
 import subprocess
 import unicodedata
 from pathlib import Path
 from . import config
 
 W, H, FPS = config.WIDTH, config.HEIGHT, config.FPS
+T = 0.45  # ความยาวทรานซิชัน (วินาที)
+SHOT_LEN = 3.5  # ความยาวช็อตเฉลี่ย
+TRANSITIONS = ["smoothleft", "circleopen", "slideup", "fadeblack", "smoothright",
+               "radial", "zoomin", "wipeleft", "smoothup", "dissolve", "hlslice", "slidedown"]
+GRADE = ("eq=contrast=1.07:saturation=1.18:brightness=0.01:gamma=0.98,"
+         "colorbalance=rs=0.03:gs=0.0:bs=-0.03:rh=-0.02:bh=0.03,"
+         "unsharp=5:5:0.6,vignette=angle=PI/5")
+ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS)]
 
 
 def run(cmd: list):
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
     if p.returncode != 0:
-        raise RuntimeError("ffmpeg error:\n" + p.stderr[-1500:])
+        raise RuntimeError("ffmpeg error:\n" + p.stderr[-1800:])
 
 
-def make_scene(clip: Path, audio: Path, dur: float, out: Path):
-    """ฟุตเทจ 1 ฉาก: วนซ้ำถ้าสั้นไป, ครอปเต็มจอแนวตั้ง, ซูมช้าๆ ให้ดูมีชีวิต, ใส่เสียงพากย์"""
-    vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-          f"zoompan=z='min(zoom+0.0006,1.08)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-          f":s={W}x{H}:fps={FPS},setsar=1,format=yuv420p")
-    run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(clip), "-i", str(audio),
-         "-t", f"{dur:.3f}", "-map", "0:v", "-map", "1:a", "-vf", vf,
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-         "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(out)])
+# ---------------------------------------------------------------- ช็อต / ฉาก
+def _motion(style: int, dur: float) -> str:
+    """การเคลื่อนกล้องแบบนุ่ม ไม่สั่น (ใช้ scale eval=frame + crop)"""
+    d = max(dur, 0.1)
+    base = f"scale={int(W * 1.18)}:{int(H * 1.18)}:force_original_aspect_ratio=increase"
+    if style == 0:  # ซูมเข้า
+        return (f"{base},scale=w='iw*(1+0.10*t/{d})':h=-2:eval=frame,"
+                f"crop={W}:{H}:(iw-{W})/2:(ih-{H})/2")
+    if style == 1:  # ซูมออก
+        return (f"{base},scale=w='iw*(1.10-0.10*t/{d})':h=-2:eval=frame,"
+                f"crop={W}:{H}:(iw-{W})/2:(ih-{H})/2")
+    if style == 2:  # แพนซ้าย -> ขวา
+        return f"{base},crop={W}:{H}:x='(iw-{W})*t/{d}':y=(ih-{H})/2"
+    return f"{base},crop={W}:{H}:x='(iw-{W})*(1-t/{d})':y=(ih-{H})/2"  # แพนขวา -> ซ้าย
 
 
-def _chunks(text: str, max_len: int = 22) -> list[str]:
-    """ตัดข้อความไทยเป็นท่อนซับ (ตัดตามช่องว่างก่อน แล้วค่อยตัดตามความยาวโดยไม่แยกสระ/วรรณยุกต์)"""
-    trailing = set("ะาำิีึืุูๅ็่้๊๋์ั")  # ห้ามขึ้นต้นบรรทัดด้วยตัวเหล่านี้
+def make_shot(clip: Path, dur: float, style: int, out: Path):
+    vf = f"{_motion(style, dur)},setsar=1,fps={FPS},{GRADE},format=yuv420p"
+    # เริ่มจากช่วงกลางคลิป (มักสวยกว่าช่วงต้น) และวนซ้ำถ้าคลิปสั้น
+    run(["ffmpeg", "-y", "-v", "error", "-ss", "0.8", "-stream_loop", "-1", "-i", clip,
+         "-t", f"{dur:.3f}", "-an", "-vf", vf, *ENC, out])
+
+
+def make_scene(shots: list[tuple[Path, float]], idx: int, out: Path, work: Path):
+    """รวมหลายช็อตในฉากเดียวด้วย hard cut"""
+    parts = []
+    for j, (clip, d) in enumerate(shots):
+        p = work / f"shot{idx}_{j}.mp4"
+        make_shot(clip, d, (idx + j) % 4, p)
+        parts.append(p)
+    lst = work / f"scene{idx}.txt"
+    lst.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
+
+
+def plan_shots(dur: float) -> list[float]:
+    n = max(1, round(dur / SHOT_LEN))
+    return [dur / n] * n
+
+
+# ---------------------------------------------------------------- เสียง
+def pad_audio(src: Path, dur: float, out: Path):
+    run(["ffmpeg", "-y", "-v", "error", "-i", src, "-af", f"apad,atrim=0:{dur:.3f}",
+         "-ar", "44100", "-ac", "2", out])
+
+
+def whoosh(out: Path):
+    """เสียงวูบตอนเปลี่ยนฉาก สังเคราะห์เอง (ไม่ติดลิขสิทธิ์)"""
+    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anoisesrc=color=pink:d=0.6:a=0.5",
+         "-af", "highpass=f=300,lowpass=f=4000,afade=t=in:d=0.35:curve=exp,"
+                "afade=t=out:st=0.35:d=0.25,volume=0.35,aformat=channel_layouts=stereo",
+         "-ar", "44100", out])
+
+
+# ---------------------------------------------------------------- ซับ
+TRAILING = set("ะาำิีึืุูๅ็่้๊๋์ั")
+
+
+def _chunks(text: str, max_len: int = 20) -> list[str]:
     out = []
     for word in text.split():
         while len(word) > max_len:
             cut = max_len
-            while cut < len(word) and (word[cut] in trailing or unicodedata.combining(word[cut])):
+            while cut < len(word) and (word[cut] in TRAILING or unicodedata.combining(word[cut])):
                 cut += 1
             if cut >= len(word):
                 break
@@ -45,57 +105,123 @@ def _chunks(text: str, max_len: int = 22) -> list[str]:
 
 
 def _ts(t: float) -> str:
-    h, m = int(t // 3600), int(t % 3600 // 60)
-    return f"{h}:{m:02d}:{t % 60:05.2f}"
+    t = max(t, 0)
+    return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 
 
-def write_ass(scenes: list[dict], out: Path):
-    """scenes: [{text, start, dur}] -> ไฟล์ซับ .ass สไตล์ Reels (ตัวใหญ่ ขอบดำ กลางจอล่าง)"""
+def _esc(s: str) -> str:
+    return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
+
+
+def write_ass(scenes: list[dict], title: str, total: float, out: Path, highlights=()):
+    f = config.FONT_NAME
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
 PlayResY: {H}
+WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{config.FONT_NAME},78,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,6,2,2,60,60,520,1
-Style: Title,{config.FONT_NAME},92,&H0000E5FF,&H0000FFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,7,3,8,60,60,260,1
+Style: Sub,{f},86,&H00FFFFFF,&H0000E6FF,&H00101010,&HA0000000,1,0,0,0,100,100,0,0,1,7,4,2,70,70,560,1
+Style: Title,{f},100,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,3,22,0,8,90,90,300,1
+Style: Tag,{f},54,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,2,0,3,14,0,8,90,90,215,1
+Style: CTA,{f},84,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,0,0,3,26,0,5,90,90,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    lines = []
+    ev = []
+    # ชื่อเรื่อง: สไลด์ลงจากด้านบน 3.2 วินาทีแรก
+    if title:
+        ev.append(f"Dialogue: 2,{_ts(0)},{_ts(3.2)},Tag,,0,0,0,,"
+                  r"{\fad(150,250)\t(0,250,\fscx105\fscy105)\t(250,400,\fscx100\fscy100)}รู้หรือไม่?")
+        ev.append(f"Dialogue: 2,{_ts(0.15)},{_ts(3.2)},Title,,0,0,0,,"
+                  r"{\fad(200,300)\move(540,180,540,300,0,350)\3c&H202020&\4a&HFF&}" + _esc(title))
+    # ซับเด้งทีละวลี
+    hl = [h for h in highlights if h]
     for s in scenes:
         parts = _chunks(s["text"])
-        total = sum(len(p) for p in parts) or 1
+        total_chars = sum(len(p) for p in parts) or 1
         t = s["start"]
         for p in parts:
-            d = s["dur"] * len(p) / total
-            lines.append(f"Dialogue: 0,{_ts(t)},{_ts(t + d)},Sub,,0,0,0,,{{\\fad(80,80)}}{p}")
+            d = s["dur"] * len(p) / total_chars
+            txt = _esc(p)
+            for h in hl:
+                if h in txt:
+                    txt = txt.replace(h, r"{\c&H00E6FF&}" + h + r"{\c&HFFFFFF&}")
+            pop = r"{\fscx82\fscy82\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}"
+            ev.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d - 0.02)},Sub,,0,0,0,,{pop}{txt}")
             t += d
-    out.write_text(head + "\n".join(lines), encoding="utf-8")
+    # การ์ดปิดท้าย
+    cta = max(total - 2.6, total * 0.8)
+    ev.append(f"Dialogue: 3,{_ts(cta)},{_ts(total)},CTA,,0,0,0,,"
+              r"{\fad(200,0)\fscx60\fscy60\t(0,220,\fscx108\fscy108)\t(220,340,\fscx100\fscy100)}"
+              "กดติดตาม\\Nดูสาระใหม่ทุกวัน")
+    out.write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
 
 
-def write_title(title: str, dur: float, ass: Path):
-    with open(ass, "a", encoding="utf-8") as f:
-        f.write(f"\nDialogue: 1,{_ts(0)},{_ts(min(dur, 3.0))},Title,,0,0,0,,{{\\fad(150,300)}}{title}")
+# ---------------------------------------------------------------- ประกอบคลิป
+def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
+             ass: Path, out: Path, work: Path, music: str | None = None) -> float:
+    n = len(scene_files)
+    total = sum(durs)
+    starts = [sum(durs[:i]) for i in range(n)]
 
+    # 1) ภาพ: xfade ต่อกันทุกฉาก
+    inputs = []
+    for f in scene_files:
+        inputs += ["-i", f]
+    chain, last = [], "[0:v]"
+    for k in range(1, n):
+        tr = TRANSITIONS[(k - 1) % len(TRANSITIONS)]
+        lbl = f"[x{k}]"
+        chain.append(f"{last}[{k}:v]xfade=transition={tr}:duration={T}:offset={starts[k]:.3f}{lbl}")
+        last = lbl
+    sub = ass.resolve().as_posix().replace(":", r"\:")
+    chain.append(f"{last}drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"
+                 f"subtitles='{sub}',format=yuv420p[v]")
 
-def assemble(scene_files: list[Path], ass: Path, out: Path, work: Path):
-    lst = work / "list.txt"
-    lst.write_text("".join(f"file '{p.resolve()}'\n" for p in scene_files))
-    joined = work / "joined.mp4"
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
-
-    sub = f"subtitles='{ass.resolve().as_posix()}'"
-    if config.BG_MUSIC and Path(config.BG_MUSIC).exists():
-        run(["ffmpeg", "-y", "-i", str(joined), "-stream_loop", "-1", "-i", config.BG_MUSIC,
-             "-filter_complex",
-             f"[0:v]{sub}[v];[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first[a]",
-             "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)])
+    # 2) เสียง: พากย์ + whoosh + เพลง (ducking)
+    ai = n
+    nar = work / "narration.wav"
+    lst = work / "nar.txt"
+    lst.write_text("".join(f"file '{p.resolve()}'\n" for p in narration))
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c:a", "pcm_s16le", nar])
+    inputs += ["-i", nar]
+    a_parts = [f"[{ai}:a]volume=1.15[nar0]"]
+    mix = ["[nar]"]
+    if n > 1:
+        wh = work / "whoosh.wav"
+        whoosh(wh)
+        inputs += ["-i", wh]
+        wi = ai + 1
+        a_parts.append(f"[{wi}:a]asplit={n - 1}" + "".join(f"[w{k}]" for k in range(1, n)))
+        for k in range(1, n):
+            ms = max(int((starts[k] - 0.3) * 1000), 0)
+            a_parts.append(f"[w{k}]adelay={ms}|{ms}[wd{k}]")
+            mix.append(f"[wd{k}]")
+    if music and Path(music).exists():
+        inputs += ["-stream_loop", "-1", "-i", music]
+        mi = len([x for x in inputs if x == "-i"]) - 1
+        a_parts.append(f"[{mi}:a]volume=0.22,afade=t=in:d=1.0,afade=t=out:st={max(total - 2, 0):.2f}:d=2[mus]")
+        a_parts.append("[nar0]asplit=2[nar][key]")
+        a_parts.append("[mus][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]")
+        mix.append("[duck]")
     else:
-        run(["ffmpeg", "-y", "-i", str(joined), "-vf", sub,
-             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-             "-c:a", "copy", "-movflags", "+faststart", str(out)])
-    return out
+        a_parts.append("[nar0]anull[nar]")
+    a_parts.append("".join(mix) + f"amix=inputs={len(mix)}:duration=first:normalize=0,"
+                   "alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
+
+    fc = ";".join(chain + a_parts)
+    run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+         "-t", f"{total:.3f}", *ENC, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
+    return total
+
+
+def pick_music(music_dir: Path) -> str | None:
+    """สุ่มเพลงจากโฟลเดอร์ music/ (ใส่ไฟล์ mp3 ที่มีสิทธิ์ใช้ เช่นจาก pixabay.com/music)"""
+    if config.BG_MUSIC and Path(config.BG_MUSIC).exists():
+        return config.BG_MUSIC
+    files = [p for p in music_dir.glob("*") if p.suffix.lower() in (".mp3", ".m4a", ".wav", ".ogg")]
+    return str(random.choice(files)) if files else None

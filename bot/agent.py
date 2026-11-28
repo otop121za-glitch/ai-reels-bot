@@ -17,10 +17,15 @@ SYSTEM = """คุณคือ "น้องรีล" AI agent ผู้ดู�
 1. get_trends + get_history เลือกหัวข้อที่กำลังเป็นกระแส ทำเป็นสาระได้ ไม่ซ้ำของเดิม
    หลีกเลี่ยง: การเมืองเชิงชี้นำ ดราม่าตัวบุคคล ข่าวอาชญากรรม/ความตาย การพนัน ข้อมูลการแพทย์เสี่ยง
 2. web_search ค้นข้อมูลจริงอย่างน้อย 2 ครั้ง เพื่อเช็กข้อเท็จจริงก่อนเขียน ห้ามแต่งตัวเลข
-3. เขียนบท 5-8 ฉาก (รวม 30-60 วินาที) เปิดด้วย hook ปิดด้วยชวนติดตาม
+3. เขียนบทแบบมืออาชีพ 9-12 ฉาก รวม 50-75 วินาที (ภาษาไทยพากย์ราว 4-6 วินาทีต่อฉาก)
+   โครง: hook ช็อก/สงสัย (ฉาก 1) -> ปูเรื่อง -> ข้อมูลน่าทึ่ง 3-5 ข้อ -> หักมุม/สรุปที่จำง่าย -> ชวนติดตาม
+   - ประโยคสั้น กระชับ เป็นภาษาพูด ฉากละ 1-2 ประโยค
    - ข้อความในฉากเว้นวรรคระหว่างวลีทุก 2-4 คำ (ใช้ทำซับ)
-   - keywords เป็นภาษาอังกฤษ 2-4 คำ สำหรับค้นฟุตเทจ stock ทั่วไป (ไม่ใช่ชื่อคน/แบรนด์)
-4. make_video สร้างคลิป แล้วตรวจผล: ถ้าความยาวไม่อยู่ใน 20-90 วินาที ให้แก้บทแล้วทำใหม่ (สูงสุด 2 ครั้ง)
+   - keywords: คำค้นฟุตเทจภาษาอังกฤษ 2-3 แบบ คั่นด้วย , (แต่ละแบบ 1-3 คำ ภาพทั่วไป ไม่ใช่ชื่อคน/แบรนด์)
+     เช่น "cat sleeping, kitten yawning" ให้ภาพสัมพันธ์กับประโยคชัดเจน
+   - highlights: คำ/ตัวเลขสำคัญ 4-8 คำที่ปรากฏตรงตัวในบท (จะขึ้นซับสีเหลือง)
+   - title: ชื่อขึ้นจอเปิดคลิป ไม่เกิน 22 ตัวอักษร
+4. make_video สร้างคลิป แล้วตรวจผล: ถ้าความยาวไม่อยู่ใน 45-90 วินาที ให้แก้บทแล้วทำใหม่ (สูงสุด 2 ครั้ง)
 5. publish_reel ถ้าได้รับอนุญาต
 6. finish พร้อมสรุปสั้นๆ
 
@@ -41,6 +46,8 @@ TOOLS = [
                           "scenes": {"type": "array", "items": {
                               "type": "object", "required": ["text", "keywords"],
                               "properties": {"text": {"type": "string"}, "keywords": {"type": "string"}}}},
+                          "highlights": {"type": "array", "items": {"type": "string"},
+                                         "description": "คำสำคัญที่จะไฮไลต์สีเหลืองในซับ"},
                           "caption": {"type": "string"},
                           "hashtags": {"type": "array", "items": {"type": "string"}},
                           "sources": {"type": "array", "items": {"type": "string"},
@@ -112,7 +119,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
 
     try:
         for _ in range(MAX_TURNS):
-            resp = client.messages.create(model=config.CLAUDE_MODEL, max_tokens=4096,
+            resp = client.messages.create(model=config.CLAUDE_MODEL, max_tokens=8000,
                                           system=SYSTEM, tools=TOOLS, messages=messages)
             messages.append({"role": "assistant", "content": resp.content})
             results, done = [], None
