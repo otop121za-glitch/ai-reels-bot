@@ -78,7 +78,15 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
     log = lambda m: pipeline._log(job, m)
     work = config.WORK_DIR / job_id
     work.mkdir(parents=True, exist_ok=True)
-    client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
+    k = config.ANTHROPIC_API_KEY
+    if not k:
+        log("❌ ยังไม่ได้ใส่คีย์ Claude (ANTHROPICAPIKEY) ใน GitHub Secrets")
+        job.update(status="error")
+        _summary("## ❌ ยังไม่ได้ใส่คีย์ Claude")
+        return job
+    log(f"🔑 คีย์ Claude: ขึ้นต้นด้วย {k[:7]}… ยาว {len(k)} ตัวอักษร"
+        + ("" if k.startswith("sk-ant-") else " ⚠️ รูปแบบไม่ถูกต้อง (ควรขึ้นต้นด้วย sk-ant-)"))
+    client = anthropic.Anthropic(api_key=k)
     state = {"video": None, "script": None, "published": None, "attempts": 0}
 
     _summary(f"# 🤖 AI Reels Agent — {datetime.now():%d/%m/%Y %H:%M}\n")

@@ -10,15 +10,15 @@ OUTPUT_DIR = BASE_DIR / "output"
 WORK_DIR.mkdir(exist_ok=True)
 OUTPUT_DIR.mkdir(exist_ok=True)
 
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+ANTHROPIC_API_KEY = "".join(os.getenv("ANTHROPIC_API_KEY", "").split())  # ตัดช่องว่าง/ขึ้นบรรทัดที่ติดมาตอนวาง
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 
 PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "")
-PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "")
+PIXABAY_API_KEY = "".join(os.getenv("PIXABAY_API_KEY", "").split())
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")  # optional: ใช้ดูหัวข้อเทรนด์เท่านั้น
 
-FB_PAGE_ID = os.getenv("FB_PAGE_ID", "")
-FB_PAGE_TOKEN = os.getenv("FB_PAGE_TOKEN", "")
+FB_PAGE_ID = "".join(os.getenv("FB_PAGE_ID", "").split())
+FB_PAGE_TOKEN = "".join(os.getenv("FB_PAGE_TOKEN", "").split())
 FB_API_VERSION = os.getenv("FB_API_VERSION", "v26.0")
 
 TREND_GEO = os.getenv("TREND_GEO", "TH")
