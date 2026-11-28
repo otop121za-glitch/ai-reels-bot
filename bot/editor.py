@@ -9,7 +9,7 @@ import random
 import subprocess
 import unicodedata
 from pathlib import Path
-from . import config
+from . import config, audio_fx
 
 W, H, FPS = config.WIDTH, config.HEIGHT, config.FPS
 T = 0.45  # ความยาวทรานซิชัน (วินาที)
@@ -113,7 +113,7 @@ def _esc(s: str) -> str:
     return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
-def write_ass(scenes: list[dict], title: str, total: float, out: Path, highlights=()):
+def write_ass(scenes: list[dict], title: str, total: float, out: Path, highlights=()) -> dict:
     f = config.FONT_NAME
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -140,6 +140,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                   r"{\fad(200,300)\move(540,180,540,300,0,350)\3c&H202020&\4a&HFF&}" + _esc(title))
     # ซับเด้งทีละวลี
     hl = [h for h in highlights if h]
+    ding_times = []
     for s in scenes:
         parts = _chunks(s["text"])
         total_chars = sum(len(p) for p in parts) or 1
@@ -147,9 +148,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for p in parts:
             d = s["dur"] * len(p) / total_chars
             txt = _esc(p)
+            hit = False
             for h in hl:
                 if h in txt:
+                    hit = True
                     txt = txt.replace(h, r"{\c&H00E6FF&}" + h + r"{\c&HFFFFFF&}")
+            if hit and (not ding_times or t - ding_times[-1] > 2.5) and t > 1.5:
+                ding_times.append(t)
             pop = r"{\fscx82\fscy82\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}"
             ev.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d - 0.02)},Sub,,0,0,0,,{pop}{txt}")
             t += d
@@ -159,11 +164,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
               r"{\fad(200,0)\fscx60\fscy60\t(0,220,\fscx108\fscy108)\t(220,340,\fscx100\fscy100)}"
               "กดติดตาม\\Nดูสาระใหม่ทุกวัน")
     out.write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
+    return {"dings": ding_times[:7], "cta": cta}
 
 
 # ---------------------------------------------------------------- ประกอบคลิป
 def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
-             ass: Path, out: Path, work: Path, music: str | None = None) -> float:
+             ass: Path, out: Path, work: Path, music: str | None = None,
+             mood: str = "chill", fx_times: dict | None = None, music_vol: float = 0.28) -> float:
     n = len(scene_files)
     total = sum(durs)
     starts = [sum(durs[:i]) for i in range(n)]
@@ -182,36 +189,63 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
     chain.append(f"{last}drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"
                  f"subtitles='{sub}',format=yuv420p[v]")
 
-    # 2) เสียง: พากย์ + whoosh + เพลง (ducking)
-    ai = n
+    # 2) เสียง: พากย์ + เพลงที่แต่งเอง (ducking) + เสียงเอฟเฟกต์
     nar = work / "narration.wav"
     lst = work / "nar.txt"
     lst.write_text("".join(f"file '{p.resolve()}'\n" for p in narration))
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c:a", "pcm_s16le", nar])
-    inputs += ["-i", nar]
-    a_parts = [f"[{ai}:a]volume=1.15[nar0]"]
-    mix = ["[nar]"]
-    if n > 1:
-        wh = work / "whoosh.wav"
-        whoosh(wh)
-        inputs += ["-i", wh]
-        wi = ai + 1
-        a_parts.append(f"[{wi}:a]asplit={n - 1}" + "".join(f"[w{k}]" for k in range(1, n)))
-        for k in range(1, n):
-            ms = max(int((starts[k] - 0.3) * 1000), 0)
-            a_parts.append(f"[w{k}]adelay={ms}|{ms}[wd{k}]")
-            mix.append(f"[wd{k}]")
-    if music and Path(music).exists():
-        inputs += ["-stream_loop", "-1", "-i", music]
-        mi = len([x for x in inputs if x == "-i"]) - 1
-        a_parts.append(f"[{mi}:a]volume=0.22,afade=t=in:d=1.0,afade=t=out:st={max(total - 2, 0):.2f}:d=2[mus]")
-        a_parts.append("[nar0]asplit=2[nar][key]")
-        a_parts.append("[mus][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]")
-        mix.append("[duck]")
-    else:
-        a_parts.append("[nar0]anull[nar]")
+
+    def add_input(path, loop=False):
+        nonlocal inputs
+        inputs += (["-stream_loop", "-1"] if loop else []) + ["-i", path]
+        return sum(1 for x in inputs if x == "-i") - 1
+
+    ni = add_input(nar)
+    a_parts = [f"[{ni}:a]volume=1.2,aformat=sample_rates=44100:channel_layouts=stereo[nar0]"]
+    mix = []
+
+    # เพลง: ใช้ไฟล์ใน music/ ถ้ามี ไม่งั้นแต่งใหม่
+    if not (music and Path(music).exists()):
+        music = work / "music.wav"
+        info = audio_fx.compose(total + 0.5, music, mood)
+        print(f"[music] แต่งเพลงใหม่: {info}", flush=True)
+    mi = add_input(music, loop=True)
+    a_parts.append(f"[{mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={music_vol},"
+                   f"afade=t=in:d=0.8,afade=t=out:st={max(total - 2.2, 0):.2f}:d=2.2[mus]")
+    a_parts.append("[nar0]asplit=2[nar][key]")
+    a_parts.append("[mus][key]sidechaincompress=threshold=0.025:ratio=6:attack=15:release=350:makeup=1[duck]")
+    mix += ["[nar]", "[duck]"]
+
+    # เสียงเอฟเฟกต์: (ไฟล์, เวลา, ความดัง)
+    fx_files = {"impact": audio_fx.sfx_impact, "whoosh": None, "ding": audio_fx.sfx_ding,
+                "pop": audio_fx.sfx_pop, "riser": audio_fx.sfx_riser}
+    events = [("impact", 0.0, 0.55)]
+    events += [("whoosh", max(starts[k] - 0.3, 0), 0.9) for k in range(1, n)]
+    events += [("ding", t, 0.22) for t in (fx_times or {}).get("dings", [])]
+    if fx_times and fx_times.get("cta"):
+        events += [("riser", max(fx_times["cta"] - 1.2, 0), 0.18), ("pop", fx_times["cta"], 0.5)]
+    paths = {}
+    for kind in {e[0] for e in events}:
+        fp = work / f"sfx_{kind}.wav"
+        whoosh(fp) if kind == "whoosh" else fx_files[kind](fp)
+        paths[kind] = add_input(fp)
+    by_kind: dict = {}
+    for kind, at, g in events:
+        by_kind.setdefault(kind, []).append((at, g))
+    c = 0
+    for kind, evs in by_kind.items():
+        idx = paths[kind]
+        labels = [f"[s{kind}{i}]" for i in range(len(evs))]
+        a_parts.append(f"[{idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,"
+                       f"asplit={len(evs)}" + "".join(labels) if len(evs) > 1 else
+                       f"[{idx}:a]aformat=sample_rates=44100:channel_layouts=stereo{labels[0]}")
+        for lab, (at, g) in zip(labels, evs):
+            ms = int(at * 1000)
+            a_parts.append(f"{lab}volume={g},adelay={ms}|{ms}[e{c}]")
+            mix.append(f"[e{c}]")
+            c += 1
     a_parts.append("".join(mix) + f"amix=inputs={len(mix)}:duration=first:normalize=0,"
-                   "alimiter=limit=0.95,aformat=channel_layouts=stereo[a]")
+                   "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,aformat=channel_layouts=stereo[a]")
 
     fc = ";".join(chain + a_parts)
     run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",

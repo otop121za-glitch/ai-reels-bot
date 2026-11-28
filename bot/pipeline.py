@@ -34,7 +34,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     for i, s in enumerate(sc["scenes"]):
         _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง")
         raw = work / f"a{i}.mp3"
-        dur = round(tts.speak(s["text"], raw) + 0.35, 3)
+        dur = round(tts.speak(s["text"], raw) + (0.12 if i < n - 1 else 1.4), 3)  # พูดต่อเนื่อง, ท้ายคลิปเผื่อการ์ดปิด
         pad = work / f"a{i}.wav"
         editor.pad_audio(raw, dur, pad)
         lens = editor.plan_shots(dur)
@@ -58,12 +58,12 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
 
     _log(job, f"✂️ ตัดต่อรวม: ทรานซิชัน + ซับเด้ง + เสียงเอฟเฟกต์ (ยาว {t:.1f} วินาที)...")
     ass = work / "subs.ass"
-    editor.write_ass(timeline, sc.get("title", ""), t, ass, sc.get("highlights", []))
+    fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, sc.get("highlights", []))
     final = config.OUTPUT_DIR / f"{name}.mp4"
     music = editor.pick_music(config.BASE_DIR / "music")
-    if music:
-        _log(job, f"🎵 เพลงพื้นหลัง: {Path(music).name}")
-    editor.assemble(scene_files, durs, narration, ass, final, work, music)
+    mood = sc.get("music_mood", "chill")
+    _log(job, f"🎵 เพลง: {Path(music).name if music else 'แต่งใหม่ อารมณ์ ' + mood} + เสียงเอฟเฟกต์")
+    editor.assemble(scene_files, durs, narration, ass, final, work, music, mood, fx_times)
     caption = f"{sc.get('caption', '')}\n\n{' '.join(sc.get('hashtags', []))}".strip()
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),

@@ -26,6 +26,8 @@ SYSTEM = """คุณคือ "น้องรีล" AI agent ผู้ดู�
      เช่น "cat sleeping, kitten yawning" ให้ภาพสัมพันธ์กับประโยคชัดเจน
    - highlights: คำ/ตัวเลขสำคัญ 4-8 คำที่ปรากฏตรงตัวในบท (จะขึ้นซับสีเหลือง)
    - title: ชื่อขึ้นจอเปิดคลิป ไม่เกิน 22 ตัวอักษร
+   - music_mood: อารมณ์เพลงประกอบ เลือก chill (ความรู้ทั่วไป/ผ่อนคลาย), upbeat (สนุก/ไลฟ์สไตล์/เทคโนโลยี),
+     epic (ประวัติศาสตร์/อวกาศ/เรื่องยิ่งใหญ่), mystery (ปริศนา/เรื่องแปลก)
 4. make_video สร้างคลิป แล้วตรวจผล: ถ้าความยาวไม่อยู่ใน 45-90 วินาที ให้แก้บทแล้วทำใหม่ (สูงสุด 2 ครั้ง)
 5. publish_reel ถ้าได้รับอนุญาต
 6. finish พร้อมสรุปสั้นๆ
@@ -49,6 +51,7 @@ TOOLS = [
                               "properties": {"text": {"type": "string"}, "keywords": {"type": "string"}}}},
                           "highlights": {"type": "array", "items": {"type": "string"},
                                          "description": "คำสำคัญที่จะไฮไลต์สีเหลืองในซับ"},
+                          "music_mood": {"type": "string", "enum": ["chill", "upbeat", "epic", "mystery"]},
                           "caption": {"type": "string"},
                           "hashtags": {"type": "array", "items": {"type": "string"}},
                           "sources": {"type": "array", "items": {"type": "string"},
