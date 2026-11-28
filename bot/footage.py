@@ -1,4 +1,4 @@
-"""ค้นฟุตเทจถูกลิขสิทธิ์จาก Pexels (ใช้เชิงพาณิชย์ได้ฟรี)"""
+"""ค้นฟุตเทจถูกลิขสิทธิ์จาก Pixabay หรือ Pexels (ใช้เชิงพาณิชย์ได้ฟรี)"""
 import random
 from pathlib import Path
 import requests
@@ -15,9 +15,28 @@ def _best_file(video: dict) -> str | None:
     return files[0]["link"] if files else None
 
 
+def search_pixabay(keywords: str, min_sec: float, used: set) -> str | None:
+    r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
+        "key": config.PIXABAY_API_KEY, "q": keywords[:100], "per_page": 30,
+        "safesearch": "true", "video_type": "film"})
+    r.raise_for_status()
+    hits = [h for h in r.json().get("hits", [])
+            if f"pb{h['id']}" not in used and h.get("duration", 0) >= min(min_sec, 4)]
+    random.shuffle(hits)
+    for h in hits:
+        v = h.get("videos", {})
+        f = v.get("medium") or v.get("small") or {}
+        if f.get("url"):
+            used.add(f"pb{h['id']}")
+            return f["url"]
+    return None
+
+
 def search(keywords: str, min_sec: float, used: set) -> str | None:
+    if config.PIXABAY_API_KEY:
+        return search_pixabay(keywords, min_sec, used)
     if not config.PEXELS_API_KEY:
-        raise RuntimeError("ยังไม่ได้ตั้ง PEXELS_API_KEY ในไฟล์ .env")
+        raise RuntimeError("ยังไม่ได้ตั้ง PIXABAY_API_KEY (หรือ PEXELS_API_KEY)")
     for orientation in ("portrait", None):
         params = {"query": keywords, "per_page": 15}
         if orientation:

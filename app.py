@@ -68,7 +68,7 @@ def api_publish(req: PubReq):
 @app.get("/api/config")
 def api_config():
     return {"auto_publish": config.AUTO_PUBLISH, "schedule": config.SCHEDULE_HOURS,
-            "keys": {"claude": bool(config.ANTHROPIC_API_KEY), "pexels": bool(config.PEXELS_API_KEY),
+            "keys": {"claude": bool(config.ANTHROPIC_API_KEY), "footage": bool(config.PIXABAY_API_KEY or config.PEXELS_API_KEY),
                      "facebook": bool(config.FB_PAGE_ID and config.FB_PAGE_TOKEN),
                      "youtube": bool(config.YOUTUBE_API_KEY)}}
 
