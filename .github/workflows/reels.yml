@@ -20,6 +20,10 @@ on:
         description: "โพสต์ลง Facebook Reels เลยไหม"
         type: boolean
         default: false
+      demo:
+        description: "ทดสอบตัดต่ออย่างเดียว (ไม่ใช้ AI ไม่โพสต์)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -65,6 +69,7 @@ jobs:
             [ "${{ vars.AUTO_PUBLISH }}" = "true" ] && ARGS="--publish"
           else
             [ "${{ inputs.publish }}" = "true" ] && ARGS="--publish"
+            [ "${{ inputs.demo }}" = "true" ] && ARGS="--demo"
           fi
           python cli.py --topic "$TOPIC" $ARGS
 
