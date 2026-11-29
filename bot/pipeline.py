@@ -75,6 +75,12 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     tags = ["#" + str(h).strip().lstrip("#").replace(" ", "") for h in sc.get("hashtags", []) if str(h).strip()]
     tags = [h for h in dict.fromkeys(tags) if h not in cap]
     caption = (cap + ("\n\n" + " ".join(tags) if tags else "")).strip()
+    try:
+        editor.contact_sheet(final, config.OUTPUT_DIR / "preview.png", t)
+        br = final.stat().st_size * 8 / max(t, 1) / 1e6
+        _log(job, f"📊 บิตเรต {br:.1f} Mbps")
+    except Exception as e:
+        _log(job, f"⚠️ ทำภาพตัวอย่างไม่ได้: {e}")
     qa = editor.qa_issues(final, black=False)
     _log(job, "🧪 QA คลิปสุดท้าย: " + ("ผ่าน ไม่มีภาพค้าง" if not qa else "พบ " + ", ".join(qa[:5])))
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")

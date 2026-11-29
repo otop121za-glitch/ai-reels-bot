@@ -287,3 +287,15 @@ def pick_music(music_dir: Path) -> str | None:
         return config.BG_MUSIC
     files = [p for p in music_dir.glob("*") if p.suffix.lower() in (".mp3", ".m4a", ".wav", ".ogg")]
     return str(random.choice(files)) if files else None
+
+
+def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
+    """ภาพตัวอย่าง n เฟรม (ไว้ตรวจคุณภาพโดยไม่ต้องโหลดคลิป)"""
+    times = [total * (k + 0.5) / n for k in range(n)]
+    ins = []
+    for t in times:
+        ins += ["-ss", f"{t:.2f}", "-i", str(video)]
+    fc = "".join(f"[{k}:v]scale=270:-2,setsar=1[f{k}];" for k in range(n))
+    fc += "".join(f"[f{k}]" for k in range(n)) + f"xstack=inputs={n}:layout=" + "|".join(
+        f"{(k % 4) * 270}_{(k // 4) * 480}" for k in range(n)) + "[o]"
+    run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[o]", "-frames:v", "1", out])

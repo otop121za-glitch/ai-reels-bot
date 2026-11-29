@@ -89,12 +89,12 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      - name: บันทึกประวัติหัวข้อ (กันทำซ้ำ)
+      - name: บันทึกประวัติหัวข้อ (กันทำซ้ำ) + ภาพตัวอย่าง
         if: success()
         run: |
+          mkdir -p previews && [ -f output/preview.png ] && cp output/preview.png previews/latest.png && git add previews/latest.png || true
           git config user.name "reels-bot"
           git config user.email "reels-bot@users.noreply.github.com"
-          [ -f history.json ] || exit 0
-          git add history.json
+          [ -f history.json ] && git add history.json || true
           git commit -m "history: $(date +%F_%H%M)" || echo "nothing to commit"
           git push || echo "push skipped"
