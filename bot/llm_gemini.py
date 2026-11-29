@@ -84,7 +84,7 @@ def wikipedia(query: str) -> dict:
     return {}
 
 
-_GOOGLE = {"ok": True}
+_GOOGLE = {"ok": config.GOOGLE_SEARCH}  # แบบฟรีมักโดนจำกัด -> ปิดไว้ ใช้ Wikipedia (ประหยัดเวลา)
 
 
 def research(query: str) -> dict:

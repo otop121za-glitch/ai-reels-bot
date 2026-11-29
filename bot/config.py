@@ -14,6 +14,7 @@ ANTHROPIC_API_KEY = "".join(os.getenv("ANTHROPIC_API_KEY", "").split())  # ต�
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 GEMINI_API_KEY = "".join(os.getenv("GEMINI_API_KEY", "").split())  # ฟรีจาก aistudio.google.com
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")
+GOOGLE_SEARCH = os.getenv("GOOGLE_SEARCH", "false").lower() == "true"
 
 PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "")
 PIXABAY_API_KEY = "".join(os.getenv("PIXABAY_API_KEY", "").split())
