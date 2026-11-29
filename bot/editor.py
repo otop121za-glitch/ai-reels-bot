@@ -19,7 +19,7 @@ TRANSITIONS = ["smoothleft", "circleopen", "slideup", "fadeblack", "smoothright"
 GRADE = ("eq=contrast=1.07:saturation=1.18:brightness=0.01:gamma=0.98,"
          "colorbalance=rs=0.03:gs=0.0:bs=-0.03:rh=-0.02:bh=0.03,"
          "unsharp=5:5:0.6,vignette=angle=PI/5")
-ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS),
+ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
        "-profile:v", "high", "-level", "4.1", "-g", str(FPS * 2), "-bf", "2",
        "-maxrate", "12M", "-bufsize", "24M", "-fps_mode", "cfr"]
 
@@ -305,4 +305,7 @@ def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
     fc = "".join(f"[{k}:v]scale=270:-2,setsar=1[f{k}];" for k in range(n))
     fc += "".join(f"[f{k}]" for k in range(n)) + f"xstack=inputs={n}:layout=" + "|".join(
         f"{(k % 4) * 270}_{(k // 4) * 480}" for k in range(n)) + "[o]"
-    run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[o]", "-frames:v", "1", out])
+    p = subprocess.run(["ffmpeg", "-y", "-v", "warning", *ins, "-filter_complex", fc, "-map", "[o]",
+                        "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True)
+    if not Path(out).exists():
+        raise RuntimeError(f"preview not written (rc={p.returncode}): {p.stderr[-600:]}")
