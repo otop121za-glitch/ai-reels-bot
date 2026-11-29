@@ -74,7 +74,7 @@ _EMOJI = __import__("re").compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u200d\ufe
 
 def clean(sc: dict) -> dict:
     """ลบอีโมจิออกจากชื่อ/ซับ/เสียงพากย์ (ฟอนต์ซับแสดงอีโมจิไม่ได้) — แคปชันเก็บไว้ได้"""
-    f = lambda t: _EMOJI.sub("", t or "").strip()
+    f = lambda t: " ".join(_EMOJI.sub("", t or "").split())
     out = {**sc, "title": f(sc.get("title")), "highlights": [f(h) for h in sc.get("highlights", []) if f(h)]}
     out["scenes"] = [{**x, "text": f(x.get("text")), **({"speak": f(x["speak"])} if x.get("speak") else {})}
                      for x in sc["scenes"]]
