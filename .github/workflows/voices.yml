@@ -1,0 +1,18 @@
+name: Robot voices (หน้าเว็บ)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install edge-tts
+      - run: python tools/robot_voices.py
+      - run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add web/voices && git commit -m "robot voices" || true
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
