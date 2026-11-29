@@ -20,11 +20,18 @@ PROMPT = """คุณคือบรรณาธิการและนัก�
      PM2.5 → พีเอ็มสองจุดห้า, ค.ศ. 1999 → คริสต์ศักราชหนึ่งพันเก้าร้อยเก้าสิบเก้า, AI → เอไอ, km → กิโลเมตร
    - ไม่มีเครื่องหมาย " ' ( ) …
 
+ตรวจงานบรรณาธิการเพิ่ม:
+- ลำดับเล่าเรื่องต้องลื่นไหล: hook -> เนื้อเรื่องตามลำดับเหตุการณ์ -> สรุป -> ชวนติดตาม/แชร์ (ฉากชวนคนดูต้องอยู่ท้ายสุด)
+  ถ้าลำดับสะดุด ให้ตอบ "order" = ลำดับใหม่ของเลขฉากเดิม (เริ่มที่ 0) เช่น [0,1,2,4,3,5] ถ้าดีอยู่แล้วตอบลำดับเดิม
+- ตำนาน/เรื่องเล่า/ความเชื่อ ต้องบอกให้ชัดว่าเป็นตำนาน (เช่น "ตำนานเล่าว่า") ห้ามเล่าเหมือนข้อเท็จจริง
+- คำเรียกบุคคลทางศาสนาต้องถูกต้อง (เช่น นักบวชซูฟี ไม่ใช่ "พระ" ในศาสนาอิสลาม)
+
 นอกจากนี้ตรวจ "title" (≤22 ตัวอักษร), "caption" (ไม่มีแฮชแท็ก) ให้สะกดถูก
 และ "highlights" = คำสำคัญ 4-8 คำ ที่ต้องปรากฏตรงตัวใน text ของฉากใดฉากหนึ่ง
 
 ตอบเป็น JSON เท่านั้น รูปแบบ:
-{"title": "...", "caption": "...", "highlights": ["..."], "scenes": [{"text": "...", "speak": "..."}], "fixes": ["สรุปจุดที่แก้สั้นๆ"]}
+{"title": "...", "caption": "...", "highlights": ["..."], "scenes": [{"text": "...", "speak": "..."}], "order": [0, 1, 2], "fixes": ["สรุปจุดที่แก้สั้นๆ"]}
+(scenes ให้เรียงตามลำดับเดิม ระบบจะจัดลำดับใหม่ตาม order เอง)
 จำนวนฉากต้องเท่าเดิม ({N} ฉาก) เรียงตามลำดับเดิม
 
 บทต้นฉบับ:
@@ -63,6 +70,11 @@ def proofread(sc: dict, log=print) -> dict:
         out = dict(sc)
         out["scenes"] = [{**orig, "text": f["text"].strip(), "speak": (f.get("speak") or "").strip() or None}
                          for orig, f in zip(sc["scenes"], scenes)]
+        order = fixed.get("order")
+        if isinstance(order, list) and sorted(order) == list(range(len(out["scenes"]))) \
+                and order != list(range(len(out["scenes"]))):
+            out["scenes"] = [out["scenes"][k] for k in order]
+            log(f"🔀 จัดลำดับเล่าเรื่องใหม่: {order}")
         out["title"] = (fixed.get("title") or sc.get("title", "")).strip()
         out["caption"] = (fixed.get("caption") or sc.get("caption", "")).strip()
         alltext = " ".join(x["text"] for x in out["scenes"])
