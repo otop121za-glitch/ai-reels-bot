@@ -22,7 +22,7 @@ YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")  # optional: ใช้ดู�
 
 FB_PAGE_ID = "".join(os.getenv("FB_PAGE_ID", "").split())
 FB_PAGE_TOKEN = "".join(os.getenv("FB_PAGE_TOKEN", "").split())
-FB_API_VERSION = os.getenv("FB_API_VERSION", "v26.0")
+FB_API_VERSION = os.getenv("FB_API_VERSION", "v27.0")
 
 TREND_GEO = os.getenv("TREND_GEO", "TH")
 PAGE_NAME = os.getenv("PAGE_NAME", "") or "สาระสะดุ้ง"
