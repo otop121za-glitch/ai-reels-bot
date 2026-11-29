@@ -16,22 +16,32 @@ def _best_file(video: dict) -> str | None:
     return files[0]["link"] if files else None
 
 
+def _relevant(tags: str, keywords: str) -> bool:
+    """ภาพต้องตรงเนื้อหา: แท็กของคลิปต้องมีคำหลักจากคำค้นอย่างน้อย 1 คำ"""
+    stop = {"a", "the", "of", "and", "in", "on", "with", "at", "to", "for", "background", "video"}
+    words = [w.lower().rstrip("s") for w in keywords.replace("-", " ").split() if w.lower() not in stop]
+    tags = tags.lower()
+    return any(w and w in tags for w in words)
+
+
 def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
     r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
-        "key": config.PIXABAY_API_KEY, "q": keywords[:100], "per_page": 50,
-        "safesearch": "true", "video_type": "film"})
+        "key": config.PIXABAY_API_KEY, "q": keywords[:100], "per_page": 40,
+        "safesearch": "true", "video_type": "film", "order": "popular"})
     r.raise_for_status()
     need = min_sec + 1.2 if strict else min(min_sec, 4)  # ยาวพอโดยไม่ต้องวนซ้ำ = ไม่มีภาพกระตุก/สะดุด
-    hits = [h for h in r.json().get("hits", []) if f"pb{h['id']}" not in used and h.get("duration", 0) >= need]
-    random.shuffle(hits)
+    hits = [h for h in r.json().get("hits", []) if f"pb{h['id']}" not in used
+            and h.get("duration", 0) >= need and _relevant(h.get("tags", ""), keywords)]
+    top = hits[:12]  # คงลำดับความเกี่ยวข้องของ Pixabay ไว้ สุ่มแค่ในกลุ่มบนๆ
+    random.shuffle(top)
 
     def score(h):
         v = h.get("videos", {})
         f = v.get("large") if (v.get("large") or {}).get("url") else v.get("medium") or {}
         vertical = f.get("height", 0) > f.get("width", 0)
-        return (vertical, min(f.get("height", 0), 1920))  # แนวตั้ง + คมชัดมาก่อน
+        return (vertical, min(f.get("height", 0), 1920) >= 1080)  # แนวตั้ง + คมชัดมาก่อน
 
-    for h in sorted(hits, key=score, reverse=True):
+    for h in sorted(top, key=score, reverse=True):
         v = h.get("videos", {})
         for size in ("large", "medium"):
             f = v.get(size) or {}
@@ -87,8 +97,14 @@ def download(url: str, out: Path) -> Path:
     raise RuntimeError(f"ดาวน์โหลดไม่สำเร็จ: {url[:80]}")
 
 
-def get_clip(keywords: str, min_sec: float, out: Path, used: set) -> Path:
-    queries = [keywords, keywords.split()[0], "nature landscape", "abstract background"]
+def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = ()) -> Path:
+    # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ตัดให้สั้นลง -> ภาพทั่วไป (ทางสุดท้าย)
+    words = keywords.split()
+    queries = [keywords, *[a for a in alts if a != keywords]]
+    if len(words) > 1:
+        queries += [" ".join(words[:2]), words[-1], words[0]]
+    queries += ["abstract light background"]
+    queries = list(dict.fromkeys(q for q in queries if q.strip()))
     last = None
     for q in queries:
         for _ in range(2):
