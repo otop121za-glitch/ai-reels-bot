@@ -59,6 +59,9 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             parts.append(shot)
         out = work / f"s{i}.mp4"
         editor.concat(parts, out, work, f"scene{i}")
+        got = editor.fit_length(out, sum(lens), work)
+        if abs(got - sum(lens)) > 0.1:
+            _log(job, f"⚠️ ฉาก {i + 1} ภาพยาว {got:.2f}/{sum(lens):.2f} วิ")
         scene_files.append(out)
         narration.append(pad)
         durs.append(dur)

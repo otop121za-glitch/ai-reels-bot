@@ -55,6 +55,32 @@ def probe_dur(path: Path) -> float:
         return 0.0
 
 
+def vdur(path: Path) -> float:
+    """ความยาวจริงของ 'ภาพ' (ไม่ใช่ความยาวไฟล์)"""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets",
+                        "-show_entries", "stream=nb_read_packets,r_frame_rate", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    try:
+        rate, n = r.stdout.strip().split(",")[:2]
+        a, b = rate.split("/")
+        return int(n) / (int(a) / int(b))
+    except Exception:
+        return probe_dur(path)
+
+
+def fit_length(path: Path, want: float, work: Path):
+    """บังคับให้ภาพยาวตรงตามต้องการ (เติมเฟรมสุดท้าย/ตัด) กันภาพหมดก่อนเสียง"""
+    have = vdur(path)
+    if abs(have - want) < 0.04:
+        return have
+    tmp = work / (path.stem + "_fit.mp4")
+    run(["ffmpeg", "-y", "-v", "error", "-i", path, "-an", "-vf",
+         f"tpad=stop_mode=clone:stop_duration={max(want - have, 0) + 0.1:.3f},trim=0:{want:.3f},setpts=PTS-STARTPTS",
+         *ENC, tmp])
+    tmp.replace(path)
+    return vdur(path)
+
+
 def probe_info(path: Path) -> str:
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                         "stream=width,height,r_frame_rate,bit_rate,codec_name", "-of", "csv=p=0", str(path)],
@@ -76,6 +102,7 @@ def make_shot(clip: Path, dur: float, style: int, out: Path):
         k = min(dur / max(total - 0.2, 0.5), 1.6)
         run(["ffmpeg", "-y", "-v", "error", "-i", clip, "-t", f"{dur:.3f}", "-an",
              "-vf", f"setpts={k:.3f}*PTS,{vf},tpad=stop_mode=clone:stop_duration=1", *ENC, out])
+    fit_length(out, dur, out.parent)
 
 
 def qa_issues(path: Path, black: bool = True) -> list[str]:
@@ -283,8 +310,13 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
                    "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,aformat=channel_layouts=stereo[a]")
 
     fc = ";".join(chain + a_parts)
-    run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
-         "-t", f"{total:.3f}", *ENC, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
+    cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+           "-t", f"{total:.3f}", *ENC, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out]
+    run(cmd)
+    got = vdur(out)
+    print(f"[assemble] ภาพยาว {got:.2f}/{total:.2f} วินาที", flush=True)
+    if got < total - 0.3:
+        raise RuntimeError(f"ภาพสั้นกว่าเสียง ({got:.1f}/{total:.1f} วิ)")
     return total
 
 
