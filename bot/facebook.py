@@ -86,3 +86,22 @@ def recent_status(limit: int = 5) -> list:
         "fields": "id,description,created_time,permalink_url,status,published", "limit": limit,
         "access_token": tok}, timeout=30)
     return r.json().get("data", r.json())
+
+
+def set_branding(profile: Path, cover: Path) -> dict:
+    """ตั้งรูปโปรไฟล์ + ภาพปกของเพจ (ต้องมีสิทธิ์จัดการข้อมูลเพจ)"""
+    tok, out = page_token(), {}
+    with open(profile, "rb") as f:
+        r = requests.post(_graph(f"{config.FB_PAGE_ID}/picture"), data={"access_token": tok},
+                          files={"source": f}, timeout=120)
+    out["profile"] = r.json()
+    with open(cover, "rb") as f:
+        r = requests.post(_graph(f"{config.FB_PAGE_ID}/photos"), data={"access_token": tok, "published": "false"},
+                          files={"source": f}, timeout=120)
+    ph = r.json()
+    out["cover_upload"] = {k: ph.get(k) for k in ("id", "error") if k in ph}
+    if ph.get("id"):
+        r = requests.post(_graph(config.FB_PAGE_ID), data={"access_token": tok, "cover": ph["id"],
+                          "offset_y": 50}, timeout=60)
+        out["cover"] = r.json()
+    return out

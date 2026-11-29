@@ -18,6 +18,10 @@ on:
         description: "โพสต์ลง Facebook Reels เลยไหม"
         type: boolean
         default: false
+      branding:
+        description: "ตั้งรูปโปรไฟล์และภาพปกเพจ"
+        type: boolean
+        default: false
       check_fb:
         description: "เช็กการเชื่อมต่อเพจ Facebook (ไม่โพสต์)"
         type: boolean
@@ -80,6 +84,7 @@ jobs:
             [ "${{ inputs.publish }}" = "true" ] && ARGS="--publish"
             [ "${{ inputs.demo }}" = "true" ] && ARGS="--demo"
             [ "${{ inputs.check_fb }}" = "true" ] && ARGS="--check-fb"
+            [ "${{ inputs.branding }}" = "true" ] && ARGS="--branding"
           fi
           python cli.py --topic "$TOPIC" $ARGS
 
