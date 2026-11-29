@@ -77,3 +77,12 @@ def wait_status(video_id: str, token: str, tries: int = 20) -> dict:
             break
         time.sleep(6)
     return st
+
+
+def recent_status(limit: int = 5) -> list:
+    """สถานะ Reels ล่าสุดของเพจ (ไม่แสดงรหัส)"""
+    tok = page_token()
+    r = requests.get(_graph(f"{config.FB_PAGE_ID}/video_reels"), params={
+        "fields": "id,description,created_time,permalink_url,status,published", "limit": limit,
+        "access_token": tok}, timeout=30)
+    return r.json().get("data", r.json())

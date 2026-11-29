@@ -21,6 +21,9 @@ if a.check_fb:
     from bot import facebook
     info = facebook.check()
     print("✅ เชื่อมต่อเพจสำเร็จ:", info.get("name"), info.get("id"))
+    import json
+    for v in facebook.recent_status():
+        print("🎬", json.dumps(v, ensure_ascii=False)[:600])
     sys.exit(0)
 if a.demo:
     demo = {"title": "ทำไมแมวนอนทั้งวัน", "music_mood": "upbeat", "highlights": ["16 ชั่วโมง", "นักล่า", "70%", "เช้ามืด", "พลังงาน"],
