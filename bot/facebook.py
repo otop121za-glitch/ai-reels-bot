@@ -18,13 +18,16 @@ def publish_reel(video: Path, description: str, state: str = "PUBLISHED") -> dic
     r = requests.post(_graph(f"{config.FB_PAGE_ID}/video_reels"),
                       json={"upload_phase": "start", "access_token": token}, timeout=30)
     r.raise_for_status()
-    video_id = r.json()["video_id"]
+    start = r.json()
+    video_id = start["video_id"]
+    upload_url = start.get("upload_url") or \
+        f"https://rupload.facebook.com/video-upload/{config.FB_API_VERSION}/{video_id}"
 
     # 2) อัปโหลดไฟล์ไปที่ rupload.facebook.com
     size = video.stat().st_size
     with open(video, "rb") as f:
         r = requests.post(
-            f"https://rupload.facebook.com/video-upload/{config.FB_API_VERSION}/{video_id}",
+            upload_url,
             headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
             data=f, timeout=600)
     r.raise_for_status()
