@@ -25,7 +25,20 @@ FB_API_VERSION = os.getenv("FB_API_VERSION", "v26.0")
 
 TREND_GEO = os.getenv("TREND_GEO", "TH")
 TTS_VOICE = os.getenv("TTS_VOICE", "th-TH-PremwadeeNeural")
-FONT_NAME = os.getenv("FONT_NAME", "Loma")
+FONT_NAME = os.getenv("FONT_NAME", "Kanit")
+
+
+def _font_ok(name: str) -> bool:
+    import subprocess
+    try:
+        return name.lower() in subprocess.run(["fc-list", ":", "family"], capture_output=True,
+                                              text=True, timeout=10).stdout.lower()
+    except Exception:
+        return True
+
+
+if not _font_ok(FONT_NAME):  # ไม่มี Kanit -> ใช้ฟอนต์ไทยที่มีในเครื่อง
+    FONT_NAME = "Loma"
 BG_MUSIC = os.getenv("BG_MUSIC", "")  # path ไฟล์เพลงที่มีลิขสิทธิ์ใช้ได้ (optional)
 
 AUTO_PUBLISH = os.getenv("AUTO_PUBLISH", "false").lower() == "true"

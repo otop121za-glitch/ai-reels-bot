@@ -44,8 +44,14 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: ติดตั้ง ffmpeg + ฟอนต์ไทย
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-thai-tlwg
+      - name: ติดตั้ง ffmpeg + ฟอนต์ไทย (Kanit)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-thai-tlwg
+          mkdir -p ~/.local/share/fonts
+          for w in Bold ExtraBold SemiBold; do
+            curl -fsSL -o ~/.local/share/fonts/Kanit-$w.ttf "https://github.com/google/fonts/raw/main/ofl/kanit/Kanit-$w.ttf" || true
+          done
+          fc-cache -f >/dev/null && fc-list | grep -i kanit | head -3 || echo "ใช้ฟอนต์สำรอง Loma"
 
       - name: ติดตั้ง Python packages
         run: pip install -r requirements.txt
@@ -59,7 +65,7 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || secrets.YOUTUBEAPIKEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID || secrets.FBPAGEID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN || secrets.FBPAGETOKEN }}
-          FONT_NAME: Loma
+          FONT_NAME: Kanit
           TZ: Asia/Bangkok
           PYTHONUNBUFFERED: "1"
           TOPIC: ${{ inputs.topic }}

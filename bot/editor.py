@@ -19,7 +19,9 @@ TRANSITIONS = ["smoothleft", "circleopen", "slideup", "fadeblack", "smoothright"
 GRADE = ("eq=contrast=1.07:saturation=1.18:brightness=0.01:gamma=0.98,"
          "colorbalance=rs=0.03:gs=0.0:bs=-0.03:rh=-0.02:bh=0.03,"
          "unsharp=5:5:0.6,vignette=angle=PI/5")
-ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS),
+       "-profile:v", "high", "-level", "4.1", "-g", str(FPS * 2), "-bf", "2",
+       "-maxrate", "12M", "-bufsize", "24M", "-fps_mode", "cfr"]
 
 
 def run(cmd: list):
@@ -44,21 +46,47 @@ def _motion(style: int, dur: float) -> str:
     return f"{base},crop={W}:{H}:x='(iw-{W})*(1-t/{d})':y=(ih-{H})/2"  # แพนขวา -> ซ้าย
 
 
+def probe_dur(path: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
 def make_shot(clip: Path, dur: float, style: int, out: Path):
     vf = f"{_motion(style, dur)},setsar=1,fps={FPS},{GRADE},format=yuv420p"
-    # เริ่มจากช่วงกลางคลิป (มักสวยกว่าช่วงต้น) และวนซ้ำถ้าคลิปสั้น
-    run(["ffmpeg", "-y", "-v", "error", "-ss", "0.8", "-stream_loop", "-1", "-i", clip,
-         "-t", f"{dur:.3f}", "-an", "-vf", vf, *ENC, out])
+    total = probe_dur(clip)
+    if total >= dur + 0.6:
+        # เลือกช่วงกลางคลิปแบบสุ่ม (ช่วงต้น/ท้ายของสต็อกมักนิ่งหรือเฟด) ไม่ต้องวนซ้ำ
+        lo, hi = min(0.5, total - dur - 0.1), max(total - dur - 0.4, 0.5)
+        start = random.uniform(lo, max(lo, hi * 0.7))
+        run(["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.2f}", "-i", clip,
+             "-t", f"{dur:.3f}", "-an", "-vf", vf, *ENC, out])
+    else:
+        # คลิปสั้นกว่าช็อต: เล่นช้าลงเล็กน้อยแบบนุ่ม (ไม่วนกลับ = ไม่มีภาพกระโดด)
+        k = min(dur / max(total - 0.2, 0.5), 1.6)
+        run(["ffmpeg", "-y", "-v", "error", "-i", clip, "-t", f"{dur:.3f}", "-an",
+             "-vf", f"setpts={k:.3f}*PTS,{vf},tpad=stop_mode=clone:stop_duration=1", *ENC, out])
 
 
-def make_scene(shots: list[tuple[Path, float]], idx: int, out: Path, work: Path):
-    """รวมหลายช็อตในฉากเดียวด้วย hard cut"""
-    parts = []
-    for j, (clip, d) in enumerate(shots):
-        p = work / f"shot{idx}_{j}.mp4"
-        make_shot(clip, d, (idx + j) % 4, p)
-        parts.append(p)
-    lst = work / f"scene{idx}.txt"
+def qa_issues(path: Path, black: bool = True) -> list[str]:
+    """ตรวจภาพค้าง (>0.8 วิ) และภาพดำ"""
+    vf = "freezedetect=n=0.002:d=0.8" + (",blackdetect=d=0.3:pix_th=0.06" if black else "")
+    p = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-an", "-vf", vf, "-f", "null", "-"],
+                       capture_output=True, text=True)
+    out = []
+    for line in p.stderr.splitlines():
+        if "freeze_start" in line:
+            out.append("ภาพค้าง@" + line.split("freeze_start:")[-1].strip()[:6])
+        if "black_start" in line:
+            out.append("ภาพดำ@" + line.split("black_start:")[1].split()[0][:6])
+    return out
+
+
+def concat(parts: list[Path], out: Path, work: Path, name: str):
+    lst = work / f"{name}.txt"
     lst.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
 

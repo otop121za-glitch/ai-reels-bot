@@ -15,26 +15,34 @@ def _best_file(video: dict) -> str | None:
     return files[0]["link"] if files else None
 
 
-def search_pixabay(keywords: str, min_sec: float, used: set) -> str | None:
+def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
     r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
-        "key": config.PIXABAY_API_KEY, "q": keywords[:100], "per_page": 30,
+        "key": config.PIXABAY_API_KEY, "q": keywords[:100], "per_page": 50,
         "safesearch": "true", "video_type": "film"})
     r.raise_for_status()
-    hits = [h for h in r.json().get("hits", [])
-            if f"pb{h['id']}" not in used and h.get("duration", 0) >= min(min_sec, 4)]
+    need = min_sec + 1.2 if strict else min(min_sec, 4)  # ยาวพอโดยไม่ต้องวนซ้ำ = ไม่มีภาพกระตุก/สะดุด
+    hits = [h for h in r.json().get("hits", []) if f"pb{h['id']}" not in used and h.get("duration", 0) >= need]
     random.shuffle(hits)
-    for h in hits:
+
+    def score(h):
         v = h.get("videos", {})
-        f = v.get("medium") or v.get("small") or {}
-        if f.get("url"):
-            used.add(f"pb{h['id']}")
-            return f["url"]
+        f = v.get("large") if (v.get("large") or {}).get("url") else v.get("medium") or {}
+        vertical = f.get("height", 0) > f.get("width", 0)
+        return (vertical, min(f.get("height", 0), 1920))  # แนวตั้ง + คมชัดมาก่อน
+
+    for h in sorted(hits, key=score, reverse=True):
+        v = h.get("videos", {})
+        for size in ("large", "medium"):
+            f = v.get(size) or {}
+            if f.get("url") and f.get("height", 0) >= 720:
+                used.add(f"pb{h['id']}")
+                return f["url"]
     return None
 
 
 def search(keywords: str, min_sec: float, used: set) -> str | None:
     if config.PIXABAY_API_KEY:
-        return search_pixabay(keywords, min_sec, used)
+        return search_pixabay(keywords, min_sec, used) or search_pixabay(keywords, min_sec, used, False)
     if not config.PEXELS_API_KEY:
         raise RuntimeError("ยังไม่ได้ตั้ง PIXABAY_API_KEY (หรือ PEXELS_API_KEY)")
     for orientation in ("portrait", None):
@@ -45,7 +53,7 @@ def search(keywords: str, min_sec: float, used: set) -> str | None:
                          headers={"Authorization": config.PEXELS_API_KEY})
         r.raise_for_status()
         vids = [v for v in r.json().get("videos", [])
-                if v["id"] not in used and v.get("duration", 0) >= min(min_sec, 4)]
+                if v["id"] not in used and v.get("duration", 0) >= min_sec + 1.2]
         random.shuffle(vids)
         for v in vids:
             link = _best_file(v)

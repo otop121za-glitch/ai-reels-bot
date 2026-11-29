@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 import anthropic
-from . import config, trends, pipeline, facebook, llm_gemini
+from . import config, trends, pipeline, facebook, llm_gemini, proofread
 
 MAX_TURNS = 25
 
@@ -131,6 +131,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             state["attempts"] += 1
             if state["attempts"] > 4:
                 return {"error": "ทำคลิปครบ 3 ครั้งแล้ว ให้ใช้คลิปล่าสุดหรือ finish"}
+            inp = proofread.proofread(inp, log)
             log(f"📝 บท: {inp['title']} ({len(inp['scenes'])} ฉาก)")
             for i, s in enumerate(inp["scenes"], 1):
                 log(f"   {i}. {s['text']}")

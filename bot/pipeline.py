@@ -34,22 +34,29 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     for i, s in enumerate(sc["scenes"]):
         _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง")
         raw = work / f"a{i}.mp3"
-        dur = round(tts.speak(s["text"], raw) + (0.12 if i < n - 1 else 1.4), 3)  # พูดต่อเนื่อง, ท้ายคลิปเผื่อการ์ดปิด
+        dur = round(tts.speak(tts.speakable(s), raw) + (0.12 if i < n - 1 else 1.4), 3)  # พูดต่อเนื่อง, ท้ายคลิปเผื่อการ์ดปิด
         pad = work / f"a{i}.wav"
         editor.pad_audio(raw, dur, pad)
         lens = editor.plan_shots(dur)
         if i < n - 1:
             lens[-1] += editor.T  # เผื่อช่วงทรานซิชัน
-        shots = []
         kws = [k.strip() for k in str(s.get("keywords") or sc.get("title", "nature")).split(",") if k.strip()]
+        parts = []
         for j, ln in enumerate(lens):
-            kw = kws[j % len(kws)]
-            _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: หาฟุตเทจ '{kw}'")
-            clip = footage.get_clip(kw, ln, work / f"c{i}_{j}.mp4", used)
-            shots.append((clip, ln))
-        _log(job, f"🎨 ฉาก {i + 1}: เกรดสี + เคลื่อนกล้อง")
+            shot = work / f"shot{i}_{j}.mp4"
+            for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
+                kw = kws[(j + attempt) % len(kws)]
+                _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: ฟุตเทจ '{kw}'"
+                          + (f" (เปลี่ยนคลิป ครั้งที่ {attempt})" if attempt else ""))
+                clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.mp4", used)
+                editor.make_shot(clip, ln, (i + j) % 4, shot)
+                issues = editor.qa_issues(shot)
+                if not issues:
+                    break
+                _log(job, f"🔍 QA เจอ {', '.join(issues[:3])} -> เปลี่ยนฟุตเทจ")
+            parts.append(shot)
         out = work / f"s{i}.mp4"
-        editor.make_scene(shots, i, out, work)
+        editor.concat(parts, out, work, f"scene{i}")
         scene_files.append(out)
         narration.append(pad)
         durs.append(dur)
@@ -68,6 +75,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     tags = ["#" + str(h).strip().lstrip("#").replace(" ", "") for h in sc.get("hashtags", []) if str(h).strip()]
     tags = [h for h in dict.fromkeys(tags) if h not in cap]
     caption = (cap + ("\n\n" + " ".join(tags) if tags else "")).strip()
+    qa = editor.qa_issues(final, black=False)
+    _log(job, "🧪 QA คลิปสุดท้าย: " + ("ผ่าน ไม่มีภาพค้าง" if not qa else "พบ " + ", ".join(qa[:5])))
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),
             "caption": caption, "duration": round(t, 1)}

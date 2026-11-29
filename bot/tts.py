@@ -20,6 +20,19 @@ def _gtts(text: str, out: Path):
                     str(out)], check=True)
 
 
+import re
+
+_THAI = r"[\u0E00-\u0E7F]"
+
+
+def speakable(scene: dict) -> str:
+    """ข้อความสำหรับพากย์: ใช้ 'speak' ที่พิสูจน์อักษรแล้ว ถ้าไม่มีให้ตัดช่องว่างกลางวลีไทย
+    (ช่องว่างในบทมีไว้ตัดซับ แต่ทำให้เสียงพากย์เว้นจังหวะกระตุก)"""
+    if scene.get("speak"):
+        return scene["speak"]
+    return re.sub(f"(?<={_THAI}) (?={_THAI})", "", scene["text"])
+
+
 _LOCKED: dict = {}  # ล็อกเสียงเดียวตลอดคลิป ไม่ให้เสียงปนกัน
 
 
