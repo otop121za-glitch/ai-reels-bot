@@ -16,12 +16,24 @@ def _best_file(video: dict) -> str | None:
     return files[0]["link"] if files else None
 
 
-def _relevant(tags: str, keywords: str) -> bool:
-    """ภาพต้องตรงเนื้อหา: แท็กของคลิปต้องมีคำหลักจากคำค้นอย่างน้อย 1 คำ"""
-    stop = {"a", "the", "of", "and", "in", "on", "with", "at", "to", "for", "background", "video"}
-    words = [w.lower().rstrip("s") for w in keywords.replace("-", " ").split() if w.lower() not in stop]
+STOP = {"a", "an", "the", "of", "and", "in", "on", "with", "at", "to", "for", "background", "video",
+        "close", "up", "closeup", "slow", "motion", "beautiful", "cute", "big", "small", "young", "old"}
+
+
+def _words(keywords: str) -> list[str]:
+    return [w.lower().rstrip("s") for w in keywords.replace("-", " ").replace(",", " ").split()
+            if w.lower() not in STOP and len(w) > 1]
+
+
+def _relevant(tags: str, keywords: str, strict: bool = True) -> bool:
+    """ภาพต้องตรงเนื้อหา: แท็กต้องมี 'ตัวหลัก' (คำนามแรก) และถ้า strict ต้องมีคำอื่นด้วย"""
+    words = _words(keywords)
+    if not words:
+        return True
     tags = tags.lower()
-    return any(w and w in tags for w in words)
+    if words[0] not in tags:  # ตัวหลัก เช่น cat, cheetah ต้องอยู่ในภาพ
+        return False
+    return not strict or len(words) == 1 or any(w in tags for w in words[1:])
 
 
 def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
@@ -31,7 +43,7 @@ def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True
     r.raise_for_status()
     need = min_sec + 1.2 if strict else min(min_sec, 4)  # ยาวพอโดยไม่ต้องวนซ้ำ = ไม่มีภาพกระตุก/สะดุด
     hits = [h for h in r.json().get("hits", []) if f"pb{h['id']}" not in used
-            and h.get("duration", 0) >= need and _relevant(h.get("tags", ""), keywords)]
+            and h.get("duration", 0) >= need and _relevant(h.get("tags", ""), keywords, strict)]
     top = hits[:12]  # คงลำดับความเกี่ยวข้องของ Pixabay ไว้ สุ่มแค่ในกลุ่มบนๆ
     random.shuffle(top)
 
