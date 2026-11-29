@@ -1,0 +1,19 @@
+name: Fetch design assets (fonts)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p web/fonts
+          for w in Black ExtraBold Bold SemiBold Regular; do
+            curl -fsSL -o web/fonts/Kanit-$w.ttf "https://github.com/google/fonts/raw/main/ofl/kanit/Kanit-$w.ttf"
+          done
+          curl -fsSL -o web/fonts/OFL.txt "https://github.com/google/fonts/raw/main/ofl/kanit/OFL.txt"
+          ls -la web/fonts
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add web/fonts && git commit -m "Kanit font (OFL) for page artwork" || true
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
