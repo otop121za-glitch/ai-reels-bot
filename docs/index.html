@@ -237,7 +237,7 @@ function ago(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<
 function apply(d){LS=d;const now=Date.now()/1000;
  if(d.recent&&d.recent.length){showClips(d.recent.map(x=>[x.title||'คลิป',x.duration,typeof x.time==='number'?x.time:(x.time?Date.parse(x.time)/1000:0)]));$('clipnote').textContent='ข้อมูลจริงจากระบบ อัปเดต '+ago(d.updated)}
  let st=d.state;if(st==='running'&&now-d.updated>25*60)st='stale';
- $('live').innerHTML=`สถานะ AI: <b>${{running:'🟢 กำลังทำคลิป',done:'✅ เสร็จรอบล่าสุด',error:'⚠️ รอบล่าสุดสะดุด',stale:'💤 พัก'}[st]||'💤 พัก'}</b> · ${ago(d.updated)}`+(d.run?` · <a href="${esc(d.run)}" style="color:#3fd3ff">ดูบันทึก</a>`:'');
+ $('live').innerHTML=(d.page?`เพจ <b>${esc(d.page)}</b> · `:'')+`สถานะ AI: <b>${{running:'🟢 กำลังทำคลิป',done:'✅ เสร็จรอบล่าสุด',error:'⚠️ รอบล่าสุดสะดุด',stale:'💤 พัก'}[st]||'💤 พัก'}</b> · ${ago(d.updated)}`+(d.run?` · <a href="${esc(d.run)}" style="color:#3fd3ff">ดูบันทึก</a>`:'');
  if(demo)return;
  title=d.title||d.topic||title;
  for(const line of d.log||[]){if(seen.has(line))continue;seen.add(line);if(st==='running'||now-d.updated<600)log(botOf(line),line.split('] ').pop())}

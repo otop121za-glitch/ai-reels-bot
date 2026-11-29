@@ -26,6 +26,8 @@ FB_API_VERSION = os.getenv("FB_API_VERSION", "v27.0")
 
 TREND_GEO = os.getenv("TREND_GEO", "TH")
 PAGE_NAME = os.getenv("PAGE_NAME", "") or "สาระสะดุ้ง"
+PAGE_KEY = os.getenv("PAGE_KEY", "") or "sara"
+NICHE = os.getenv("NICHE", "").strip()  # แนวเนื้อหาของเพจ (ว่าง = สาระทั่วไป)
 TTS_VOICE = os.getenv("TTS_VOICE", "") or "th-TH-NiwatNeural"  # ผู้ชาย (ผู้หญิง: th-TH-PremwadeeNeural)
 NARRATOR_MALE = "Niwat" in TTS_VOICE
 POLITE = "ครับ/นะครับ" if NARRATOR_MALE else "ค่ะ/นะคะ"

@@ -10,6 +10,10 @@ on:
   # ปุ่มกดสั่งทำเองในแท็บ Actions
   workflow_dispatch:
     inputs:
+      page:
+        description: "เพจ (key ใน pages.json · all = ทุกเพจ)"
+        required: false
+        default: "sara"
       topic:
         description: "หัวข้อ (เว้นว่าง = ให้ AI เลือกจากเทรนด์)"
         required: false
@@ -40,9 +44,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.p.outputs.pages }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          WANT: ${{ inputs.page || 'all' }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          want = os.environ["WANT"].strip() or "all"
+          pages = [p for p in json.load(open("pages.json", encoding="utf-8"))
+                   if (want == "all" and p.get("enabled", True)) or p["key"] == want]
+          print("pages=" + json.dumps(pages, ensure_ascii=False))
+          PY
+
   make-reel:
+    needs: plan
+    if: needs.plan.outputs.pages != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      max-parallel: 1        # ทีละเพจ: ไม่แย่งโควตา AI และไม่ชนกันตอนบันทึกประวัติ
+      fail-fast: false
+      matrix:
+        page: ${{ fromJSON(needs.plan.outputs.pages) }}
+    name: "เพจ ${{ matrix.page.name }}"
     steps:
       - uses: actions/checkout@v4
 
@@ -66,12 +96,15 @@ jobs:
       - name: 🤖 AI Agent ทำคลิป (กดเพื่อดูสด)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.ANTHROPICAPIKEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
+          GEMINI_API_KEY: ${{ secrets[format('GEMINIAPIKEY{0}', matrix.page.secret)] || secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELSAPIKEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || secrets.YOUTUBEAPIKEY }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID || secrets.FBPAGEID }}
-          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN || secrets.FBPAGETOKEN }}
+          FB_PAGE_ID: ${{ matrix.page.page_id }}
+          FB_PAGE_TOKEN: ${{ secrets[format('FBPAGETOKEN{0}', matrix.page.secret)] || secrets.FB_PAGE_TOKEN || secrets.FBPAGETOKEN }}
+          PAGE_KEY: ${{ matrix.page.key }}
+          PAGE_NAME: ${{ matrix.page.name }}
+          NICHE: ${{ matrix.page.niche }}
           FONT_NAME: Kanit
           TZ: Asia/Bangkok
           PYTHONUNBUFFERED: "1"
@@ -94,7 +127,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reel-${{ github.run_number }}
+          name: reel-${{ github.run_number }}-${{ matrix.page.key }}
           path: output/*.mp4
           retention-days: 14
           if-no-files-found: ignore
@@ -104,9 +137,12 @@ jobs:
         run: |
           ls -la output || true
           mkdir -p previews
-          if [ -f output/preview.png ]; then cp output/preview.png previews/latest.png; git add -f previews/latest.png; fi
+          KEY="${{ matrix.page.key }}"
+          PV=previews/$KEY.png; [ "$KEY" = "sara" ] && PV=previews/latest.png
+          if [ -f output/preview.png ]; then cp output/preview.png "$PV"; git add -f "$PV"; fi
           git config user.name "reels-bot"
           git config user.email "reels-bot@users.noreply.github.com"
           [ -f history.json ] && git add history.json || true
-          git commit -m "history: $(date +%F_%H%M)" || echo "nothing to commit"
-          git push || echo "push skipped"
+          [ -d history ] && git add history || true
+          git commit -m "history($KEY): $(date +%F_%H%M)" || echo "nothing to commit"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done || echo "push skipped"

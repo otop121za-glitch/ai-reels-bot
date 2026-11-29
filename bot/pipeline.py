@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from . import config, trends, script_gen, tts, footage, editor, facebook
 
-HISTORY = config.BASE_DIR / "history.json"
+HISTORY = config.BASE_DIR / ("history.json" if config.PAGE_KEY == "sara" else f"history/{config.PAGE_KEY}.json")
 JOBS: dict[str, dict] = {}  # สถานะงานสำหรับหน้าเว็บ
 
 
@@ -15,6 +15,7 @@ def load_history() -> list[dict]:
 
 
 def save_history(item: dict):
+    HISTORY.parent.mkdir(parents=True, exist_ok=True)
     h = load_history()
     h.append(item)
     HISTORY.write_text(json.dumps(h, ensure_ascii=False, indent=2), "utf-8")

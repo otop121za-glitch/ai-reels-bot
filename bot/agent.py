@@ -120,6 +120,9 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
     _summary(f"# 🤖 AI Reels Agent — {datetime.now():%d/%m/%Y %H:%M}\n")
     live.start()
     task = f"หัวข้อที่เจ้าของเพจกำหนด: {topic}" if topic else "ให้เลือกหัวข้อจากเทรนด์เอง"
+    if config.NICHE and not topic:
+        task = (f"เพจนี้ชื่อ {config.PAGE_NAME} ทำคลิปแนว: {config.NICHE} เท่านั้น — "
+                "ถ้าเทรนด์ไหนเข้ากับแนวนี้ให้ใช้ ถ้าไม่มีให้เลือกเรื่องน่าสนใจในแนวนี้ที่ยังไม่เคยทำ (ดู get_history)")
     task += f"\nอนุญาตให้โพสต์: {'ใช่' if publish else 'ไม่ (ทำคลิปอย่างเดียว)'}"
     messages = [{"role": "user", "content": task}]
     log(f"🚀 เริ่มงาน — {task.replace(chr(10), ' | ')}")

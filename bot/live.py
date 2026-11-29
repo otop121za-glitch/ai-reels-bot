@@ -44,7 +44,8 @@ def _issue() -> int | None:
 
 def _recent(n=6):
     try:
-        h = json.load(open("history.json", encoding="utf-8"))
+        from . import pipeline
+        h = json.load(open(pipeline.HISTORY, encoding="utf-8"))
     except Exception:
         return []
     return [{"title": x.get("title"), "duration": x.get("duration"), "time": x.get("time"),
@@ -62,7 +63,7 @@ def push(state: str, force: bool = False):
     data = {"state": state, "stage": _S["stage"], "topic": _S["topic"], "title": _S["title"],
             "log": _S["log"][-8:], "started": _S["started"], "updated": now, "schedule": SCHEDULE,
             "run": f"https://github.com/{REPO}/actions/runs/{os.getenv('GITHUB_RUN_ID', '')}",
-            "recent": _recent(), "posted": _S["posted"]}
+            "recent": _recent(), "posted": _S["posted"], "page": os.getenv("PAGE_NAME", "สาระสะดุ้ง")}
     body = "สถานะนี้อัปเดตอัตโนมัติให้หน้า Robot Studio ห้ามแก้ไข\n\n```json\n" + \
            json.dumps(data, ensure_ascii=False) + "\n```"
     try:
