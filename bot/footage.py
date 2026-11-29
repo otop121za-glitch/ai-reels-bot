@@ -33,7 +33,9 @@ def _relevant(tags: str, keywords: str, strict: bool = True) -> bool:
     tags = tags.lower()
     if words[0] not in tags:  # ตัวหลัก เช่น cat, cheetah ต้องอยู่ในภาพ
         return False
-    return not strict or len(words) == 1 or any(w in tags for w in words[1:])
+    if not strict or len(words) == 1:
+        return True
+    return sum(w in tags for w in words[1:]) >= 1
 
 
 def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
@@ -109,13 +111,14 @@ def download(url: str, out: Path) -> Path:
     raise RuntimeError(f"ดาวน์โหลดไม่สำเร็จ: {url[:80]}")
 
 
-def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = ()) -> Path:
-    # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ตัดให้สั้นลง -> ภาพทั่วไป (ทางสุดท้าย)
+def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = (),
+             theme: list[str] = ()) -> Path:
+    # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ธีมภาพของทั้งคลิป -> ตัวหลักคำเดียว (ไม่สุ่มภาพนอกเรื่อง)
     words = keywords.split()
-    queries = [keywords, *[a for a in alts if a != keywords]]
+    queries = [keywords, *[a for a in alts if a != keywords], *theme]
     if len(words) > 1:
-        queries += [" ".join(words[:2]), words[-1], words[0]]
-    queries += ["abstract light background"]
+        queries += [" ".join(words[:2]), words[0]]
+    queries += [t.split()[0] for t in theme if t.split()]
     queries = list(dict.fromkeys(q for q in queries if q.strip()))
     last = None
     for q in queries:

@@ -30,6 +30,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     """บท (dict มี title/scenes/caption/hashtags/highlights) -> คลิป .mp4 ตัดต่อแบบมืออาชีพ"""
     used, scene_files, narration, durs, timeline, t = set(), [], [], [], [], 0.0
     n = len(sc["scenes"])
+    theme = [t.strip() for t in sc.get("theme", []) if str(t).strip()] if isinstance(sc.get("theme"), list) \
+        else [t.strip() for t in str(sc.get("theme", "")).split(",") if t.strip()]
     tts.reset_voice()
     for i, s in enumerate(sc["scenes"]):
         _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง")
@@ -48,7 +50,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                 kw = kws[(j + attempt) % len(kws)]
                 _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: ฟุตเทจ '{kw}'"
                           + (f" (เปลี่ยนคลิป ครั้งที่ {attempt})" if attempt else ""))
-                clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.mp4", used, kws)
+                clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.mp4", used, kws, theme)
                 if i == 0 and j == 0 and attempt == 0:
                     _log(job, f"📐 ฟุตเทจต้นฉบับ: {editor.probe_info(clip)}")
                 editor.make_shot(clip, ln, (i + j) % 4, shot)

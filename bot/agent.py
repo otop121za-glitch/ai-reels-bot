@@ -29,7 +29,11 @@ SYSTEM = """คุณคือ "น้องรีล" AI agent ผู้ดู�
    - ข้อความในฉากเว้นวรรคระหว่างวลีทุก 2-4 คำ (ใช้ทำซับ)
    - keywords: คำค้นฟุตเทจภาษาอังกฤษ 2-3 แบบ คั่นด้วย , (แต่ละแบบ 1-3 คำ ภาพทั่วไป ไม่ใช่ชื่อคน/แบรนด์)
      ขึ้นต้นด้วย "ตัวหลักของภาพ" เป็นคำนามภาษาอังกฤษ 1 คำ แล้วตามด้วยการกระทำ/ฉาก
-     เช่น "cat sleeping, kitten yawning", "lion resting", "storm clouds" ให้ภาพสัมพันธ์กับประโยคชัดเจน
+     ต้องเป็นสิ่งที่ "ถ่ายวิดีโอได้จริง" และตรงกับประโยคตามตัวอักษร
+     ดี: "cat sleeping", "man shivering", "snow falling", "thermometer cold", "brain scan", "muscle workout"
+     ไม่ดี: คำนามธรรมที่ถ่ายไม่ได้ เช่น "body mechanism", "energy", "evolution", "blood vessels"
+     เรื่องนามธรรม ให้เลือกภาพที่ "สื่อ" ความหมาย เช่น เรื่องหนาวสั่น -> man shivering, snow winter, frost window
+   - theme: คำค้นภาพ 3-4 แบบที่เป็นธีมรวมของทั้งคลิป (ใช้แทนเมื่อหาภาพของฉากไม่ได้) เช่น ["snow winter", "man cold", "frost"]
    - highlights: คำ/ตัวเลขสำคัญ 4-8 คำที่ปรากฏตรงตัวในบท (จะขึ้นซับสีเหลือง)
    - title: ชื่อขึ้นจอเปิดคลิป ไม่เกิน 22 ตัวอักษร
    - music_mood: อารมณ์เพลงประกอบ เลือก chill (ความรู้ทั่วไป/ผ่อนคลาย), upbeat (สนุก/ไลฟ์สไตล์/เทคโนโลยี),
@@ -61,6 +65,8 @@ TOOLS = [
                           "highlights": {"type": "array", "items": {"type": "string"},
                                          "description": "คำสำคัญที่จะไฮไลต์สีเหลืองในซับ"},
                           "music_mood": {"type": "string", "enum": ["chill", "upbeat", "epic", "mystery"]},
+                          "theme": {"type": "array", "items": {"type": "string"},
+                                    "description": "คำค้นภาพธีมรวมของทั้งคลิป 3-4 แบบ ภาษาอังกฤษ"},
                           "caption": {"type": "string"},
                           "hashtags": {"type": "array", "items": {"type": "string"}},
                           "sources": {"type": "array", "items": {"type": "string"},
@@ -127,7 +133,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 return {"error": "ห้ามทำคลิปโดยไม่มีข้อมูลยืนยัน: ต้อง web_search สำเร็จก่อนอย่างน้อย 1 ครั้ง "
                                  "ถ้าค้นหัวข้อนี้ไม่เจอ ให้เปลี่ยนไปหัวข้ออื่นที่ค้นเจอ"}
             chars = sum(len(x.get("text", "").replace(" ", "")) for x in inp.get("scenes", []))
-            if (chars < 430 or len(inp.get("scenes", [])) < 9) and state["attempts"] < 2:
+            if (chars < 470 or len(inp.get("scenes", [])) < 10) and state["attempts"] < 3:
                 state["attempts"] += 1  # นับรอบที่ถูกตีกลับด้วย กันวนไม่จบ
                 log(f"↩️ บทสั้นไป ({len(inp.get('scenes', []))} ฉาก, {chars} ตัวอักษร) ให้ AI เขียนเพิ่ม")
                 return {"error": f"บทสั้นเกินไป: มี {len(inp.get('scenes', []))} ฉาก {chars} ตัวอักษร (ไม่นับช่องว่าง) "
