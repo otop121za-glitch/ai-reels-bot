@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 import anthropic
-from . import config, trends, pipeline, facebook, llm_gemini, proofread
+from . import config, trends, pipeline, facebook, llm_gemini, proofread, live
 
 MAX_TURNS = 25
 
@@ -118,6 +118,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
     state = {"video": None, "script": None, "published": None, "attempts": 0, "sources": [], "facts": ""}
 
     _summary(f"# 🤖 AI Reels Agent — {datetime.now():%d/%m/%Y %H:%M}\n")
+    live.start()
     task = f"หัวข้อที่เจ้าของเพจกำหนด: {topic}" if topic else "ให้เลือกหัวข้อจากเทรนด์เอง"
     task += f"\nอนุญาตให้โพสต์: {'ใช่' if publish else 'ไม่ (ทำคลิปอย่างเดียว)'}"
     messages = [{"role": "user", "content": task}]
@@ -244,8 +245,10 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                  f"{'✅ โพสต์แล้ว' if state['published'] else '⏸️ ยังไม่โพสต์'}\n\n"
                  "⬇️ ดาวน์โหลดคลิปได้ที่ Artifacts ด้านล่าง")
         job.update(status="done", result=result)
+        live.finish(True)
     except Exception as e:
         log(f"❌ ผิดพลาด: {e}")
         _summary(f"\n## ❌ ผิดพลาด\n{e}")
         job.update(status="error")
+        live.finish(False)
     return job

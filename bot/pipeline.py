@@ -24,6 +24,11 @@ def _log(job: dict, msg: str):
     line = f"[{datetime.now():%H:%M:%S}] {msg}"
     print(line, flush=True)
     job["log"].append(line)
+    try:
+        from . import live
+        live.on_log(line)
+    except Exception:
+        pass
 
 
 def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:

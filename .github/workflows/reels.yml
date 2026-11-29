@@ -33,6 +33,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: reels-bot
@@ -74,6 +75,7 @@ jobs:
           FONT_NAME: Kanit
           TZ: Asia/Bangkok
           PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TOPIC: ${{ inputs.topic }}
         run: |
           ARGS=""
