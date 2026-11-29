@@ -25,7 +25,7 @@ ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv4
 
 
 def run(cmd: list):
-    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, errors="replace")
     if p.returncode != 0:
         raise RuntimeError("ffmpeg error:\n" + p.stderr[-1800:])
 
@@ -48,7 +48,7 @@ def _motion(style: int, dur: float) -> str:
 
 def probe_dur(path: Path) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                        "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
+                        "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True, errors="replace")
     try:
         return float(r.stdout.strip())
     except ValueError:
@@ -59,7 +59,7 @@ def vdur(path: Path) -> float:
     """ความยาวจริงของ 'ภาพ' (ไม่ใช่ความยาวไฟล์)"""
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets",
                         "-show_entries", "stream=nb_read_packets,r_frame_rate", "-of", "csv=p=0", str(path)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, errors="replace")
     try:
         rate, n = r.stdout.strip().split(",")[:2]
         a, b = rate.split("/")
@@ -84,7 +84,7 @@ def fit_length(path: Path, want: float, work: Path):
 def probe_info(path: Path) -> str:
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                         "stream=width,height,r_frame_rate,bit_rate,codec_name", "-of", "csv=p=0", str(path)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, errors="replace")
     return r.stdout.strip() + f" size={path.stat().st_size / 1e6:.1f}MB"
 
 
@@ -109,7 +109,7 @@ def qa_issues(path: Path, black: bool = True) -> list[str]:
     """ตรวจภาพค้าง (>0.8 วิ) และภาพดำ"""
     vf = "freezedetect=n=0.002:d=0.8" + (",blackdetect=d=0.3:pix_th=0.06" if black else "")
     p = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-an", "-vf", vf, "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, errors="replace")
     out = []
     for line in p.stderr.splitlines():
         if "freeze_start" in line:
@@ -120,9 +120,16 @@ def qa_issues(path: Path, black: bool = True) -> list[str]:
 
 
 def concat(parts: list[Path], out: Path, work: Path, name: str):
-    lst = work / f"{name}.txt"
-    lst.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
-    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
+    """ต่อช็อตด้วย concat filter (เข้ารหัสใหม่) — ชัวร์กว่า concat demuxer ที่อาจทิ้งช็อตเมื่อ timestamp ไม่ตรง"""
+    if len(parts) == 1:
+        run(["ffmpeg", "-y", "-v", "error", "-i", parts[0], "-c", "copy", out])
+        return
+    ins = []
+    for p in parts:
+        ins += ["-i", p]
+    fc = "".join(f"[{k}:v]setpts=PTS-STARTPTS[v{k}];" for k in range(len(parts)))
+    fc += "".join(f"[v{k}]" for k in range(len(parts))) + f"concat=n={len(parts)}:v=1:a=0[v]"
+    run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[v]", *ENC, out])
 
 
 def plan_shots(dur: float) -> list[float]:
@@ -338,6 +345,6 @@ def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
     fc += "".join(f"[f{k}]" for k in range(n)) + f"xstack=inputs={n}:layout=" + "|".join(
         f"{(k % 4) * 270}_{(k // 4) * 480}" for k in range(n)) + "[o]"
     p = subprocess.run(["ffmpeg", "-y", "-v", "warning", *ins, "-filter_complex", fc, "-map", "[o]",
-                        "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True)
+                        "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True, errors="replace")
     if not Path(out).exists():
         raise RuntimeError(f"preview not written (rc={p.returncode}): {p.stderr[-600:]}")
