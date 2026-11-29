@@ -44,11 +44,11 @@ def speak(text: str, out: Path, voice: str = None) -> float:
     if "voice" in _LOCKED:
         voices = [_LOCKED["voice"]]
     else:
-        voices = [voice or config.TTS_VOICE, "th-TH-NiwatNeural"]
+        voices = [voice or config.TTS_VOICE]  # เสียงเดียวตลอด ไม่สลับเพศ
     for v in dict.fromkeys(voices):
         if v == "gtts":
             break
-        for attempt in range(4 if "voice" in _LOCKED else 2):
+        for attempt in range(5):
             try:
                 asyncio.run(_edge(text, out, v))
                 if out.exists() and out.stat().st_size > 1000:
