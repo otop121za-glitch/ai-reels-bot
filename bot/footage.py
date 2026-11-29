@@ -38,31 +38,42 @@ def _relevant(tags: str, keywords: str, strict: bool = True) -> bool:
     return sum(w in tags for w in words[1:]) >= 1
 
 
-def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
+def candidates_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True, k: int = 6) -> list[dict]:
+    """คลิปที่เข้าเกณฑ์ (ยาวพอ แท็กตรง ความละเอียดดี) พร้อมภาพตัวอย่าง เรียงตามความเหมาะสม"""
     r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
         "key": config.PIXABAY_API_KEY, "q": keywords[:100], "per_page": 40,
         "safesearch": "true", "video_type": "film", "order": "popular"})
     r.raise_for_status()
     need = min_sec + 1.2 if strict else min(min_sec, 4)  # ยาวพอโดยไม่ต้องวนซ้ำ = ไม่มีภาพกระตุก/สะดุด
     hits = [h for h in r.json().get("hits", []) if f"pb{h['id']}" not in used
-            and h.get("duration", 0) >= need and _relevant(h.get("tags", ""), keywords, strict)]
-    top = hits[:12]  # คงลำดับความเกี่ยวข้องของ Pixabay ไว้ สุ่มแค่ในกลุ่มบนๆ
-    random.shuffle(top)
+            and h.get("duration", 0) >= need and _relevant(h.get("tags", ""), keywords, strict)][:12]
 
-    def score(h):
-        v = h.get("videos", {})
-        f = v.get("large") if (v.get("large") or {}).get("url") else v.get("medium") or {}
-        vertical = f.get("height", 0) > f.get("width", 0)
-        return (vertical, min(f.get("height", 0), 1920) >= 1080)  # แนวตั้ง + คมชัดมาก่อน
-
-    for h in sorted(top, key=score, reverse=True):
+    def best(h):
         v = h.get("videos", {})
         for size in ("large", "medium"):
             f = v.get(size) or {}
             if f.get("url") and f.get("height", 0) >= 720:
-                used.add(f"pb{h['id']}")
-                return f["url"]
-    return None
+                return f
+        return None
+
+    out = []
+    for h in hits:
+        f = best(h)
+        if f:
+            out.append({"id": f"pb{h['id']}", "url": f["url"], "thumb": f.get("thumbnail") or
+                        (h.get("videos", {}).get("small") or {}).get("thumbnail", ""),
+                        "tags": h.get("tags", ""), "vertical": f.get("height", 0) > f.get("width", 0)})
+    out.sort(key=lambda c: c["vertical"], reverse=True)  # แนวตั้งมาก่อน (คงลำดับความนิยมในกลุ่ม)
+    return out[:k]
+
+
+def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
+    c = candidates_pixabay(keywords, min_sec, used, strict, k=4)
+    if not c:
+        return None
+    pick = random.choice(c[:3])
+    used.add(pick["id"])
+    return pick["url"]
 
 
 def search(keywords: str, min_sec: float, used: set) -> str | None:
@@ -112,7 +123,7 @@ def download(url: str, out: Path) -> Path:
 
 
 def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = (),
-             theme: list[str] = ()) -> Path:
+             theme: list[str] = (), context: str = "", log=print) -> Path:
     # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ธีมภาพของทั้งคลิป -> ตัวหลักคำเดียว (ไม่สุ่มภาพนอกเรื่อง)
     words = keywords.split()
     queries = [keywords, *[a for a in alts if a != keywords], *theme]
@@ -120,14 +131,42 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
         queries += [" ".join(words[:2]), words[0]]
     queries += [t.split()[0] for t in theme if t.split()]
     queries = list(dict.fromkeys(q for q in queries if q.strip()))
-    last = None
-    for q in queries:
-        for _ in range(2):
-            url = search(q, min_sec, used)
-            if not url:
-                break
+
+    vision = bool(config.PIXABAY_API_KEY and config.GEMINI_API_KEY and context)
+    fallback, last = None, None
+    for qi, q in enumerate(queries):
+        if config.PIXABAY_API_KEY:
+            cands = candidates_pixabay(q, min_sec, used, True) or candidates_pixabay(q, min_sec, used, False)
+            if not cands:
+                continue
+            fallback = fallback or cands[0]
+            pick = cands[0]
+            if vision:
+                from . import llm_gemini
+                idx = llm_gemini.pick_image(context, q, [c["thumb"] for c in cands])
+                if idx is None:  # ใช้ AI ดูภาพไม่ได้ (โควตา) -> ใช้ตัวที่ดีที่สุดตามแท็ก
+                    vision = False
+                elif idx < 0:
+                    log(f"   👁️ AI ดูภาพแล้วไม่ตรงกับ '{q}' -> ค้นใหม่")
+                    if qi < 3:
+                        continue
+                else:
+                    pick = cands[idx]
+                    log(f"   👁️ AI เลือกภาพที่ {idx + 1}/{len(cands)} ({pick['tags'][:40]})")
+            used.add(pick["id"])
             try:
-                return download(url, out)
-            except Exception as e:  # ไฟล์นี้มีปัญหา -> ลองคลิปถัดไป
+                return download(pick["url"], out)
+            except Exception as e:
                 last = e
+                continue
+        else:
+            url = search(q, min_sec, used)
+            if url:
+                try:
+                    return download(url, out)
+                except Exception as e:
+                    last = e
+    if fallback:
+        used.add(fallback["id"])
+        return download(fallback["url"], out)
     raise RuntimeError(f"หาฟุตเทจไม่เจอ: {keywords} ({last})")

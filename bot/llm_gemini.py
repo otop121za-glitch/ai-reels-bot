@@ -164,3 +164,51 @@ def loop(system: str, tools: list[dict], task: str, tool_fn, log, max_turns: int
         else:
             contents.append({"role": "user", "parts": [{"text": "ทำขั้นต่อไปด้วยการเรียกเครื่องมือ หรือ finish ถ้าเสร็จแล้ว"}]})
     return None
+
+
+VISION_MODELS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"]
+_VISION = {"ok": True}
+
+
+def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> int | None:
+    """ให้ AI ดูภาพตัวอย่างแล้วเลือกภาพที่ตรงกับประโยคที่สุด
+    คืน index, -1 = ไม่มีภาพไหนเหมาะ, None = ใช้งานไม่ได้ (โควตา/ผิดพลาด)"""
+    if not _VISION["ok"] or not thumbs:
+        return None
+    import base64
+    parts = [{"text": f"ประโยคที่พากย์ในฉากนี้: \"{sentence}\"\nคำค้นภาพ: {keywords}\n"
+                      f"ภาพตัวอย่างจากคลิปวิดีโอ {len(thumbs)} ภาพ (หมายเลข 0-{len(thumbs) - 1}) ด้านล่าง\n"
+                      "เลือกภาพที่สื่อความหมายของประโยคได้ตรงที่สุด สวยและดูเป็นมืออาชีพ "
+                      "ห้ามเลือกภาพที่มีตัวหนังสือ/ป้าย/โลโก้ใหญ่ หรือสัญลักษณ์ศาสนาที่ไม่เกี่ยวข้อง\n"
+                      'ตอบ JSON: {"best": หมายเลข หรือ -1 ถ้าไม่มีภาพไหนเกี่ยวข้องเลย}'}]
+    ok = 0
+    for i, url in enumerate(thumbs):
+        try:
+            r = requests.get(url, timeout=15)
+            if r.status_code == 200 and r.content:
+                parts += [{"text": f"ภาพ {i}:"},
+                          {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(r.content).decode()}}]
+                ok += 1
+        except requests.RequestException:
+            pass
+    if ok == 0:
+        return None
+    body = {"contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "maxOutputTokens": 200}}
+    for model in VISION_MODELS:
+        try:
+            r = requests.post(API.format(model=model), json=body, timeout=(10, 40),
+                              headers={"x-goog-api-key": config.GEMINI_API_KEY})
+        except requests.RequestException:
+            continue
+        if r.status_code != 200:
+            continue
+        try:
+            txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+            best = int(json.loads(txt[txt.index("{"):txt.rindex("}") + 1])["best"])
+            return best if -1 <= best < len(thumbs) else None
+        except Exception:
+            return None
+    _VISION["ok"] = False  # ทุกรุ่นใช้ไม่ได้ (น่าจะโควตาหมด) รอบนี้เลิกใช้
+    print("[vision] ใช้ AI ดูภาพไม่ได้ ใช้การจับคู่แท็กแทน", flush=True)
+    return None
