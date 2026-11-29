@@ -54,11 +54,31 @@ def _ask(prompt: str) -> str:
             model=config.CLAUDE_MODEL, max_tokens=6000, messages=[{"role": "user", "content": prompt}])
         return msg.content[0].text
     from . import llm_gemini
+    S, A, O = "STRING", "ARRAY", "OBJECT"
+    schema = {"type": O, "required": ["title", "caption", "highlights", "scenes", "order", "fixes"], "properties": {
+        "title": {"type": S}, "caption": {"type": S},
+        "highlights": {"type": A, "items": {"type": S}},
+        "scenes": {"type": A, "items": {"type": O, "required": ["text", "speak"],
+                                         "properties": {"text": {"type": S}, "speak": {"type": S}}}},
+        "order": {"type": A, "items": {"type": "INTEGER"}},
+        "fixes": {"type": A, "items": {"type": S}}}}
     data = llm_gemini._post({"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                              "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json",
-                                                  "maxOutputTokens": 8192}}, {})
+                                                  "responseSchema": schema, "maxOutputTokens": 16384}}, {})
     parts = data["candidates"][0]["content"]["parts"]
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+
+
+_EMOJI = __import__("re").compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u200d\ufe0f\u2B00-\u2BFF]")
+
+
+def clean(sc: dict) -> dict:
+    """ลบอีโมจิออกจากชื่อ/ซับ/เสียงพากย์ (ฟอนต์ซับแสดงอีโมจิไม่ได้) — แคปชันเก็บไว้ได้"""
+    f = lambda t: _EMOJI.sub("", t or "").strip()
+    out = {**sc, "title": f(sc.get("title")), "highlights": [f(h) for h in sc.get("highlights", []) if f(h)]}
+    out["scenes"] = [{**x, "text": f(x.get("text")), **({"speak": f(x["speak"])} if x.get("speak") else {})}
+                     for x in sc["scenes"]]
+    return out
 
 
 def limit_particles(sc: dict, keep: int = 3) -> dict:
@@ -83,9 +103,9 @@ def proofread(sc: dict, log=print, facts: str = "") -> dict:
         res = _proofread_once(sc, log, facts, strict_note=attempt > 0)
         if res is not None:
             res["proofread_ok"] = True
-            return limit_particles(res)
+            return limit_particles(clean(res))
     log("⚠️ พิสูจน์อักษรไม่สำเร็จ ใช้บทเดิม (คลิปนี้จะไม่โพสต์อัตโนมัติ ต้องตรวจก่อน)")
-    out = limit_particles(sc)
+    out = limit_particles(clean(sc))
     out["proofread_ok"] = False
     return out
 
