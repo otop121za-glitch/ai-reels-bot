@@ -24,6 +24,8 @@ PROMPT = """คุณคือบรรณาธิการและนัก�
 - ลำดับเล่าเรื่องต้องลื่นไหล: hook -> เนื้อเรื่องตามลำดับเหตุการณ์ -> สรุป -> ชวนติดตาม/แชร์ (ฉากชวนคนดูต้องอยู่ท้ายสุด)
   ถ้าลำดับสะดุด ให้ตอบ "order" = ลำดับใหม่ของเลขฉากเดิม (เริ่มที่ 0) เช่น [0,1,2,4,3,5] ถ้าดีอยู่แล้วตอบลำดับเดิม
 - ตำนาน/เรื่องเล่า/ความเชื่อ ต้องบอกให้ชัดว่าเป็นตำนาน (เช่น "ตำนานเล่าว่า") ห้ามเล่าเหมือนข้อเท็จจริง
+- ตรวจข้อเท็จจริงทุกฉากเทียบกับ "ข้อมูลอ้างอิง" ด้านล่าง และต้องไม่ขัดกันเองระหว่างฉาก
+  ถ้าฉากไหนผิด/ขัดแย้ง ให้แก้คำให้ถูกตามข้อมูลอ้างอิง (แก้น้อยที่สุด) และระบุใน fixes
 - คำเรียกบุคคลทางศาสนาต้องถูกต้อง (เช่น นักบวชซูฟี ไม่ใช่ "พระ" ในศาสนาอิสลาม)
 
 นอกจากนี้ตรวจ "title" (≤22 ตัวอักษร), "caption" (ไม่มีแฮชแท็ก) ให้สะกดถูก
@@ -33,6 +35,9 @@ PROMPT = """คุณคือบรรณาธิการและนัก�
 {"title": "...", "caption": "...", "highlights": ["..."], "scenes": [{"text": "...", "speak": "..."}], "order": [0, 1, 2], "fixes": ["สรุปจุดที่แก้สั้นๆ"]}
 (scenes ให้เรียงตามลำดับเดิม ระบบจะจัดลำดับใหม่ตาม order เอง)
 จำนวนฉากต้องเท่าเดิม ({N} ฉาก) เรียงตามลำดับเดิม
+
+ข้อมูลอ้างอิง (จากการค้นคว้า):
+{FACTS}
 
 บทต้นฉบับ:
 {SRC}"""
@@ -56,12 +61,14 @@ def _ask(prompt: str) -> str:
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
 
-def proofread(sc: dict, log=print) -> dict:
+def proofread(sc: dict, log=print, facts: str = "") -> dict:
     """คืนบทที่แก้แล้ว (ถ้าตรวจไม่สำเร็จ คืนบทเดิม)"""
     src = {"title": sc.get("title", ""), "caption": sc.get("caption", ""),
            "highlights": sc.get("highlights", []), "scenes": [{"text": s["text"]} for s in sc["scenes"]]}
     try:
-        raw = _ask(PROMPT.replace("{N}", str(len(src["scenes"]))).replace("{SRC}", json.dumps(src, ensure_ascii=False, indent=1)))
+        raw = _ask(PROMPT.replace("{N}", str(len(src["scenes"])))
+                   .replace("{FACTS}", (facts or "(ไม่มี — ตรวจตามความรู้ทั่วไปและความสอดคล้องภายใน)")[:9000])
+                   .replace("{SRC}", json.dumps(src, ensure_ascii=False, indent=1)))
         m = re.search(r"\{.*\}", raw, re.S)
         fixed = json.loads(m.group(0))
         scenes = fixed.get("scenes", [])

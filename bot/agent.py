@@ -113,7 +113,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         g = config.GEMINI_API_KEY
         log(f"🔑 ใช้ Google Gemini (ฟรี): คีย์ขึ้นต้นด้วย {g[:4]}… ยาว {len(g)} ตัวอักษร"
             )
-    state = {"video": None, "script": None, "published": None, "attempts": 0, "sources": []}
+    state = {"video": None, "script": None, "published": None, "attempts": 0, "sources": [], "facts": ""}
 
     _summary(f"# 🤖 AI Reels Agent — {datetime.now():%d/%m/%Y %H:%M}\n")
     task = f"หัวข้อที่เจ้าของเพจกำหนด: {topic}" if topic else "ให้เลือกหัวข้อจากเทรนด์เอง"
@@ -125,6 +125,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         if name == "web_search":  # ใช้กับ Gemini (Claude มี web_search ในตัว)
             res = llm_gemini.research(inp.get("query", ""))
             state["sources"] += res.get("sources", [])
+            state["facts"] = (state["facts"] + "\n\n" + res.get("facts", ""))[-9000:]
             log(f"📚 ได้ข้อมูลจาก {len(res.get('sources', []))} แหล่ง")
             return res
         if name == "get_trends":
@@ -147,7 +148,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             state["attempts"] += 1
             if state["attempts"] > 4:
                 return {"error": "ทำคลิปครบ 3 ครั้งแล้ว ให้ใช้คลิปล่าสุดหรือ finish"}
-            inp = proofread.proofread(inp, log)
+            inp = proofread.proofread(inp, log, state["facts"])
             log(f"📝 บท: {inp['title']} ({len(inp['scenes'])} ฉาก)")
             for i, s in enumerate(inp["scenes"], 1):
                 log(f"   {i}. {s['text']}")
