@@ -20,7 +20,7 @@ PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "")
 PIXABAY_API_KEY = "".join(os.getenv("PIXABAY_API_KEY", "").split())
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")  # optional: ใช้ดูหัวข้อเทรนด์เท่านั้น
 
-FB_PAGE_ID = "".join(os.getenv("FB_PAGE_ID", "").split())
+FB_PAGE_ID = "".join(os.getenv("FB_PAGE_ID", "").split()) or "1543764435476089"  # เพจ สาระสะดุ้ง
 FB_PAGE_TOKEN = "".join(os.getenv("FB_PAGE_TOKEN", "").split())
 FB_API_VERSION = os.getenv("FB_API_VERSION", "v27.0")
 

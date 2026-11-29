@@ -9,10 +9,35 @@ def _graph(path: str) -> str:
     return f"https://graph.facebook.com/{config.FB_API_VERSION}/{path}"
 
 
+def page_token() -> str:
+    """รับได้ทั้ง Page Token และ User Token (ระบบจะแลกเป็น Page Token ให้เอง)
+    ไม่พิมพ์รหัสออก log เด็ดขาด"""
+    tok = config.FB_PAGE_TOKEN
+    r = requests.get(_graph("me"), params={"fields": "id", "access_token": tok}, timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"รหัส Facebook ใช้ไม่ได้: {r.json().get('error', {}).get('message', r.text)[:200]}")
+    if r.json().get("id") == config.FB_PAGE_ID:
+        return tok  # เป็น Page Token อยู่แล้ว
+    r = requests.get(_graph(config.FB_PAGE_ID), params={"fields": "access_token",
+                     "access_token": tok}, timeout=30)
+    pt = r.json().get("access_token")
+    if not pt:
+        raise RuntimeError("แลก Page Token ไม่ได้: " + r.json().get("error", {}).get("message", r.text)[:200])
+    print("[facebook] ใช้ User Token -> แลกเป็น Page Token ของเพจแล้ว", flush=True)
+    return pt
+
+
+def check() -> dict:
+    """เช็กการเชื่อมต่อเพจ (ไม่โพสต์อะไร)"""
+    tok = page_token()
+    r = requests.get(_graph(config.FB_PAGE_ID), params={"fields": "name,id", "access_token": tok}, timeout=30)
+    return r.json()
+
+
 def publish_reel(video: Path, description: str, state: str = "PUBLISHED") -> dict:
     if not (config.FB_PAGE_ID and config.FB_PAGE_TOKEN):
-        raise RuntimeError("ยังไม่ได้ตั้ง FB_PAGE_ID / FB_PAGE_TOKEN ในไฟล์ .env")
-    token = config.FB_PAGE_TOKEN
+        raise RuntimeError("ยังไม่ได้ตั้ง FB_PAGE_ID / FB_PAGE_TOKEN")
+    token = page_token()
 
     # 1) เริ่ม session
     r = requests.post(_graph(f"{config.FB_PAGE_ID}/video_reels"),
@@ -37,15 +62,15 @@ def publish_reel(video: Path, description: str, state: str = "PUBLISHED") -> dic
         "access_token": token, "video_id": video_id, "upload_phase": "finish",
         "video_state": state, "description": description}, timeout=60)
     r.raise_for_status()
-    return {"video_id": video_id, "finish": r.json(), "status": wait_status(video_id)}
+    return {"video_id": video_id, "finish": r.json(), "status": wait_status(video_id, token)}
 
 
-def wait_status(video_id: str, tries: int = 20) -> dict:
+def wait_status(video_id: str, token: str, tries: int = 20) -> dict:
     """เช็กสถานะประมวลผลวิดีโอ (ไม่บังคับ แต่ช่วยดูว่า error ไหม)"""
     st = {}
     for _ in range(tries):
         r = requests.get(_graph(video_id), params={"fields": "status",
-                         "access_token": config.FB_PAGE_TOKEN}, timeout=30)
+                         "access_token": token}, timeout=30)
         st = r.json().get("status", {})
         if st.get("video_status") in ("ready", "error") or \
                 st.get("publishing_phase", {}).get("status") == "complete":
