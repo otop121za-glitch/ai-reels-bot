@@ -74,8 +74,8 @@ jobs:
         run: |
           ARGS=""
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            # รอบอัตโนมัติ: โพสต์เองเมื่อตั้ง Variable AUTO_PUBLISH = true
-            [ "${{ vars.AUTO_PUBLISH }}" = "true" ] && ARGS="--publish"
+            # รอบอัตโนมัติ: โพสต์เอง (ปิดได้โดยตั้ง Variable AUTO_PUBLISH = false)
+            [ "${{ vars.AUTO_PUBLISH }}" != "false" ] && ARGS="--publish"
           else
             [ "${{ inputs.publish }}" = "true" ] && ARGS="--publish"
             [ "${{ inputs.demo }}" = "true" ] && ARGS="--demo"
