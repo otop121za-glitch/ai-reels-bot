@@ -61,12 +61,42 @@ def _ask(prompt: str) -> str:
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
 
+def limit_particles(sc: dict, keep: int = 3) -> dict:
+    """กันคำลงท้าย ครับ/ค่ะ ซ้ำซาก: เก็บไว้ไม่เกิน keep ฉาก (ฉากแรก + ท้ายๆ) ที่เหลือตัดออก"""
+    import re as _re
+    pat = _re.compile(r"\s*(นะครับ|ครับ|นะคะ|ค่ะ)(?=[\s?!.]*$)")
+    scenes = sc["scenes"]
+    hits = [i for i, x in enumerate(scenes) if pat.search(x["text"])]
+    allow = set(hits[:1] + hits[-(keep - 1):]) if keep > 1 else set(hits[:1])
+    out = []
+    for i, x in enumerate(scenes):
+        if i in hits and i not in allow:
+            x = {**x, "text": pat.sub("", x["text"]).rstrip(),
+                 "speak": pat.sub("", x["speak"]).rstrip() if x.get("speak") else x.get("speak")}
+        out.append(x)
+    return {**sc, "scenes": out}
+
+
 def proofread(sc: dict, log=print, facts: str = "") -> dict:
-    """คืนบทที่แก้แล้ว (ถ้าตรวจไม่สำเร็จ คืนบทเดิม)"""
+    """คืนบทที่แก้แล้ว + ok=True/False (ถ้าตรวจไม่สำเร็จ คืนบทเดิมที่ตัดคำลงท้ายแล้ว ok=False)"""
+    for attempt in range(2):
+        res = _proofread_once(sc, log, facts, strict_note=attempt > 0)
+        if res is not None:
+            res["proofread_ok"] = True
+            return limit_particles(res)
+    log("⚠️ พิสูจน์อักษรไม่สำเร็จ ใช้บทเดิม (คลิปนี้จะไม่โพสต์อัตโนมัติ ต้องตรวจก่อน)")
+    out = limit_particles(sc)
+    out["proofread_ok"] = False
+    return out
+
+
+def _proofread_once(sc: dict, log, facts: str, strict_note: bool) -> dict | None:
     src = {"title": sc.get("title", ""), "caption": sc.get("caption", ""),
            "highlights": sc.get("highlights", []), "scenes": [{"text": s["text"]} for s in sc["scenes"]]}
     try:
-        raw = _ask(PROMPT.replace("{N}", str(len(src["scenes"])))
+        prompt_extra = ("\n\nสำคัญมาก: ครั้งก่อนตอบจำนวนฉากไม่ตรง ต้องคืน scenes ให้ครบ "
+                        f"{len(src['scenes'])} ฉากพอดี ห้ามรวมหรือแยกฉาก") if strict_note else ""
+        raw = _ask(prompt_extra + PROMPT.replace("{N}", str(len(src["scenes"])))
                    .replace("{FACTS}", (facts or "(ไม่มี — ตรวจตามความรู้ทั่วไปและความสอดคล้องภายใน)")[:9000])
                    .replace("{SRC}", json.dumps(src, ensure_ascii=False, indent=1)))
         m = re.search(r"\{.*\}", raw, re.S)
@@ -90,5 +120,5 @@ def proofread(sc: dict, log=print, facts: str = "") -> dict:
         log(f"🔤 พิสูจน์อักษรแล้ว: แก้ {len(fixes)} จุด" + (f" — {'; '.join(map(str, fixes[:4]))}" if fixes else ""))
         return out
     except Exception as e:
-        log(f"⚠️ พิสูจน์อักษรไม่สำเร็จ ({str(e)[:120]}) ใช้บทเดิม")
-        return sc
+        log(f"⚠️ พิสูจน์อักษรรอบนี้ไม่ผ่าน ({str(e)[:120]})")
+        return None

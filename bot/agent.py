@@ -155,6 +155,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             _summary(f"## 📝 {inp['title']}\n**หัวข้อ:** {inp['topic']}\n\n" +
                      "\n".join(f"{i}. {s['text']}" for i, s in enumerate(inp['scenes'], 1)) +
                      ("\n\n**แหล่งข้อมูล:** " + " · ".join((inp.get("sources") or state["sources"])[:6]) if (inp.get("sources") or state["sources"]) else ""))
+            state["proofread_ok"] = inp.get("proofread_ok", False)
             res = pipeline.produce_video(job, inp, work, f"{job_id}-v{state['attempts']}")
             res["topic"] = inp["topic"]
             state.update(video=res, script=inp)
@@ -164,6 +165,9 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 return {"error": "ไม่ได้รับอนุญาตให้โพสต์ในรอบนี้ — ให้ finish ได้เลย"}
             if not state["video"]:
                 return {"error": "ยังไม่มีคลิป"}
+            if not state.get("proofread_ok"):
+                log("⏸️ ไม่โพสต์อัตโนมัติ: บทยังไม่ผ่านการพิสูจน์อักษร/ตรวจข้อเท็จจริง — รอเจ้าของเพจตรวจ")
+                return {"error": "บทยังไม่ผ่านการตรวจ ห้ามโพสต์อัตโนมัติ ให้ finish และแจ้งว่าต้องตรวจก่อน"}
             log("📤 กำลังอัปโหลดลง Facebook Reels...")
             fb = facebook.publish_reel(Path(state["video"]["path"]), inp["caption"])
             state["published"] = fb
