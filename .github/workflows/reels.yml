@@ -92,7 +92,9 @@ jobs:
       - name: บันทึกประวัติหัวข้อ (กันทำซ้ำ) + ภาพตัวอย่าง
         if: success()
         run: |
-          mkdir -p previews && [ -f output/preview.png ] && cp output/preview.png previews/latest.png && git add previews/latest.png || true
+          ls -la output || true
+          mkdir -p previews
+          if [ -f output/preview.png ]; then cp output/preview.png previews/latest.png; git add -f previews/latest.png; fi
           git config user.name "reels-bot"
           git config user.email "reels-bot@users.noreply.github.com"
           [ -f history.json ] && git add history.json || true

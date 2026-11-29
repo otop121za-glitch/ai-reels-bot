@@ -55,6 +55,13 @@ def probe_dur(path: Path) -> float:
         return 0.0
 
 
+def probe_info(path: Path) -> str:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                        "stream=width,height,r_frame_rate,bit_rate,codec_name", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    return r.stdout.strip() + f" size={path.stat().st_size / 1e6:.1f}MB"
+
+
 def make_shot(clip: Path, dur: float, style: int, out: Path):
     vf = f"{_motion(style, dur)},setsar=1,fps={FPS},{GRADE},format=yuv420p"
     total = probe_dur(clip)

@@ -49,6 +49,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                 _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: ฟุตเทจ '{kw}'"
                           + (f" (เปลี่ยนคลิป ครั้งที่ {attempt})" if attempt else ""))
                 clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.mp4", used)
+                if i == 0 and j == 0 and attempt == 0:
+                    _log(job, f"📐 ฟุตเทจต้นฉบับ: {editor.probe_info(clip)}")
                 editor.make_shot(clip, ln, (i + j) % 4, shot)
                 issues = editor.qa_issues(shot)
                 if not issues:
