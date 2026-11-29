@@ -155,21 +155,42 @@ def whoosh(out: Path):
 TRAILING = set("ะาำิีึืุูๅ็่้๊๋์ั")
 
 
-def _chunks(text: str, max_len: int = 14) -> list[str]:
+def _thai_words(text: str) -> list[str]:
+    try:
+        from pythainlp.tokenize import word_tokenize
+        return [w for w in word_tokenize(text, engine="newmm") if w]
+    except Exception:  # ไม่มี pythainlp: ตัดตามตัวอักษรแบบไม่แยกสระ/วรรณยุกต์
+        out, cur = [], ""
+        for ch in text:
+            if cur and len(cur) >= 6 and ch not in TRAILING and not unicodedata.combining(ch) \
+                    and cur[-1] not in "เแโใไ":
+                out.append(cur)
+                cur = ""
+            cur += ch
+        return out + ([cur] if cur else [])
+
+
+def _chunks(text: str, max_len: int = 15) -> list[str]:
+    """ตัดซับเป็นท่อนสั้น: ไม่ตัดกลางคำไทยเด็ดขาด (ใช้ตัวตัดคำ PyThaiNLP)"""
+    pieces = []
+    for phrase in text.split():
+        if len(phrase) <= max_len + 4:
+            pieces.append(phrase)
+            continue
+        cur = ""
+        for w in _thai_words(phrase):  # วลียาว -> ตัดที่รอยต่อคำ
+            if cur and len(cur) + len(w) > max_len:
+                pieces.append(cur)
+                cur = ""
+            cur += w
+        if cur:
+            pieces.append(cur)
     out = []
-    for word in text.split():
-        while len(word) > max_len:
-            cut = max_len
-            while cut < len(word) and (word[cut] in TRAILING or unicodedata.combining(word[cut])):
-                cut += 1
-            if cut >= len(word):
-                break
-            out.append(word[:cut])
-            word = word[cut:]
-        if out and len(out[-1]) + len(word) + 1 <= max_len:
-            out[-1] += " " + word
-        elif word:
-            out.append(word)
+    for p in pieces:  # รวมวลีสั้นๆ ให้เต็มบรรทัด
+        if out and len(out[-1]) + len(p) + 1 <= max_len:
+            out[-1] += " " + p
+        else:
+            out.append(p)
     return out
 
 
