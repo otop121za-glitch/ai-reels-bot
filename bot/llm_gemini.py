@@ -55,19 +55,28 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
 
 def wikipedia(query: str) -> dict:
     """แหล่งข้อมูลสำรอง ฟรี ไม่มีโควตา: Wikipedia ภาษาไทย แล้วค่อยภาษาอังกฤษ"""
-    ua = {"User-Agent": "ai-reels-bot/1.0 (educational short videos)"}
+    ua = {"User-Agent": "ai-reels-bot/1.0 (https://github.com/otop121za-glitch; educational shorts)"}
+
+    def get(api, params):
+        for attempt in range(3):
+            try:
+                r = requests.get(api, headers=ua, timeout=20, params=params)
+                if r.status_code == 200 and r.text.strip().startswith("{"):
+                    return r.json()
+            except requests.RequestException:
+                pass
+            time.sleep(2 * (attempt + 1))
+        return {}
+
     for lang in ("th", "en"):
         api = f"https://{lang}.wikipedia.org/w/api.php"
-        r = requests.get(api, headers=ua, timeout=20, params={
-            "action": "query", "list": "search", "srsearch": query, "srlimit": 3, "format": "json"})
-        hits = r.json().get("query", {}).get("search", [])
+        hits = get(api, {"action": "query", "list": "search", "srsearch": query, "srlimit": 3,
+                         "format": "json"}).get("query", {}).get("search", [])
         if not hits:
             continue
         titles = "|".join(h["title"] for h in hits[:2])
-        r = requests.get(api, headers=ua, timeout=20, params={
-            "action": "query", "prop": "extracts", "explaintext": 1, "exchars": 2500,
-            "titles": titles, "format": "json"})
-        pages = r.json().get("query", {}).get("pages", {}).values()
+        pages = get(api, {"action": "query", "prop": "extracts", "explaintext": 1, "exchars": 2500,
+                          "titles": titles, "format": "json"}).get("query", {}).get("pages", {}).values()
         facts = "\n\n".join(f"[{p['title']}]\n{p.get('extract', '')}" for p in pages if p.get("extract"))
         if facts.strip():
             return {"facts": facts[:5000], "sources": [

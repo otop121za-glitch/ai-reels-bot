@@ -23,10 +23,10 @@ PROMPT = """คุณคือบรรณาธิการและนัก�
 
 ตอบเป็น JSON เท่านั้น รูปแบบ:
 {"title": "...", "caption": "...", "highlights": ["..."], "scenes": [{"text": "...", "speak": "..."}], "fixes": ["สรุปจุดที่แก้สั้นๆ"]}
-จำนวนฉากต้องเท่าเดิม (%d ฉาก) เรียงตามลำดับเดิม
+จำนวนฉากต้องเท่าเดิม ({N} ฉาก) เรียงตามลำดับเดิม
 
 บทต้นฉบับ:
-%s"""
+{SRC}"""
 
 
 def _ask(prompt: str) -> str:
@@ -48,7 +48,7 @@ def proofread(sc: dict, log=print) -> dict:
     src = {"title": sc.get("title", ""), "caption": sc.get("caption", ""),
            "highlights": sc.get("highlights", []), "scenes": [{"text": s["text"]} for s in sc["scenes"]]}
     try:
-        raw = _ask(PROMPT % (len(src["scenes"]), json.dumps(src, ensure_ascii=False, indent=1)))
+        raw = _ask(PROMPT.replace("{N}", str(len(src["scenes"]))).replace("{SRC}", json.dumps(src, ensure_ascii=False, indent=1)))
         m = re.search(r"\{.*\}", raw, re.S)
         fixed = json.loads(m.group(0))
         scenes = fixed.get("scenes", [])

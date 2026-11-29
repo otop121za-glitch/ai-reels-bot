@@ -1,5 +1,6 @@
 """ค้นฟุตเทจถูกลิขสิทธิ์จาก Pixabay หรือ Pexels (ใช้เชิงพาณิชย์ได้ฟรี)"""
 import random
+import time
 from pathlib import Path
 import requests
 from . import config
@@ -64,17 +65,38 @@ def search(keywords: str, min_sec: float, used: set) -> str | None:
 
 
 def download(url: str, out: Path) -> Path:
-    with requests.get(url, stream=True, timeout=120) as r:
-        r.raise_for_status()
-        with open(out, "wb") as f:
-            for chunk in r.iter_content(1 << 20):
-                f.write(chunk)
-    return out
+    """ดาวน์โหลดพร้อมลองใหม่เมื่อโดนจำกัดความถี่ (429) หรือเน็ตสะดุด"""
+    for attempt in range(5):
+        try:
+            with requests.get(url, stream=True, timeout=(15, 120),
+                              headers={"User-Agent": "Mozilla/5.0 ai-reels-bot"}) as r:
+                if r.status_code in (429, 503):
+                    wait = int(r.headers.get("Retry-After", 0) or 0) or 6 * (attempt + 1)
+                    print(f"[footage] โดนจำกัดความถี่ รอ {wait} วินาที", flush=True)
+                    time.sleep(min(wait, 40))
+                    continue
+                r.raise_for_status()
+                with open(out, "wb") as f:
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+            time.sleep(0.8)  # สุภาพกับ CDN
+            return out
+        except requests.RequestException as e:
+            print(f"[footage] ดาวน์โหลดสะดุด ({type(e).__name__}) ลองใหม่", flush=True)
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"ดาวน์โหลดไม่สำเร็จ: {url[:80]}")
 
 
 def get_clip(keywords: str, min_sec: float, out: Path, used: set) -> Path:
-    url = search(keywords, min_sec, used) or search(keywords.split()[0], min_sec, used) \
-        or search("abstract background", min_sec, used)
-    if not url:
-        raise RuntimeError(f"หาฟุตเทจไม่เจอ: {keywords}")
-    return download(url, out)
+    queries = [keywords, keywords.split()[0], "nature landscape", "abstract background"]
+    last = None
+    for q in queries:
+        for _ in range(2):
+            url = search(q, min_sec, used)
+            if not url:
+                break
+            try:
+                return download(url, out)
+            except Exception as e:  # ไฟล์นี้มีปัญหา -> ลองคลิปถัดไป
+                last = e
+    raise RuntimeError(f"หาฟุตเทจไม่เจอ: {keywords} ({last})")
