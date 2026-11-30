@@ -1,5 +1,11 @@
 name: Studio people videos
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "เฉพาะบางไฟล์ เช่น s4,s5"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -11,6 +17,7 @@ jobs:
       - run: python tools/fetch_people.py
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
+          ONLY: ${{ inputs.only }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
       - run: |
           git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"

@@ -13,17 +13,20 @@ ROLES = [
  ("s1", "ผู้ชายกำลังอ่านหนังสือ/ค้นข้อมูล เห็นหน้าชัด", ["man reading book", "man researching laptop", "student man library"]),
  ("s2", "ผู้หญิงพิมพ์งานบนแล็ปท็อป เห็นหน้าชัด", ["woman working laptop smiling", "businesswoman laptop", "woman typing laptop face"]),
  ("s3", "ผู้ชายตรวจเอกสาร/เขียนโน้ต เห็นหน้าชัด", ["man writing notes office", "businessman reading documents", "man thinking office"]),
- ("s4", "ผู้ชายพูดใส่ไมโครโฟน (พากย์/พอดแคสต์) เห็นหน้าชัด", ["man podcast microphone", "man talking microphone studio", "podcaster man"]),
- ("s5", "ผู้หญิงทำงานหน้าคอมพิวเตอร์/ออกแบบ เห็นหน้าชัด", ["woman designer computer", "woman office computer", "woman working desk computer"]),
+ ("s4", "ผู้ชายพูดใส่ไมโครโฟน (พากย์/พอดแคสต์) เห็นหน้าชัด", ["man podcast microphone", "man talking microphone", "podcaster man", "man singing microphone", "radio host man"]),
+ ("s5", "ผู้หญิงทำงานหน้าคอมพิวเตอร์/ออกแบบ เห็นหน้าชัด", ["woman office computer", "woman working desk computer", "businesswoman computer", "woman designer"]),
  ("s6", "ผู้ชายตัดต่อวิดีโอหน้าคอมพิวเตอร์ เห็นหน้าชัด", ["man video editing computer", "man working computer office", "editor man monitor"]),
  ("s7", "ผู้หญิงยิ้มดีใจดูโทรศัพท์ เห็นหน้าชัด", ["woman happy smartphone", "woman celebrating phone", "excited woman phone"]),
- ("i0", "คนหลายคน ชายและหญิง คุยกันพักดื่มกาแฟ เห็นหน้า", ["coworkers coffee break", "colleagues talking office", "friends talking coffee"]),
- ("i1", "ทีมงานหัวเราะคุยกันในออฟฟิศ เห็นหน้า", ["team laughing office", "colleagues laughing", "business team meeting"]),
+ ("i0", "คนหลายคน ชายและหญิง คุยกันพักดื่มกาแฟ เห็นหน้า", ["friends talking coffee", "colleagues talking office", "people talking cafe", "friends cafe conversation"]),
+ ("i1", "ทีมงานหัวเราะคุยกันในออฟฟิศ เห็นหน้า", ["colleagues laughing", "business team meeting", "team office happy", "friends laughing"]),
  ("i2", "คนดื่มกาแฟผ่อนคลาย เห็นหน้า", ["woman drinking coffee", "man drinking coffee cafe", "relaxing coffee"]),
 ]
-picked = {}
+ONLY = [k for k in os.getenv("ONLY", "").split(",") if k]
+picked = json.loads((OUT / "credits.json").read_text()) if (OUT / "credits.json").exists() else {}
 used = set()
 for key, want, queries in ROLES:
+    if ONLY and key not in ONLY:
+        continue
     for q in queries:
         r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
             "key": KEY, "q": q, "per_page": 30, "safesearch": "true", "video_type": "film", "order": "popular"})
@@ -33,10 +36,10 @@ for key, want, queries in ROLES:
         if hits:
             good = llm_gemini.pick_image(want + " (ต้องเป็นคนจริง เห็นใบหน้าชัดเจน ไม่ใช่แค่มือหรือสิ่งของ)", q,
                                          [x["videos"]["tiny"]["thumbnail"] for x in hits])
-            if good == []:
-                print(key, q, "AI ว่าไม่มีคลิปที่เห็นหน้าคน -> ค้นคำถัดไป", flush=True)
+            if not good:  # [] = ไม่มีคลิปที่เห็นหน้าคน, None = AI ดูภาพไม่ได้ -> ไม่เดาเอง ค้นคำถัดไป
+                print(key, q, "ไม่มีคลิปที่เห็นหน้าคน/AI ดูไม่ได้ -> ค้นคำถัดไป", good, flush=True)
                 continue
-            h = hits[good[0]] if good else hits[0]
+            h = hits[good[0]]
             used.add(h["id"])
             v = h["videos"].get("small") or h["videos"]["medium"]
             raw = OUT / f"{key}.raw.mp4"
