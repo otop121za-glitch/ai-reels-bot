@@ -57,12 +57,16 @@ jobs:
       - id: p
         env:
           WANT: ${{ inputs.page || 'all' }}
+          CRON: ${{ github.event.schedule }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           want = os.environ["WANT"].strip() or "all"
+          # รอบไหนของวัน (0 เช้า, 1 กลางวัน, 2 เย็น) -> เพจที่ตั้ง "rounds" ไว้ทำเฉพาะรอบที่กำหนด
+          rnd = {"40 23 * * *": 0, "40 4 * * *": 1, "40 11 * * *": 2}.get(os.environ.get("CRON", ""))
           pages = [p for p in json.load(open("pages.json", encoding="utf-8"))
-                   if (want == "all" and p.get("enabled", True)) or p["key"] == want]
+                   if (want == "all" and p.get("enabled", True) and p.get("page_id")
+                       and (rnd is None or rnd in p.get("rounds", [0, 1, 2]))) or p["key"] == want]
           print("pages=" + json.dumps(pages, ensure_ascii=False))
           PY
 
