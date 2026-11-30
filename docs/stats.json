@@ -1,5 +1,5 @@
 {
- "updated": 1796035139.386266,
+ "updated": 1796037985.3866458,
  "rpm_usd": [
   0.02,
   0.05
@@ -11,7 +11,7 @@
    "followers": 2,
    "reels": {
     "1873474264077437": {
-     "views": 246,
+     "views": 267,
      "reach": 0,
      "likes": 2,
      "comments": 0,
@@ -35,7 +35,7 @@
      "avg_watch_s": null
     },
     "4745715138991937": {
-     "views": 247,
+     "views": 248,
      "reach": 0,
      "likes": 5,
      "comments": 0,
@@ -51,11 +51,11 @@
      "avg_watch_s": null
     }
    },
-   "total_views": 1313,
+   "total_views": 1335,
    "engagement": 18,
    "est_thb": [
-    0.92,
-    2.3
+    0.93,
+    2.34
    ],
    "notes": [
     "blue_reels_play_count: (#200) read_insights permission missing (https://developers.",
