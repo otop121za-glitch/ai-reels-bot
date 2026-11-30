@@ -33,8 +33,8 @@ CONVOS = [
  ("ใครแอบกินแบตสำรองของฉัน", "ไม่ใช่ผมนะ ผมกินแค่ไฟบ้าน"),
  ("ใกล้ได้เวลางานแล้ว กลับโต๊ะกันเถอะ", "ไปๆ รอบนี้ทำให้ปังกว่าเดิม"),
 ]
-TONES = [("th-TH-NiwatNeural", 1.2), ("th-TH-PremwadeeNeural", 1.12), ("th-TH-NiwatNeural", 0.9),
-         ("th-TH-PremwadeeNeural", 1.25), ("th-TH-NiwatNeural", 1.38)]
+TONES = [("th-TH-NiwatNeural", 1.2), ("th-TH-NiwatNeural", 1.5), ("th-TH-NiwatNeural", 0.9),
+         ("th-TH-NiwatNeural", 1.62), ("th-TH-NiwatNeural", 1.35)]
 for i, (q, a) in enumerate(CONVOS):
     LINES.append((f"d{2 * i}", q, *TONES[i % 5]))
     LINES.append((f"d{2 * i + 1}", a, *TONES[(i + 2) % 5]))
