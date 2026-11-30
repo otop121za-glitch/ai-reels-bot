@@ -33,7 +33,8 @@ if a.probe:
 if a.check_fb:
     from bot import facebook
     info = facebook.check()
-    print("✅ เชื่อมต่อเพจสำเร็จ:", info.get("name"), info.get("id"))
+    print("✅ เชื่อมต่อเพจ:", info.get("name"), info.get("id"), "| โพสต์ Reels ได้:", info.get("can_post_reels"),
+          "|", info.get("post_error", ""), "|", str(info.get("error", ""))[:300])
     import json
     for v in facebook.recent_status():
         print("🎬", json.dumps(v, ensure_ascii=False)[:600])
