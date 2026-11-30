@@ -18,5 +18,43 @@
     "topic": "ประวัติศาสตร์การกำเนิดการล้างมือในวงการแพทย์ ค.ศ. 1847",
     "time": 1796031283.377831,
     "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261130-162550-v1.mp4"
+  },
+  {
+    "title": "ดีลที่คุ้มที่สุดในโลก?",
+    "video": "20261130-200848-v1.mp4",
+    "caption": "ดีลที่คุ้มที่สุดในประวัติศาสตร์! เมื่อรัสเซียขาย \"ตู้เย็นยักษ์\" ให้สหรัฐฯ ในราคาถูกเหลือเชื่อ แต่ใครจะคิดว่าข้างในมีขุมทรัพย์ซ่อนอยู่ ❄️💰 #ประวัติศาสตร์ #อะแลสกา #อดีตไม่ลับ #สาระ #ความรู้ #Russia #USA",
+    "duration": 71.3,
+    "thumb": "thumbs/adeet-20261130-200848-v1.jpg",
+    "topic": "การซื้อขายอะแลสกา 1867",
+    "time": 1796045125.107265,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261130-200848-v1.mp4",
+    "facebook": {
+      "video_id": "2690773828029820",
+      "finish": {
+        "success": true,
+        "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+        "post_id": "122105398107559906"
+      },
+      "status": {
+        "video_status": "ready",
+        "uploading_phase": {
+          "status": "complete",
+          "bytes_transferred": 54830932
+        },
+        "processing_phase": {
+          "status": "complete"
+        },
+        "publishing_phase": {
+          "status": "complete",
+          "publish_status": "published",
+          "publish_time": "2026-11-30T13:24:18+0000"
+        },
+        "copyright_check_status": {
+          "status": "complete",
+          "matches_found": false
+        }
+      },
+      "thumbnail": "ok"
+    }
   }
 ]
