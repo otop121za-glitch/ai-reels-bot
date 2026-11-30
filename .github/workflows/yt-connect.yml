@@ -1,0 +1,52 @@
+name: YouTube connect
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: "เพจไหน (all = ช่องเดียวใช้ทุกเพจ · sara · adeet · kin)"
+        required: false
+        default: "all"
+      test:
+        description: "ทดสอบอัปโหลดคลิปล่าสุดแบบส่วนตัวหลังเชื่อมเสร็จ"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: yt-connect
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests cryptography
+      - name: 🔑 รหัสเชื่อมช่อง YouTube (กดเพื่อดูรหัส)
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || secrets.YTCLIENTID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YTCLIENTSECRET }}
+          PAGE: ${{ inputs.page }}
+          PYTHONUNBUFFERED: "1"
+        run: python tools/yt_auth.py
+      - name: บันทึก
+        run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add youtube && git commit -qm "youtube: connect ${{ inputs.page }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: ทดสอบอัปโหลด (ส่วนตัว)
+        if: inputs.test
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || secrets.YTCLIENTID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YTCLIENTSECRET }}
+          YT_PRIVACY: private
+          PAGE: ${{ inputs.page }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, requests
+          from pathlib import Path
+          from bot import youtube
+          key = os.environ["PAGE"]
+          hist = json.loads(Path("history.json" if key in ("all", "sara") else f"history/{key}.json").read_text())
+          x = [h for h in hist if h.get("media")][-1]
+          p = Path("/tmp/t.mp4"); p.write_bytes(requests.get(x["media"], timeout=300).content)
+          print("✅ ทดสอบสำเร็จ:", youtube.upload("sara" if key == "all" else key, p, x.get("title", ""), x.get("caption", "")))
+          EOF

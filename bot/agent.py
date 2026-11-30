@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 import anthropic
-from . import config, trends, pipeline, facebook, llm_gemini, proofread, live, alerts
+from . import config, trends, pipeline, facebook, llm_gemini, proofread, live, alerts, youtube
 
 MAX_TURNS = 25
 
@@ -283,6 +283,17 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 log("⏸️ ไม่โพสต์: บทยังไม่ผ่านการตรวจ — คลิปเก็บไว้ให้ตรวจที่ Artifacts")
                 alerts.raise_alert("proofread", config.PAGE_NAME,
                                    f"คลิป \"{state['video'].get('title', '')}\" ไม่ผ่านการตรวจอัตโนมัติ", RUN_URL)
+        yt = None
+        if publish and state.get("proofread_ok") and youtube.enabled(config.PAGE_KEY):
+            log("📤 กำลังอัปโหลดขึ้น YouTube Shorts...")
+            try:
+                yt = youtube.upload(config.PAGE_KEY, Path(state["video"]["path"]), state["video"].get("title", ""),
+                                    state["video"].get("caption", ""))
+                log(f"🎉 ขึ้น YouTube แล้ว! {yt['url']}" + (" (ส่วนตัว: โปรเจกต์ยังไม่ผ่านตรวจ ต้องกดเป็นสาธารณะใน YouTube Studio)"
+                                                         if yt["privacy"] != "public" else ""))
+            except Exception as e:
+                log(f"⚠️ อัปโหลด YouTube ไม่สำเร็จ: {str(e)[:150]}")
+                alerts.raise_alert("youtube", config.PAGE_NAME, str(e), RUN_URL)
         result = {**state["video"], "time": datetime.now().timestamp()}
         from . import media
         url = media.upload(state["video"]["path"], f"{config.PAGE_KEY}-{state['video']['video']}")
@@ -291,6 +302,8 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             log("☁️ เก็บไฟล์คลิปไว้ให้เปิดดูในหน้าเว็บแล้ว")
         result.pop("path", None)
         result.pop("cover", None)
+        if yt:
+            result["youtube"] = yt
         if state["published"]:
             result["facebook"] = state["published"]
             alerts.resolve(config.PAGE_NAME)  # โพสต์สำเร็จ = ปิดแจ้งเตือนเก่าของเพจนี้

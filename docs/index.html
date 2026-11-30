@@ -335,7 +335,7 @@ const dt=t=>{if(!t)return'';const d=bkk(t);return `${d.getUTCDate()}/${d.getUTCM
 const CL=[];
 function card(x){const vid=x.facebook&&x.facebook.video_id,fb=vid?`https://www.facebook.com/reel/${encodeURIComponent(vid)}`:'';
  const th=x.thumb?`<img src="${esc(x.thumb)}" loading="lazy" alt="">`:`<div class="ph">${esc(x.title||'')}</div>`;
- const inner=`${th}<span class="pl">${vid?'▶ โพสต์แล้ว':'▶ ยังไม่โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>${x._st?`<span class="st">👁 ${x._st.views} · ❤ ${x._st.likes} · 💬 ${x._st.comments}${x._st.shares?' · ↗ '+x._st.shares:''}</span>`:''}`;
+ const inner=`${th}<span class="pl">${vid?'▶ โพสต์แล้ว':'▶ ยังไม่โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>${x.youtube?`<span class="st">▶ YouTube${x.youtube.privacy&&x.youtube.privacy!=='public'?' (ส่วนตัว)':''}</span>`:''}${x._st?`<span class="st">👁 ${x._st.views} · ❤ ${x._st.likes} · 💬 ${x._st.comments}${x._st.shares?' · ↗ '+x._st.shares:''}</span>`:''}`;
  if(x.media){CL.push(x);return `<button class="rc" data-i="${CL.length-1}" aria-label="ดูคลิป ${esc(x.title||'')}">${inner}</button>`}
  return fb?`<a class="rc" href="${fb}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rc">${inner.replace('▶ ยังไม่โพสต์','ยังไม่โพสต์')}</div>`}
 function openClip(x){const v=$('ovv'),vid=x.facebook&&x.facebook.video_id;v.src=x.media;$('ovtitle').textContent=x.title||'คลิป';

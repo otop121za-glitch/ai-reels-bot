@@ -109,6 +109,8 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY || secrets.YOUTUBEAPIKEY }}
           FB_PAGE_ID: ${{ matrix.page.page_id }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || secrets.YTCLIENTID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YTCLIENTSECRET }}
           FB_PAGE_TOKEN: ${{ secrets[format('FBPAGETOKEN{0}', matrix.page.secret)] || secrets.FB_PAGE_TOKEN || secrets.FBPAGETOKEN }}
           PAGE_KEY: ${{ matrix.page.key }}
           PAGE_NAME: ${{ matrix.page.name }}
