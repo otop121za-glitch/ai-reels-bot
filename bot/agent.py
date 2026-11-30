@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 import anthropic
-from . import config, trends, pipeline, facebook, llm_gemini, proofread, live
+from . import config, trends, pipeline, facebook, llm_gemini, proofread, live, alerts
 
 MAX_TURNS = 25
 
@@ -127,6 +127,9 @@ def _summary(md: str):
     if path:
         with open(path, "a", encoding="utf-8") as f:
             f.write(md + "\n")
+
+
+RUN_URL = f"https://github.com/{os.getenv('GITHUB_REPOSITORY', '')}/actions/runs/{os.getenv('GITHUB_RUN_ID', '')}"
 
 
 def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> dict:
@@ -274,8 +277,12 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                     log(f"🎉 โพสต์แล้ว! video_id={state['published']['video_id']}")
                 except Exception as e:  # โพสต์ไม่ได้ (เช่น สิทธิ์เพจ) -> เก็บคลิปไว้ให้โหลดไปโพสต์เองได้
                     log(f"⚠️ โพสต์ไม่สำเร็จ: {str(e)[:150]} — เก็บคลิปไว้ในหน้าเว็บให้ดาวน์โหลด")
+                    k = alerts.classify(str(e))
+                    alerts.raise_alert("token" if k == "token" else "post", config.PAGE_NAME, str(e), RUN_URL)
             else:
                 log("⏸️ ไม่โพสต์: บทยังไม่ผ่านการตรวจ — คลิปเก็บไว้ให้ตรวจที่ Artifacts")
+                alerts.raise_alert("proofread", config.PAGE_NAME,
+                                   f"คลิป \"{state['video'].get('title', '')}\" ไม่ผ่านการตรวจอัตโนมัติ", RUN_URL)
         result = {**state["video"], "time": datetime.now().timestamp()}
         from . import media
         url = media.upload(state["video"]["path"], f"{config.PAGE_KEY}-{state['video']['video']}")
@@ -286,6 +293,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         result.pop("cover", None)
         if state["published"]:
             result["facebook"] = state["published"]
+            alerts.resolve(config.PAGE_NAME)  # โพสต์สำเร็จ = ปิดแจ้งเตือนเก่าของเพจนี้
         pipeline.save_history(result)
         _summary(f"\n**คลิป:** `{result['video']}` · {result['duration']} วินาที · "
                  f"{'✅ โพสต์แล้ว' if state['published'] else '⏸️ ยังไม่โพสต์'}\n\n"
@@ -300,4 +308,5 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         _summary(f"\n## ❌ ผิดพลาด\n{e}")
         job.update(status="error")
         live.finish(False)
+        alerts.raise_alert(alerts.classify(str(e)), config.PAGE_NAME, str(e), RUN_URL)
     return job

@@ -89,6 +89,11 @@ button.rc:focus-visible{outline:3px solid var(--cy);outline-offset:2px;border-ra
 .rc .st{display:block;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
 .money{margin-top:6px;font-size:12.5px;color:var(--mute)}
 @media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.health{margin:0 auto;max-width:1100px;padding:10px 16px}
+.health .ok{display:flex;gap:8px;align-items:center;font:600 14px Kanit;color:#7dffb0}
+.alert{background:#3a0f14;border:1px solid #ff5a6a;border-radius:14px;padding:12px 14px;margin-top:8px}
+.alert b{display:block;font:700 16px Kanit;color:#ffb3bb}.alert p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#ffe3e6}
+.alert a{color:#7fd4ff}.alert small{color:#d9a3a9}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--cy);color:#03121c;font:600 16px Kanit;text-decoration:none;margin-top:14px}
 a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -96,6 +101,7 @@ a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 </style>
 </head>
 <body>
+<div class="health" id="health" aria-live="polite"></div>
 <section class="stage" aria-label="ห้องทำงานหุ่นยนต์ 3 มิติ">
   <canvas id="c"></canvas>
   <div class="top">
@@ -329,6 +335,15 @@ function markNow(){if(!LS)return;const p=PAGES.find(x=>x.name===LS.page)||PAGES.
  if(p){$('nowpg').hidden=false;$('nowimg').src='brand/'+p.key+'.png';$('nowname').textContent=(running?'กำลังทำเพจ: ':'ล่าสุด: ')+p.name}}
 let lastState='';const _apply=apply;apply=function(d){_apply(d);markNow();const k=d.state+d.updated;if(d.state==='done'&&lastState&&lastState!==k)loadPages();lastState=k};
 loadPages();setInterval(loadPages,10*60*1000);
+/* ---- ระบบเฝ้าระวัง: แจ้งเตือนที่ยังเปิดอยู่ (GitHub Issues ป้าย alert) ---- */
+async function loadHealth(){try{
+ const r=await fetch('https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels=alert&state=open&per_page=10',{cache:'no-store'});
+ if(!r.ok)return;const items=await r.json();
+ if(!items.length){$('health').innerHTML='<div class="ok">🟢 ระบบทำงานปกติ ไม่มีปัญหาค้าง</div>';return}
+ const pick=(b,k)=>{const m=(b||'').match(new RegExp('\\*\\*'+k+':\\*\\*\\s*([^\\n]+)'));return m?m[1]:''};
+ $('health').innerHTML=items.map(i=>`<div class="alert" role="alert"><b>${esc(i.title)}</b><p>${esc(pick(i.body,'รายละเอียด'))}</p><p>🛠️ <strong>วิธีแก้:</strong> ${esc(pick(i.body,'วิธีแก้'))}</p><small>${ago(Date.parse(i.updated_at)/1000)} · <a href="${esc(i.html_url)}" target="_blank" rel="noopener">ดูรายละเอียด</a></small></div>`).join('')
+}catch(e){}}
+loadHealth();setInterval(loadHealth,5*60*1000);
 rest('กำลังเชื่อมต่อ AI…');poll();
 let mx=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5});
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;

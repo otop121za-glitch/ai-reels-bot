@@ -4,7 +4,7 @@ from pathlib import Path
 import requests
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from bot import config, facebook  # noqa: E402
+from bot import config, facebook, alerts  # noqa: E402
 
 G = f"https://graph.facebook.com/{config.FB_API_VERSION}"
 # ประมาณรายได้ Reels ต่อ 1,000 วิว (ครีเอเตอร์ใหม่ ผู้ชมไทย) — เป็นการประมาณคร่าวๆ เท่านั้น
@@ -76,8 +76,43 @@ def main():
         info["notes"] = sorted(notes)
         out["pages"][p["key"]] = info
         print(f"{p['name']}: ผู้ติดตาม {info['followers']} · {len(info['reels'])} คลิป · วิว {tv} · {sorted(notes)}", flush=True)
+    watchdog(pages)
     (ROOT / "docs").mkdir(exist_ok=True)
     json.dump(out, open(ROOT / "docs" / "stats.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def watchdog(pages):
+    """ตรวจสุขภาพระบบล่วงหน้า: token/สิทธิ์ใกล้หมด, เพจไม่มีคลิปใหม่นานผิดปกติ"""
+    run = f"https://github.com/{os.getenv('GITHUB_REPOSITORY', '')}/actions"
+    try:
+        d = requests.get(f"{G}/debug_token", timeout=30, params={"input_token": config.FB_PAGE_TOKEN,
+                                                                 "access_token": config.FB_PAGE_TOKEN}).json()
+        if "error" in d or not d.get("data", {}).get("is_valid", False):
+            msg = (d.get("error") or d.get("data", {}).get("error") or {}).get("message", "token ไม่ถูกต้อง")
+            alerts.raise_alert("token", "ระบบ", msg, run)
+        else:
+            dd = d["data"]
+            for k, label in (("expires_at", "token"), ("data_access_expires_at", "สิทธิ์อ่านข้อมูลเพจ")):
+                ex = dd.get(k, 0)
+                if ex and ex - time.time() < 14 * 86400:
+                    days = max(0, int((ex - time.time()) / 86400))
+                    alerts.raise_alert("token_soon", "ระบบ", f"{label} จะหมดในอีก {days} วัน", run)
+            print(f"🩺 token ปกติ · สิทธิ์ข้อมูลเหลือ {int((dd.get('data_access_expires_at', 0) - time.time()) / 86400)} วัน")
+    except Exception as e:
+        print(f"[watchdog] เช็ก token ไม่ได้: {e}")
+    for p in pages:
+        f = ROOT / ("history.json" if p["key"] == "sara" else f"history/{p['key']}.json")
+        try:
+            h = json.load(open(f, encoding="utf-8"))
+        except Exception:
+            h = []
+        last = max((e.get("time", 0) for e in h), default=0)
+        limit = 15 if len(p.get("rounds", [0, 1, 2])) >= 3 else 20  # ชั่วโมง
+        if last and time.time() - last > limit * 3600:
+            alerts.raise_alert("stale", p["name"], f"คลิปล่าสุดเมื่อ {int((time.time() - last) / 3600)} ชั่วโมงก่อน", run)
+        posted = [e for e in h[-3:] if e.get("facebook")]
+        if len(h) >= 3 and not posted and h[-1].get("time", 0) > time.time() - 2 * 86400:
+            alerts.raise_alert("post", p["name"], "3 คลิปล่าสุดไม่ได้ขึ้นเพจเลย", run)
 
 
 if __name__ == "__main__":

@@ -156,3 +156,16 @@ jobs:
           git add docs/thumbs 2>/dev/null || true
           git commit -m "history($KEY): $(date +%F_%H%M)" || echo "nothing to commit"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done || echo "push skipped"
+
+      - name: แจ้งเตือนเมื่อรอบนี้ล้มเหลว
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGE_NAME: ${{ matrix.page.name }}
+        run: |
+          pip install -q requests >/dev/null 2>&1 || true
+          python3 -c "
+          from bot import alerts; import os
+          alerts.raise_alert('crash', os.environ.get('PAGE_NAME','ระบบ'), 'รอบทำคลิปล้มเหลวก่อนทำงานจบ (ดูขั้นตอนที่มีกากบาทแดงในบันทึก)',
+            'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + os.environ['GITHUB_RUN_ID'])
+          "
