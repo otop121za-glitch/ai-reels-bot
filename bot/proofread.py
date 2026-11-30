@@ -46,8 +46,12 @@ PROMPT = """คุณคือบรรณาธิการและนัก�
 {SRC}"""
 
 
+DRAMA_RULES = """   - บทนี้เป็นละคร: แต่ละฉากมี speaker (ชื่อและเพศคนพูด) คำลงท้ายต้องตรงเพศคนพูด (ชาย: ครับ, หญิง: ค่ะ/คะ)
+     เป็นภาษาพูดที่เป็นธรรมชาติ ใช้คำลงท้ายพอประมาณ ห้ามแก้ชื่อหรือสลับคนพูด"""
 PROMPT = (PROMPT.replace("{GENDER}", "ผู้ชาย" if config.NARRATOR_MALE else "ผู้หญิง")
           .replace("{POLITE}", config.POLITE).replace("{WRONG}", config.POLITE_WRONG))
+_l = PROMPT.split("\n")
+PART_RULES = "\n".join(x for x in _l if "ผู้พากย์เป็น" in x or "คำลงท้ายใช้ได้ไม่เกิน" in x)
 
 
 def _ask(prompt: str) -> str:
@@ -108,7 +112,7 @@ def proofread(sc: dict, log=print, facts: str = "") -> dict:
     for attempt in range(2):
         res = _proofread_once(sc, log, facts, strict_note=attempt > 0)
         if res is not None:
-            res = limit_particles(clean(res))
+            res = clean(res) if sc.get("cast") else limit_particles(clean(res))
             bad = [x["text"] for x in res.get("scenes", []) if _MIXED.search(x.get("text", "") + x.get("speak", ""))]
             if bad:  # เช่น "ปlaหมึก" = AI รุ่นเล็กพิมพ์ปนอังกฤษ -> ห้ามโพสต์
                 log(f"⚠️ พบคำไทยปนอักษรอังกฤษ: {bad[0][:60]}")
@@ -122,12 +126,24 @@ def proofread(sc: dict, log=print, facts: str = "") -> dict:
 
 
 def _proofread_once(sc: dict, log, facts: str, strict_note: bool) -> dict | None:
+    cast = {str(c.get("id", "")).lower(): c for c in (sc.get("cast") or []) if isinstance(c, dict)}
+
+    def who(x):
+        c = cast.get(str(x.get("speaker", "")).lower())
+        if not c:
+            return "ผู้บรรยาย (ชาย)"
+        g = "หญิง" if str(c.get("gender", "")).lower().startswith(("f", "ห")) else "ชาย"
+        return f"{c.get('name', '')} ({g})"
     src = {"title": sc.get("title", ""), "caption": sc.get("caption", ""),
-           "highlights": sc.get("highlights", []), "scenes": [{"text": s["text"]} for s in sc["scenes"]]}
+           "highlights": sc.get("highlights", []),
+           "scenes": [({"speaker": who(s)} if cast else {}) | {"text": s["text"]} for s in sc["scenes"]]}
     try:
         prompt_extra = ("\n\nสำคัญมาก: ครั้งก่อนตอบจำนวนฉากไม่ตรง ต้องคืน scenes ให้ครบ "
                         f"{len(src['scenes'])} ฉากพอดี ห้ามรวมหรือแยกฉาก") if strict_note else ""
-        raw = _ask(prompt_extra + PROMPT.replace("{N}", str(len(src["scenes"])))
+        base = PROMPT
+        if cast:  # ละคร: คำลงท้ายตามเพศของคนพูดแต่ละบรรทัด
+            base = base.replace(PART_RULES, DRAMA_RULES)
+        raw = _ask(prompt_extra + base.replace("{N}", str(len(src["scenes"])))
                    .replace("{FACTS}", (facts or "(ไม่มี — ตรวจตามความรู้ทั่วไปและความสอดคล้องภายใน)")[:9000])
                    .replace("{SRC}", json.dumps(src, ensure_ascii=False, indent=1)))
         m = re.search(r"\{.*\}", raw, re.S)

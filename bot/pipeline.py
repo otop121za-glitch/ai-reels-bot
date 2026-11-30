@@ -40,10 +40,23 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     theme = [t.strip() for t in sc.get("theme", []) if str(t).strip()] if isinstance(sc.get("theme"), list) \
         else [t.strip() for t in str(sc.get("theme", "")).split(",") if t.strip()]
     tts.reset_voice()
+    from . import drama
+    cast = drama.normalize_cast(sc.get("cast")) if (config.VIDEO_STYLE == "drama" or sc.get("cast")) else None
+    editor.DRAMA = None
+    if cast:
+        _log(job, "🎭 นักแสดง: " + ", ".join(f"{c['name']}({'ช' if c['gender'] == 'male' else 'ญ'}·{c['accessory']})"
+                                            for c in cast))
+    spans = []
     for i, s in enumerate(sc["scenes"]):
-        _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง")
+        _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง" + (f" ({s.get('speaker', 'narrator')})" if cast else ""))
         raw = work / f"a{i}.mp3"
-        dur = round(tts.speak(tts.speakable(s), raw) + (0.12 if i < n - 1 else 1.4), 3)  # พูดต่อเนื่อง, ท้ายคลิปเผื่อการ์ดปิด
+        if cast:
+            v, pitch, rate = drama.voice_for(cast, s.get("speaker", ""))
+            spoken = tts.speak_as(tts.speakable(s), raw, v, pitch, rate, key=str(s.get("speaker", "narrator")))
+        else:
+            spoken = tts.speak(tts.speakable(s), raw)
+        dur = round(spoken + (0.12 if i < n - 1 else 1.4), 3)  # พูดต่อเนื่อง, ท้ายคลิปเผื่อการ์ดปิด
+        spans.append((t, t + spoken, str(s.get("speaker", "")).lower()))
         pad = work / f"a{i}.wav"
         editor.pad_audio(raw, dur, pad)
         lens = editor.plan_shots(dur)
@@ -55,7 +68,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             shot = work / f"shot{i}_{j}.mp4"
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
                 kw = kws[(j + attempt) % len(kws)]
-                art = config.VIDEO_STYLE == "animation"
+                art = config.VIDEO_STYLE in ("animation", "drama")
                 _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: {'ภาพการ์ตูน' if art else 'ฟุตเทจ'} '{kw}'"
                           + (f" (เปลี่ยนภาพ ครั้งที่ {attempt})" if attempt else ""))
                 clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.{'jpg' if art else 'mp4'}", used, kws,
@@ -86,6 +99,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
 
     _log(job, f"✂️ ตัดต่อรวม: ทรานซิชัน + ซับเด้ง + เสียงเอฟเฟกต์ (ยาว {t:.1f} วินาที)...")
     ass = work / "subs.ass"
+    if cast:
+        editor.DRAMA = {"cast": cast, "spans": spans, "lines": [str(x.get("speaker", "")).lower() for x in sc["scenes"]]}
     fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, sc.get("highlights", []))
     final = config.OUTPUT_DIR / f"{name}.mp4"
     music = editor.pick_music(config.BASE_DIR / "music")
@@ -126,7 +141,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         thumb = f"thumbs/{tp.name}"
     except Exception as e:
         _log(job, f"⚠️ ทำภาพปกเล็กไม่ได้: {e}")
-    qa = [] if config.VIDEO_STYLE == "animation" else editor.qa_issues(final, black=False)
+    qa = [] if config.VIDEO_STYLE in ("animation", "drama") else editor.qa_issues(final, black=False)
     _log(job, "🧪 QA คลิปสุดท้าย: " + ("ผ่าน ไม่มีภาพค้าง" if not qa else "พบ " + ", ".join(qa[:5])))
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),

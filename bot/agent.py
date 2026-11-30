@@ -53,6 +53,24 @@ SYSTEM = """คุณคือ "น้องรีล" AI agent ผู้ดู�
 6. finish พร้อมสรุปสั้นๆ
 
 ก่อนเรียกเครื่องมือทุกครั้ง ให้พูดสั้นๆ 1 ประโยคเป็นภาษาไทยว่ากำลังคิด/จะทำอะไร เพราะเจ้าของเพจดูอยู่"""
+if config.VIDEO_STYLE == "drama":
+    SYSTEM += """
+รูปแบบคลิปเพจนี้ = ละครสั้นหุ่นยนต์ (สำคัญมาก ต้องทำตามนี้):
+- make_video ต้องมี cast = นักแสดงหุ่นยนต์ 2-3 ตัว แต่ละตัว: id ("a","b","c"), name ชื่อไทยสั้น จำง่าย (≤8 ตัวอักษร),
+  gender ("male"/"female"), role บทบาท, palette สีตัว (white/gold/cream/blue/pink/green/dark — dark ใช้กับตัวร้าย/ขี้สงสัย),
+  accessory ชุดตามบทบาท (none/explorer/chef/crown/helmet/cap/bow/glasses/tophat)
+  เช่น นักสำรวจ=explorer, พ่อครัว=chef, กษัตริย์/ขุนนางสมมติ=crown, ทหาร=helmet, นักวิทยาศาสตร์=glasses, เด็กสาว=bow
+- ทุกฉากต้องมี speaker = id ของคนพูด (หรือ "narrator" ได้ไม่เกิน 2 ฉาก) 1 ฉาก = 1 บรรทัดพูด
+- โครงเรื่อง: เปิดด้วยปัญหา/คำถามชวนสงสัย -> ตัวละครโต้ตอบ สืบหา/ถกเถียง -> เฉลยข้อเท็จจริงจากข้อมูลที่ค้นเจอ -> หักมุมหรือมุกปิด
+  บทพูดสั้น กระชับ เป็นธรรมชาติ มีอารมณ์ (ตกใจ สงสัย ขำ) ตัวละครพูดสลับกัน ไม่ใช่คนเดียวพูดยาว
+- ข้อเท็จจริงทุกอย่างในบทต้องมาจากข้อมูลที่ค้นเจอ ห้ามแต่งข้อมูล
+- ประวัติศาสตร์: ตัวละครเป็นคนธรรมดาในยุคนั้น หรือหุ่นยนต์ย้อนเวลาไปดู ห้ามสวมบทเป็นบุคคลจริงแล้วแต่งคำพูดใส่ปาก
+- ฉากสุดท้าย ตัวละครชวนกดติดตามเพจ {PAGE}
+- keywords ของแต่ละฉาก = ภาพการ์ตูนฉากหลังของเหตุการณ์ (สถานที่/สิ่งของ) ไม่ใช่ภาพตัวละคร
+"""
+    SYSTEM += """
+สไตล์ภาพ = ภาพวาดการ์ตูน/เวกเตอร์เป็นฉากหลัง: keywords ใช้คำนามที่วาดเป็นภาพได้ชัด 1-2 คำ
+"""
 if config.VIDEO_STYLE == "animation":
     SYSTEM += """
 สไตล์คลิปเพจนี้ = แอนิเมชัน: ภาพประกอบเป็นภาพวาดการ์ตูน/เวกเตอร์ (ไม่ใช่วิดีโอจริง)
@@ -78,7 +96,13 @@ TOOLS = [
                           "title": {"type": "string", "description": "ชื่อคลิปสั้นๆ ขึ้นจอ 3 วินาทีแรก"},
                           "scenes": {"type": "array", "items": {
                               "type": "object", "required": ["text", "keywords"],
-                              "properties": {"text": {"type": "string"}, "keywords": {"type": "string"}}}},
+                              "properties": {"text": {"type": "string"}, "keywords": {"type": "string"},
+                                             "speaker": {"type": "string"}}}},
+                          "cast": {"type": "array", "items": {
+                              "type": "object", "required": ["id", "name", "gender"],
+                              "properties": {"id": {"type": "string"}, "name": {"type": "string"},
+                                             "gender": {"type": "string"}, "role": {"type": "string"},
+                                             "palette": {"type": "string"}, "accessory": {"type": "string"}}}},
                           "highlights": {"type": "array", "items": {"type": "string"},
                                          "description": "คำสำคัญที่จะไฮไลต์สีเหลืองในซับ"},
                           "music_mood": {"type": "string", "enum": ["chill", "upbeat", "epic", "mystery"]},

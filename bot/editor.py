@@ -229,8 +229,17 @@ def _esc(s: str) -> str:
     return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+DRAMA: dict | None = None  # ตั้งโดย pipeline เมื่อเป็นละคร: {"cast", "spans", "lines"}
+
+
 def write_ass(scenes: list[dict], title: str, total: float, out: Path, highlights=()) -> dict:
     f = config.FONT_NAME
+    sub_mv = 640
+    lay = None
+    if DRAMA:
+        from . import drama
+        lay = drama.layout(DRAMA["cast"], W, H)
+        sub_mv = H - lay["sub_bottom"]
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -239,7 +248,8 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{f},120,&H00FFFFFF,&H0000E6FF,&H00101010,&H90000000,1,0,0,0,100,100,0,0,1,10,5,2,50,50,640,1
+Style: Sub,{f},120,&H00FFFFFF,&H0000E6FF,&H00101010,&H90000000,1,0,0,0,100,100,0,0,1,10,5,2,50,50,{sub_mv},1
+Style: Name,{f},60,&H00FFFFFF,&H00FFFFFF,&H00202020,&H00000000,1,0,0,0,100,100,1,0,3,12,0,2,10,10,10,1
 Style: Title,{f},118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,3,22,0,8,90,90,300,1
 Style: Tag,{f},54,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,2,0,3,14,0,8,90,90,215,1
 Style: CTA,{f},84,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,0,0,3,26,0,5,90,90,0,1
@@ -274,6 +284,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             pop = r"{\fscx82\fscy82\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}"
             ev.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d - 0.02)},Sub,,0,0,0,,{pop}{txt}")
             t += d
+    # ละคร: ป้ายชื่อเหนือหัวคนที่กำลังพูด (สีตามตัวละคร)
+    if DRAMA and lay:
+        cols = {"white": "&H00C08A3F&", "gold": "&H003A8AC8&", "cream": "&H001B53E2&", "blue": "&H00FF7B3F&",
+                "pink": "&H008A5CFF&", "green": "&H0064B72F&", "dark": "&H004040E0&"}
+        names = {c["id"]: c for c in DRAMA["cast"]}
+        for (st, en, sp) in DRAMA["spans"]:
+            c = names.get(sp)
+            if not c or en - st < 0.3:
+                continue
+            x, y = lay["tags"][c["id"]]
+            ev.append(f"Dialogue: 2,{_ts(st)},{_ts(en)},Name,,0,0,0,,"
+                      rf"{{\pos({x},{y})\3c{cols.get(c['palette'], '&H00303030&')}\fad(120,120)}}" + _esc(c["name"]))
     # การ์ดปิดท้าย
     cta = max(total - 2.6, total * 0.8)
     ev.append(f"Dialogue: 3,{_ts(cta)},{_ts(total)},CTA,,0,0,0,,"
@@ -318,12 +340,24 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
 
     # ตัวละครผู้เล่าเรื่อง (ปากขยับตามเสียง) วางมุมซ้าย เหนือซับไตเติล แล้วค่อยใส่ซับทับ
     mt = None
-    if config.MASCOT:
+    if DRAMA:
+        try:
+            from . import drama
+            mt = drama.cast_track(nar, total, DRAMA["cast"], DRAMA["spans"], work / "cast.mov", W)
+            mi = add_input(mt)
+            y0 = drama.layout(DRAMA["cast"], W, H)["y0"]
+            chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=0:y={y0}:format=auto:eof_action=pass,{tail}")
+        except Exception as e:
+            print(f"[drama] ทำนักแสดงไม่ได้: {e}", flush=True)
+            chain.append(f"{last}{tail}")
+    elif config.MASCOT:
         try:
             mt = mascot_track(nar, total, config.PAGE_KEY, work / "mascot.mov", size=540)
         except Exception as e:
             print(f"[mascot] ข้าม: {e}", flush=True)
-    if mt:
+    if DRAMA:
+        pass
+    elif mt:
         mi = add_input(mt)
         chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=-40:y=H-h-130:format=auto:eof_action=pass,{tail}")
     else:
@@ -537,7 +571,11 @@ def make_cover(bg: Path, title: str, key: str, page: str, out: Path, work: Path)
     ramp = np.clip((np.arange(H) - H * 0.42) / (H * 0.38), 0, 1) ** 1.2
     a[..., 3] = (ramp[:, None] * 235).astype(np.uint8)
     Image.fromarray(a, "RGBA").save(grad)
-    pose = mascot_pose(key, work / "cover_pose.png")
+    if DRAMA:
+        from . import drama
+        pose = drama.pose_image(DRAMA["cast"], work / "cover_pose.png")
+    else:
+        pose = mascot_pose(key, work / "cover_pose.png")
     # ชื่อเรื่อง: ตัดคำไทยเป็น 2-3 บรรทัด บรรทัดแรกเหลือง ที่เหลือขาว
     def vis(x):  # นับเฉพาะตัวที่กินที่ (ไม่นับสระบน/ล่าง วรรณยุกต์)
         return sum(1 for ch in x if not unicodedata.combining(ch))
@@ -565,9 +603,9 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Big,{f},{fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,3,1,16,10,7,60,60,1120,1
+Style: Big,{f},{fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,3,1,16,10,7,60,60,{900 if DRAMA else 1120},1
 Style: Tag,{f},56,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,2,0,3,16,0,7,60,60,90,1
-Style: Kick,{f},70,&H00FFFFFF,&H00FFFFFF,&H001B53E2,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,60,60,1010,1
+Style: Kick,{f},70,&H00FFFFFF,&H00FFFFFF,&H001B53E2,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,60,60,{790 if DRAMA else 1010},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -579,13 +617,14 @@ Dialogue: 2,0:00:00.00,0:00:09.00,Kick,,0,0,0,,{{\\frz3}}รู้หรือ�
     ins = ["-loop", "1", "-i", bg, "-i", grad]
     fc = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=30,"
           f"eq=brightness=-0.12:saturation=1.3[bg];"
-          f"[0:v]scale={int(W * 0.9)}:{int(H * 0.43)}:force_original_aspect_ratio=decrease,"
+          f"[0:v]scale={int(W * 0.9)}:{int(H * (0.32 if DRAMA else 0.43))}:force_original_aspect_ratio=decrease,"
           f"pad=iw+16:ih+16:8:8:color=white[fg];"
           f"[bg][fg]overlay=(W-w)/2:150[b1];[b1][1:v]overlay=0:0[b2]")
     last = "[b2]"
     if pose:
         ins += ["-i", pose]
-        fc += f";[2:v]scale=640:-1[m];{last}[m]overlay=W-w+40:H-h-20[b3]"
+        fc += (f";[2:v]scale=920:-1[m];{last}[m]overlay=(W-w)/2:H-h-10[b3]" if DRAMA else
+               f";[2:v]scale=640:-1[m];{last}[m]overlay=W-w+40:H-h-20[b3]")
         last = "[b3]"
     fc += f";{last}subtitles='{sub}',format=yuvj420p[v]"
     run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[v]", "-frames:v", "1",

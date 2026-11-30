@@ -6,9 +6,9 @@ from pathlib import Path
 from . import config
 
 
-async def _edge(text: str, out: Path, voice: str):
+async def _edge(text: str, out: Path, voice: str, rate: str = "+0%", pitch: str = "+0Hz"):
     import edge_tts
-    await edge_tts.Communicate(text, voice, rate="+0%").save(str(out))
+    await edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(str(out))
 
 
 def _gtts(text: str, out: Path):
@@ -69,3 +69,25 @@ def duration(path: Path) -> float:
          "-of", "default=nw=1:nk=1", str(path)],
         capture_output=True, text=True, errors="replace", check=True)
     return float(r.stdout.strip())
+
+
+def speak_as(text: str, out: Path, voice: str, pitch: str = "+0Hz", rate: str = "+0%", key: str = "") -> float:
+    """เสียงของตัวละครแต่ละตัว (ละคร): ล็อกเสียงต่อตัวละคร ไม่ให้เปลี่ยนกลางเรื่อง"""
+    lk = f"char:{key}"
+    chain = [_LOCKED[lk]] if lk in _LOCKED else (
+        [voice, "th-TH-AcharaNeural"] if "Premwadee" in voice else [voice])
+    for v in dict.fromkeys(chain):
+        if v == "gtts":
+            break
+        for attempt in range(4):
+            try:
+                asyncio.run(_edge(text, out, v, rate, pitch))
+                if out.exists() and out.stat().st_size > 1000:
+                    _LOCKED[lk] = v
+                    return duration(out)
+            except Exception as e:
+                print(f"[tts] {v} failed ({attempt + 1}): {e}", flush=True)
+                time.sleep(2 + attempt * 2)
+    _LOCKED[lk] = "gtts"  # Google TTS ไทยเป็นเสียงผู้หญิง
+    _gtts(text, out)
+    return duration(out)

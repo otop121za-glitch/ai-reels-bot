@@ -54,4 +54,4 @@ SCHEDULE_HOURS = [h.strip() for h in os.getenv("SCHEDULE_HOURS", "").split(",") 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 
 MASCOT = os.getenv("MASCOT", "true").lower() != "false"  # ตัวละครผู้เล่าเรื่องในคลิป
-VIDEO_STYLE = os.getenv("VIDEO_STYLE", "animation").strip().lower()  # animation = ภาพการ์ตูนขยับ, footage = วิดีโอจริง
+VIDEO_STYLE = os.getenv("VIDEO_STYLE", "drama").strip().lower()  # animation = ภาพการ์ตูนขยับ, footage = วิดีโอจริง
