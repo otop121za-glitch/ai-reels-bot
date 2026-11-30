@@ -199,9 +199,9 @@ VISION_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.
 _VISION = {"ok": True}
 
 
-def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> int | None:
-    """ให้ AI ดูภาพตัวอย่างแล้วเลือกภาพที่ตรงกับประโยคที่สุด
-    คืน index, -1 = ไม่มีภาพไหนเหมาะ, None = ใช้งานไม่ได้ (โควตา/ผิดพลาด)"""
+def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> list[int] | None:
+    """ให้ AI ดูภาพตัวอย่างครั้งเดียว แล้วจัดอันดับทุกภาพที่ใช้ได้ (ใช้ซ้ำกับช็อตถัดไปของฉากเดียวกัน = ประหยัดโควตา)
+    คืน [index เรียงจากดีสุด], [] = ไม่มีภาพไหนเหมาะ, None = ใช้งานไม่ได้ (โควตา/ผิดพลาด)"""
     if not _VISION["ok"] or not thumbs:
         return None
     import base64
@@ -210,7 +210,8 @@ def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> int | None:
                       "เลือกภาพที่สื่อความหมายของประโยคได้ตรงที่สุด สวยและดูเป็นมืออาชีพ "
                       "ห้ามเลือกภาพที่มีตัวหนังสือ/ป้าย/โลโก้ใหญ่ สัญลักษณ์ศาสนาที่ไม่เกี่ยวข้อง "
                       "หรือมุมกล้องล่อแหลม/โฟกัสสัดส่วนร่างกาย (ต้องเหมาะกับเพจความรู้ทุกวัย)\n"
-                      'ตอบ JSON: {"best": หมายเลข หรือ -1 ถ้าไม่มีภาพไหนเกี่ยวข้องเลย}'}]
+                      'ตอบ JSON: {"good": [หมายเลขภาพที่ใช้ได้ทั้งหมด เรียงจากตรงที่สุด]} '
+                      '(ใส่เฉพาะภาพที่เกี่ยวข้องจริง ถ้าไม่มีเลยตอบ {"good": []})'}]
     ok = 0
     for i, url in enumerate(thumbs):
         try:
@@ -236,8 +237,8 @@ def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> int | None:
         try:
             _count(model, r.json())
             txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
-            best = int(json.loads(txt[txt.index("{"):txt.rindex("}") + 1])["best"])
-            return best if -1 <= best < len(thumbs) else None
+            good = json.loads(txt[txt.index("{"):txt.rindex("}") + 1]).get("good", [])
+            return list(dict.fromkeys(int(i) for i in good if 0 <= int(i) < len(thumbs)))
         except Exception:
             return None
     _VISION["ok"] = False  # ทุกรุ่นใช้ไม่ได้ (น่าจะโควตาหมด) รอบนี้เลิกใช้

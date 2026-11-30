@@ -122,6 +122,9 @@ def download(url: str, out: Path) -> Path:
     raise RuntimeError(f"ดาวน์โหลดไม่สำเร็จ: {url[:80]}")
 
 
+_VCACHE: dict = {}  # (ประโยค, คำค้น) -> ภาพที่ AI จัดอันดับไว้แล้วแต่ยังไม่ได้ใช้
+
+
 def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = (),
              theme: list[str] = (), context: str = "", log=print) -> Path:
     # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ธีมภาพของทั้งคลิป -> ตัวหลักคำเดียว (ไม่สุ่มภาพนอกเรื่อง)
@@ -141,18 +144,28 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
                 continue
             fallback = fallback or cands[0]
             pick = cands[0]
-            if vision:
+            key = (context, q)
+            cached = [c for c in _VCACHE.get(key, []) if c["id"] not in used]
+            if cached:  # AI เคยดูภาพชุดนี้แล้ว -> ใช้อันดับถัดไปได้เลย ไม่ต้องถาม AI ซ้ำ
+                pick = cached[0]
+                _VCACHE[key] = cached[1:]
+                log(f"   👁️ ใช้ภาพที่ AI จัดอันดับไว้แล้ว ({pick['tags'][:40]})")
+            elif vision and key not in _VCACHE:
                 from . import llm_gemini
-                idx = llm_gemini.pick_image(context, q, [c["thumb"] for c in cands])
-                if idx is None:  # ใช้ AI ดูภาพไม่ได้ (โควตา) -> ใช้ตัวที่ดีที่สุดตามแท็ก
+                good = llm_gemini.pick_image(context, q, [c["thumb"] for c in cands])
+                if good is None:  # ใช้ AI ดูภาพไม่ได้ (โควตา) -> ใช้ตัวที่ดีที่สุดตามแท็ก
                     vision = False
-                elif idx < 0:
+                elif not good:
+                    _VCACHE[key] = []
                     log(f"   👁️ AI ดูภาพแล้วไม่ตรงกับ '{q}' -> ค้นใหม่")
                     if qi < 3:
                         continue
                 else:
-                    pick = cands[idx]
-                    log(f"   👁️ AI เลือกภาพที่ {idx + 1}/{len(cands)} ({pick['tags'][:40]})")
+                    pick = cands[good[0]]
+                    _VCACHE[key] = [cands[i] for i in good[1:]]
+                    log(f"   👁️ AI เลือกภาพที่ {good[0] + 1}/{len(cands)} ({pick['tags'][:40]}) · สำรองอีก {len(good) - 1}")
+            elif key in _VCACHE and qi < 3:
+                continue  # ภาพชุดนี้ AI ดูแล้วว่าไม่ตรง / ใช้หมดแล้ว -> ลองคำค้นถัดไป
             used.add(pick["id"])
             try:
                 return download(pick["url"], out)
