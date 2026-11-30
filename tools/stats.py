@@ -22,22 +22,26 @@ def get(path, tok, **params):
 
 def reel_stats(vid, tok, notes):
     s = {}
-    try:
-        j = get(f"{vid}/video_insights", tok, metric="blue_reels_play_count,fb_reels_total_plays,"
-                "post_impressions_unique,post_video_avg_time_watched,post_video_social_actions,"
-                "post_video_likes_by_reaction_type")
-        for m in j.get("data", []):
-            v = (m.get("values") or [{}])[0].get("value")
-            s[m["name"]] = v
-    except Exception as e:
-        notes.add(f"insights: {e}")
+    for metric in ("blue_reels_play_count", "fb_reels_total_plays", "post_impressions_unique",
+                   "post_video_avg_time_watched", "post_video_social_actions", "post_video_likes_by_reaction_type"):
+        try:  # ถามทีละตัว: ตัวไหนใช้ไม่ได้ก็ข้าม ไม่ทำให้ตัวอื่นพัง
+            j = get(f"{vid}/video_insights", tok, metric=metric)
+            for m in j.get("data", []):
+                s[m["name"]] = (m.get("values") or [{}])[0].get("value")
+        except Exception as e:
+            notes.add(f"{metric}: {str(e)[:60]}")
+    if not (s.get("blue_reels_play_count") or s.get("fb_reels_total_plays")):
+        try:
+            s["views_field"] = get(vid, tok, fields="views").get("views")
+        except Exception:
+            pass
     try:
         j = get(vid, tok, fields="likes.summary(true).limit(0),comments.summary(true).limit(0)")
         s["likes"] = j.get("likes", {}).get("summary", {}).get("total_count")
         s["comments"] = j.get("comments", {}).get("summary", {}).get("total_count")
     except Exception as e:
         notes.add(f"likes/comments: {e}")
-    views = s.get("blue_reels_play_count") or s.get("fb_reels_total_plays") or 0
+    views = s.get("blue_reels_play_count") or s.get("fb_reels_total_plays") or s.get("views_field") or 0
     soc = s.get("post_video_social_actions") or {}
     reacts = s.get("post_video_likes_by_reaction_type") or {}
     likes = s.get("likes") if s.get("likes") is not None else (sum(reacts.values()) if isinstance(reacts, dict) else 0)

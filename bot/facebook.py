@@ -21,8 +21,13 @@ def page_token() -> str:
     r = requests.get(_graph(config.FB_PAGE_ID), params={"fields": "access_token",
                      "access_token": tok}, timeout=30)
     pt = r.json().get("access_token")
+    err = r.json().get("error", {}).get("message", r.text)[:200]
+    if not pt:  # เพจที่เพิ่มทีหลัง: ดึงจากรายการเพจของบัญชีแทน
+        r = requests.get(_graph("me/accounts"), params={"fields": "id,access_token", "limit": 100,
+                                                         "access_token": tok}, timeout=30)
+        pt = next((x.get("access_token") for x in r.json().get("data", []) if x.get("id") == config.FB_PAGE_ID), None)
     if not pt:
-        raise RuntimeError("แลก Page Token ไม่ได้: " + r.json().get("error", {}).get("message", r.text)[:200])
+        raise RuntimeError("แลก Page Token ไม่ได้: " + err)
     print("[facebook] ใช้ User Token -> แลกเป็น Page Token ของเพจแล้ว", flush=True)
     return pt
 
