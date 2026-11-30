@@ -26,6 +26,28 @@ def _schema(s: dict) -> dict:
     return out
 
 
+USAGE: dict = {}  # model -> [ครั้ง, input tokens, output+thinking tokens]
+
+
+def _count(model: str, data: dict):
+    u = data.get("usageMetadata") or {}
+    m = USAGE.setdefault(model, [0, 0, 0])
+    m[0] += 1
+    m[1] += u.get("promptTokenCount", 0)
+    m[2] += u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+
+
+def usage_report() -> str:
+    """สรุปการใช้ AI ของรอบนี้ (ไว้คำนวณค่าใช้จ่ายถ้าเปิดแบบจ่ายเงิน)"""
+    if not USAGE:
+        return ""
+    n = sum(v[0] for v in USAGE.values())
+    i = sum(v[1] for v in USAGE.values())
+    o = sum(v[2] for v in USAGE.values())
+    parts = ", ".join(f"{k} {v[0]}" for k, v in USAGE.items())
+    return f"💰 ใช้ AI {n} ครั้ง ({parts}) · input {i:,} · output {o:,} tokens"
+
+
 def _post(body: dict, state: dict, fast: bool = False) -> dict:
     last = None
     models = MODELS[state.get("mi", 0):]
@@ -42,7 +64,9 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
                 continue
             if r.status_code == 200:
                 state["model"] = model
-                return r.json()
+                data = r.json()
+                _count(model, data)
+                return data
             last = f"{model}: HTTP {r.status_code} {r.text[:300]}"
             if r.status_code in (429, 500, 503):  # โควตา/เซิร์ฟเวอร์ยุ่ง รอแล้วลองใหม่
                 time.sleep(2 if fast else 8 * (attempt + 1))
@@ -205,6 +229,7 @@ def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> int | None:
         if r.status_code != 200:
             continue
         try:
+            _count(model, r.json())
             txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
             best = int(json.loads(txt[txt.index("{"):txt.rindex("}") + 1])["best"])
             return best if -1 <= best < len(thumbs) else None
