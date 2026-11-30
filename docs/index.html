@@ -70,6 +70,19 @@ h2{font-size:26px;line-height:1.15;margin:0 0 14px}
 .rc b{display:block;font:600 13.5px/1.35 Kanit;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rc small{color:var(--mute);font-size:12px}
 a.rc:focus-visible{outline:3px solid var(--cy);outline-offset:2px;border-radius:12px}
+.rc{cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit}
+button.rc:focus-visible{outline:3px solid var(--cy);outline-offset:2px;border-radius:12px}
+.pgnext{margin-top:8px;font:600 14px Kanit;color:var(--yl)}
+.sched{list-style:none;margin:8px 0 0;padding:0}.sched li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px}
+.sched img{width:24px;height:24px;border-radius:50%}.sched b{margin-left:auto;color:var(--yl);font:700 15px Kanit;white-space:nowrap}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+#ov[hidden]{display:none}
+.ovb{width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+#ovv{width:100%;max-height:72vh;border-radius:14px;background:#000;aspect-ratio:9/16;object-fit:contain}
+.ovt b{font:700 17px Kanit;color:#fff;display:block}.ovt small{color:#b9c4d8}
+.ovbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ovbtns a,.ovbtns button{min-height:44px;padding:0 16px;border-radius:12px;font:600 15px Kanit;display:inline-flex;align-items:center;text-decoration:none;border:0;cursor:pointer}
+#ovfb{background:var(--cy);color:#03121c}#ovdl{background:#26324a;color:#fff}#ovx{background:var(--yl);color:#111;margin-left:auto}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--cy);color:#03121c;font:600 16px Kanit;text-decoration:none;margin-top:14px}
 a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -104,17 +117,23 @@ a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
       <div class="mute" id="left"></div>
       <div class="mute" style="margin-top:6px">ทำเองวันละ 3 รอบ · เริ่ม 06:40 · 11:40 · 18:40 น.</div>
       <div class="mute" id="live" style="margin-top:6px"></div>
+      <ul class="sched" id="sched"></ul>
       <a class="btn" href="https://github.com/otop121za-glitch/ai-reels-bot/actions">ดู AI ทำงานสดบน GitHub</a>
     </div>
   </div>
 </div>
 <div class="wrap" style="margin-top:26px">
   <h2 style="margin-bottom:0">เพจของเรา · คลิปที่ลงแล้ว</h2>
-  <div class="mute">แตะคลิปเพื่อดูบน Facebook</div>
+  <div class="mute">แตะคลิปเพื่อเปิดดูวิดีโอ (ดูได้ทั้งคลิปที่โพสต์แล้วและยังไม่ได้โพสต์)</div>
   <div class="pages" id="pages"><p class="mute">กำลังโหลด…</p></div>
 </div>
 <div class="wrap note" style="margin-top:18px">ห้องทำงานนี้ต่อสดกับระบบจริง เมื่อ AI เริ่มทำคลิป หุ่นยนต์จะลุกขึ้นทำงานและส่งไฟล์ต่อกันตามขั้นตอนจริง ข้อความในกล่องแชตคือบันทึกจริงจาก AI ระหว่างรอบงานหุ่นยนต์จะพัก กด “ดูตัวอย่าง” เพื่อดูการทำงานแบบจำลอง เสียงหุ่นยนต์สร้างด้วย AI</div>
 </section>
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="ดูคลิป"><div class="ovb">
+ <video id="ovv" controls playsinline preload="metadata"></video>
+ <div class="ovt"><b id="ovtitle"></b><small id="ovsub"></small>
+  <div class="ovbtns"><a id="ovfb" target="_blank" rel="noopener">ดูบน Facebook</a><a id="ovdl" target="_blank" rel="noopener">ดาวน์โหลด</a><button id="ovx">ปิด</button></div></div>
+</div></div>
 
 <script>
 {
@@ -266,16 +285,34 @@ $('demo').onclick=()=>{demo=!demo;$('demo').textContent=demo?'■ กลับ�
 /* ---- pages + their posted clips (same-origin files in the repo) ---- */
 let PAGES=[];
 const dt=t=>{if(!t)return'';const d=bkk(t);return `${d.getUTCDate()}/${d.getUTCMonth()+1} ${hm(d)} น.`};
-function card(x){const vid=x.facebook&&x.facebook.video_id,href=vid?`https://www.facebook.com/reel/${encodeURIComponent(vid)}`:'';
+const CL=[];
+function card(x){const vid=x.facebook&&x.facebook.video_id,fb=vid?`https://www.facebook.com/reel/${encodeURIComponent(vid)}`:'';
  const th=x.thumb?`<img src="${esc(x.thumb)}" loading="lazy" alt="">`:`<div class="ph">${esc(x.title||'')}</div>`;
- const inner=`${th}<span class="pl">${vid?'▶ ดู':'ไม่ได้โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>`;
- return href?`<a class="rc" href="${href}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rc">${inner}</div>`}
+ const inner=`${th}<span class="pl">${vid?'▶ โพสต์แล้ว':'▶ ยังไม่โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>`;
+ if(x.media){CL.push(x);return `<button class="rc" data-i="${CL.length-1}" aria-label="ดูคลิป ${esc(x.title||'')}">${inner}</button>`}
+ return fb?`<a class="rc" href="${fb}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rc">${inner.replace('▶ ยังไม่โพสต์','ยังไม่โพสต์')}</div>`}
+function openClip(x){const v=$('ovv'),vid=x.facebook&&x.facebook.video_id;v.src=x.media;$('ovtitle').textContent=x.title||'คลิป';
+ $('ovsub').textContent=`${Math.round(x.duration||0)} วินาที · ${dt(x.time)} · ${vid?'โพสต์แล้ว':'ยังไม่ได้โพสต์'}`;
+ $('ovfb').hidden=!vid;if(vid)$('ovfb').href=`https://www.facebook.com/reel/${encodeURIComponent(vid)}`;$('ovdl').href=x.media;
+ $('ov').hidden=false;$('ovx').focus();v.play().catch(()=>{})}
+function closeClip(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();$('ov').hidden=true}
+$('ovx').onclick=closeClip;$('ov').onclick=e=>{if(e.target.id==='ov')closeClip()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeClip()});
+$('pages').addEventListener('click',e=>{const b=e.target.closest('button.rc');if(b)openClip(CL[+b.dataset.i])});
+/* posting schedule: rounds start 06:40 / 11:40 / 18:40, pages run one after another (~18 min each) */
+const SLOTS=[400,700,1120];
+function nextPost(i){const b=bkk(Date.now()/1000),m=b.getUTCHours()*60+b.getUTCMinutes();
+ for(let d=0;d<2;d++)for(const s of SLOTS){const t=s+20+i*18+d*1440;if(t>m)return{t:t%1440,tomorrow:d>0||t>=1440}}return null}
+const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} น.`;
+function renderSched(){if(!PAGES.length)return;$('sched').innerHTML='<li style="border:0;color:var(--mute)">คลิปถัดไปจะขึ้นเพจประมาณ</li>'+PAGES.map((p,i)=>{const n=nextPost(i);
+ return `<li><img src="brand/${esc(p.key)}.png" alt="">${esc(p.name)}<b>${n?(n.tomorrow?'พรุ่งนี้ ':'')+fmt(n.t):''}</b></li>`}).join('')+'<li style="color:var(--mute);font-size:13px">GitHub แบบฟรีอาจเริ่มช้ากว่ากำหนด 10–60 นาที</li>';
+ PAGES.forEach((p,i)=>{const el=document.querySelector(`#pg-${CSS.escape(p.key)} .pgnext`),n=nextPost(i);if(el&&n)el.textContent=`⏰ คลิปถัดไป: ${n.tomorrow?'พรุ่งนี้ ':''}ประมาณ ${fmt(n.t)}`})}
+setInterval(renderSched,60000);
 async function loadPages(){try{
  PAGES=(await (await fetch('../pages.json?t='+Date.now(),{cache:'no-store'})).json()).filter(p=>p.enabled!==false&&p.page_id);
- const out=[];for(const p of PAGES){let h=[];try{const r=await fetch('../'+(p.key==='sara'?'history.json':'history/'+p.key+'.json')+'?t='+Date.now(),{cache:'no-store'});if(r.ok)h=await r.json()}catch(e){}
+ CL.length=0;const out=[];for(const p of PAGES){let h=[];try{const r=await fetch('../'+(p.key==='sara'?'history.json':'history/'+p.key+'.json')+'?t='+Date.now(),{cache:'no-store'});if(r.ok)h=await r.json()}catch(e){}
   h=h.slice(-15).reverse();const n=h.filter(x=>x.facebook&&x.facebook.video_id).length;
-  out.push(`<div class="pg" id="pg-${esc(p.key)}"><div class="pgh"><img src="brand/${esc(p.key)}.png" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>โพสต์แล้ว ${n} คลิป · <a href="https://www.facebook.com/${esc(p.page_id)}" target="_blank" rel="noopener">เปิดเพจ</a></small></div><span class="tag" hidden>กำลังทำ</span></div><div class="reel">${h.map(card).join('')||'<p class="mute">ยังไม่มีคลิป</p>'}</div></div>`)}
- $('pages').innerHTML=out.join('')||'<p class="mute">ยังไม่มีเพจ</p>';markNow()}catch(e){$('pages').innerHTML='<p class="mute">โหลดรายการเพจไม่ได้ชั่วคราว</p>'}}
+  out.push(`<div class="pg" id="pg-${esc(p.key)}"><div class="pgh"><img src="brand/${esc(p.key)}.png" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>โพสต์แล้ว ${n} คลิป · <a href="https://www.facebook.com/${esc(p.page_id)}" target="_blank" rel="noopener">เปิดเพจ</a></small></div><span class="tag" hidden>กำลังทำ</span></div><div class="pgnext"></div><div class="reel">${h.map(card).join('')||'<p class="mute">ยังไม่มีคลิป</p>'}</div></div>`)}
+ $('pages').innerHTML=out.join('')||'<p class="mute">ยังไม่มีเพจ</p>';markNow();renderSched()}catch(e){$('pages').innerHTML='<p class="mute">โหลดรายการเพจไม่ได้ชั่วคราว</p>'}}
 function markNow(){if(!LS)return;const p=PAGES.find(x=>x.name===LS.page)||PAGES.find(x=>(LS.page||'').startsWith(x.name));
  const running=LS.state==='running'&&Date.now()/1000-LS.updated<1500;
  document.querySelectorAll('.pg').forEach(el=>{const on=p&&el.id==='pg-'+p.key&&running;el.classList.toggle('on',on);el.querySelector('.tag').hidden=!on});

@@ -243,6 +243,11 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             else:
                 log("⏸️ ไม่โพสต์: บทยังไม่ผ่านการตรวจ — คลิปเก็บไว้ให้ตรวจที่ Artifacts")
         result = {**state["video"], "time": datetime.now().timestamp()}
+        from . import media
+        url = media.upload(state["video"]["path"], f"{config.PAGE_KEY}-{state['video']['video']}")
+        if url:
+            result["media"] = url
+            log("☁️ เก็บไฟล์คลิปไว้ให้เปิดดูในหน้าเว็บแล้ว")
         result.pop("path", None)
         if state["published"]:
             result["facebook"] = state["published"]

@@ -1,0 +1,22 @@
+name: Backfill clip thumbnails
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: reels-bot
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install requests
+      - run: python tools/backfill.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add -A history.json history docs/thumbs
+          git commit -m "backfill thumbnails" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
