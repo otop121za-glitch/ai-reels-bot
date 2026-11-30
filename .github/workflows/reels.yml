@@ -34,6 +34,10 @@ on:
         description: "ทดสอบตัดต่ออย่างเดียว (ไม่ใช้ AI ไม่โพสต์)"
         type: boolean
         default: false
+      probe:
+        description: "เช็กรุ่น AI ที่คีย์นี้ใช้ได้"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -120,6 +124,7 @@ jobs:
             [ "${{ inputs.demo }}" = "true" ] && ARGS="--demo"
             [ "${{ inputs.check_fb }}" = "true" ] && ARGS="--check-fb"
             [ "${{ inputs.branding }}" = "true" ] && ARGS="--branding"
+            [ "${{ inputs.probe }}" = "true" ] && ARGS="--probe"
           fi
           python cli.py --topic "$TOPIC" $ARGS
 

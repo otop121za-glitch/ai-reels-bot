@@ -44,7 +44,7 @@ def usage_report() -> str:
     n = sum(v[0] for v in USAGE.values())
     i = sum(v[1] for v in USAGE.values())
     o = sum(v[2] for v in USAGE.values())
-    parts = ", ".join(f"{k} {v[0]}" for k, v in USAGE.items())
+    parts = ", ".join(f"{k} {v[0]}" + (f" (เต็ม {v.count('429')})" if "429" in v else "") for k, v in USAGE.items())
     return f"💰 ใช้ AI {n} ครั้ง ({parts}) · input {i:,} · output {o:,} tokens"
 
 
@@ -68,6 +68,8 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
                 _count(model, data)
                 return data
             last = f"{model}: HTTP {r.status_code} {r.text[:300]}"
+            if r.status_code == 429:
+                USAGE.setdefault(model, [0, 0, 0]).append("429")
             if r.status_code in (429, 500, 503):  # โควตา/เซิร์ฟเวอร์ยุ่ง รอแล้วลองใหม่
                 time.sleep(2 if fast else 8 * (attempt + 1))
                 continue
@@ -238,3 +240,27 @@ def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> int | None:
     _VISION["ok"] = False  # ทุกรุ่นใช้ไม่ได้ (น่าจะโควตาหมด) รอบนี้เลิกใช้
     print("[vision] ใช้ AI ดูภาพไม่ได้ ใช้การจับคู่แท็กแทน", flush=True)
     return None
+
+
+def probe_models():
+    """เช็กว่าคีย์นี้ใช้รุ่นไหนได้บ้าง และเขียนไทยได้ไหม (ใช้โควตารุ่นละ 1 ครั้ง)"""
+    r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", timeout=30,
+                     headers={"x-goog-api-key": config.GEMINI_API_KEY}, params={"pageSize": 200})
+    names = [m["name"].split("/")[-1] for m in r.json().get("models", [])
+             if "generateContent" in m.get("supportedGenerationMethods", [])]
+    print("รุ่นที่ใช้ได้:", ", ".join(names), flush=True)
+    want = [n for n in names if any(k in n for k in ("flash", "gemma-3-27b", "gemma-3n", "gemma-4"))
+            and not any(k in n for k in ("image", "tts", "audio", "live", "embedding", "robotics", "computer"))]
+    for n in want[:14]:
+        try:
+            r = requests.post(API.format(model=n), timeout=(10, 60), headers={"x-goog-api-key": config.GEMINI_API_KEY},
+                              json={"contents": [{"role": "user", "parts": [{"text":
+                                    "เล่าเรื่องจริงน่ารู้เกี่ยวกับปลาหมึก 1 ประโยค ภาษาไทยที่ถูกต้อง"}]}],
+                                    "generationConfig": {"maxOutputTokens": 300}})
+            if r.status_code == 200:
+                c = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                print(f"✅ {n}: " + "".join(p.get("text", "") for p in c if not p.get("thought"))[:150].replace("\n", " "), flush=True)
+            else:
+                print(f"❌ {n}: HTTP {r.status_code} {r.text[:120]}", flush=True)
+        except Exception as e:
+            print(f"❌ {n}: {e}", flush=True)

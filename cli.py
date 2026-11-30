@@ -13,6 +13,7 @@ p.add_argument("--topic", default="")
 p.add_argument("--publish", action="store_true")
 p.add_argument("--branding", action="store_true", help="ตั้งรูปโปรไฟล์และภาพปกเพจ")
 p.add_argument("--check-fb", action="store_true", help="เช็กการเชื่อมต่อเพจ ไม่โพสต์")
+p.add_argument("--probe", action="store_true", help="เช็กรุ่น AI ที่ใช้ได้")
 p.add_argument("--demo", action="store_true", help="ทดสอบตัดต่อด้วยบทตัวอย่าง ไม่ใช้ AI")
 p.add_argument("--simple", action="store_true", help="ใช้โหมดเดิม (ไม่ใช่ agent)")
 a = p.parse_args()
@@ -25,6 +26,10 @@ if a.branding:
     res = facebook.set_branding(Path("web/brand/sara-profile.png"), Path("web/brand/sara-cover.png"))
     print("🖼️", json.dumps(res, ensure_ascii=False)[:800])
     sys.exit(0)
+if a.probe:
+    from bot import llm_gemini
+    llm_gemini.probe_models()
+    raise SystemExit(0)
 if a.check_fb:
     from bot import facebook
     info = facebook.check()
