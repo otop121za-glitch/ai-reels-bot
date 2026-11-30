@@ -83,6 +83,12 @@ button.rc:focus-visible{outline:3px solid var(--cy);outline-offset:2px;border-ra
 .ovbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .ovbtns a,.ovbtns button{min-height:44px;padding:0 16px;border-radius:12px;font:600 15px Kanit;display:inline-flex;align-items:center;text-decoration:none;border:0;cursor:pointer}
 #ovfb{background:var(--cy);color:#03121c}#ovdl{background:#26324a;color:#fff}#ovx{background:var(--yl);color:#111;margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.kpi{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kpi b{display:block;font:700 18px Kanit;color:var(--ink);font-variant-numeric:tabular-nums}.kpi small{color:var(--mute);font-size:12px}
+.rc .st{display:block;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.money{margin-top:6px;font-size:12.5px;color:var(--mute)}
+@media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--cy);color:#03121c;font:600 16px Kanit;text-decoration:none;margin-top:14px}
 a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -124,7 +130,8 @@ a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 </div>
 <div class="wrap" style="margin-top:26px">
   <h2 style="margin-bottom:0">เพจของเรา · คลิปที่ลงแล้ว</h2>
-  <div class="mute">แตะคลิปเพื่อเปิดดูวิดีโอ (ดูได้ทั้งคลิปที่โพสต์แล้วและยังไม่ได้โพสต์)</div>
+  <div class="mute">แตะคลิปเพื่อเปิดดูวิดีโอ (ดูได้ทั้งคลิปที่โพสต์แล้วและยังไม่ได้โพสต์) · สถิติอัปเดตทุก 3 ชั่วโมง</div>
+  <div class="money">* รายได้ประมาณ = ยอดดู × อัตราที่ครีเอเตอร์ใหม่มักได้ (~0.02–0.05 ดอลลาร์ต่อ 1,000 วิว) ใช้ได้เมื่อเพจผ่านเกณฑ์สร้างรายได้ของ Facebook แล้วเท่านั้น ตอนนี้รายได้จริง = 0</div>
   <div class="pages" id="pages"><p class="mute">กำลังโหลด…</p></div>
 </div>
 <div class="wrap note" style="margin-top:18px">ห้องทำงานนี้ต่อสดกับระบบจริง เมื่อ AI เริ่มทำคลิป หุ่นยนต์จะลุกขึ้นทำงานและส่งไฟล์ต่อกันตามขั้นตอนจริง ข้อความในกล่องแชตคือบันทึกจริงจาก AI ระหว่างรอบงานหุ่นยนต์จะพัก กด “ดูตัวอย่าง” เพื่อดูการทำงานแบบจำลอง เสียงหุ่นยนต์สร้างด้วย AI</div>
@@ -288,7 +295,7 @@ const dt=t=>{if(!t)return'';const d=bkk(t);return `${d.getUTCDate()}/${d.getUTCM
 const CL=[];
 function card(x){const vid=x.facebook&&x.facebook.video_id,fb=vid?`https://www.facebook.com/reel/${encodeURIComponent(vid)}`:'';
  const th=x.thumb?`<img src="${esc(x.thumb)}" loading="lazy" alt="">`:`<div class="ph">${esc(x.title||'')}</div>`;
- const inner=`${th}<span class="pl">${vid?'▶ โพสต์แล้ว':'▶ ยังไม่โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>`;
+ const inner=`${th}<span class="pl">${vid?'▶ โพสต์แล้ว':'▶ ยังไม่โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>${x._st?`<span class="st">👁 ${x._st.views} · ❤ ${x._st.likes} · 💬 ${x._st.comments}${x._st.shares?' · ↗ '+x._st.shares:''}</span>`:''}`;
  if(x.media){CL.push(x);return `<button class="rc" data-i="${CL.length-1}" aria-label="ดูคลิป ${esc(x.title||'')}">${inner}</button>`}
  return fb?`<a class="rc" href="${fb}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rc">${inner.replace('▶ ยังไม่โพสต์','ยังไม่โพสต์')}</div>`}
 function openClip(x){const v=$('ovv'),vid=x.facebook&&x.facebook.video_id;v.src=x.media;$('ovtitle').textContent=x.title||'คลิป';
@@ -310,9 +317,11 @@ function renderSched(){if(!PAGES.length)return;$('sched').innerHTML='<li style="
 setInterval(renderSched,60000);
 async function loadPages(){try{
  PAGES=(await (await fetch('../pages.json?t='+Date.now(),{cache:'no-store'})).json()).filter(p=>p.enabled!==false&&p.page_id);
- CL.length=0;const out=[];for(const p of PAGES){let h=[];try{const r=await fetch('../'+(p.key==='sara'?'history.json':'history/'+p.key+'.json')+'?t='+Date.now(),{cache:'no-store'});if(r.ok)h=await r.json()}catch(e){}
-  h=h.slice(-15).reverse();const n=h.filter(x=>x.facebook&&x.facebook.video_id).length;
-  out.push(`<div class="pg" id="pg-${esc(p.key)}"><div class="pgh"><img src="brand/${esc(p.key)}.png" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>โพสต์แล้ว ${n} คลิป · <a href="https://www.facebook.com/${esc(p.page_id)}" target="_blank" rel="noopener">เปิดเพจ</a></small></div><span class="tag" hidden>กำลังทำ</span></div><div class="pgnext"></div><div class="reel">${h.map(card).join('')||'<p class="mute">ยังไม่มีคลิป</p>'}</div></div>`)}
+ CL.length=0;let ST={pages:{}};try{const r=await fetch('stats.json?t='+Date.now(),{cache:'no-store'});if(r.ok)ST=await r.json()}catch(e){}
+ const nf=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n);
+ const out=[];for(const p of PAGES){const ps=ST.pages&&ST.pages[p.key]||{},RS=ps.reels||{};let h=[];try{const r=await fetch('../'+(p.key==='sara'?'history.json':'history/'+p.key+'.json')+'?t='+Date.now(),{cache:'no-store'});if(r.ok)h=await r.json()}catch(e){}
+  h=h.slice(-15).reverse();const n=h.filter(x=>x.facebook&&x.facebook.video_id).length;h.forEach(x=>{const v=x.facebook&&x.facebook.video_id;x._st=v&&RS[v]});
+  out.push(`<div class="pg" id="pg-${esc(p.key)}"><div class="pgh"><img src="brand/${esc(p.key)}.png" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>โพสต์แล้ว ${n} คลิป · <a href="https://www.facebook.com/${esc(p.page_id)}" target="_blank" rel="noopener">เปิดเพจ</a></small></div><span class="tag" hidden>กำลังทำ</span></div><div class="kpis"><div class="kpi"><b>${nf(ps.followers)}</b><small>ผู้ติดตาม</small></div><div class="kpi"><b>${nf(ps.total_views)}</b><small>ยอดดูรวม</small></div><div class="kpi"><b>${nf(ps.engagement)}</b><small>มีส่วนร่วม</small></div><div class="kpi"><b>${ps.est_thb?('฿'+ps.est_thb[0]+'–'+ps.est_thb[1]):'–'}</b><small>รายได้ประมาณ*</small></div></div>${ps.notes&&ps.notes.some(t=>/permission|สิทธิ์|Token/.test(t))?'<div class="money">⚠️ ยังอ่านสถิติเพจนี้ได้ไม่ครบ (รอต่อสิทธิ์ใหม่)</div>':''}<div class="pgnext"></div><div class="reel">${h.map(card).join('')||'<p class="mute">ยังไม่มีคลิป</p>'}</div></div>`)}
  $('pages').innerHTML=out.join('')||'<p class="mute">ยังไม่มีเพจ</p>';markNow();renderSched()}catch(e){$('pages').innerHTML='<p class="mute">โหลดรายการเพจไม่ได้ชั่วคราว</p>'}}
 function markNow(){if(!LS)return;const p=PAGES.find(x=>x.name===LS.page)||PAGES.find(x=>(LS.page||'').startsWith(x.name));
  const running=LS.state==='running'&&Date.now()/1000-LS.updated<1500;
