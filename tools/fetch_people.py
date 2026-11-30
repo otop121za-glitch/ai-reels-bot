@@ -13,7 +13,7 @@ ROLES = [
  ("s1", "ผู้ชายกำลังอ่านหนังสือ/ค้นข้อมูล เห็นหน้าชัด", ["man reading book", "man researching laptop", "student man library"]),
  ("s2", "ผู้หญิงพิมพ์งานบนแล็ปท็อป เห็นหน้าชัด", ["woman working laptop smiling", "businesswoman laptop", "woman typing laptop face"]),
  ("s3", "ผู้ชายตรวจเอกสาร/เขียนโน้ต เห็นหน้าชัด", ["man writing notes office", "businessman reading documents", "man thinking office"]),
- ("s4", "ผู้ชายพูดใส่ไมโครโฟน (พากย์/พอดแคสต์) เห็นหน้าชัด", ["man podcast microphone", "man talking microphone", "podcaster man", "man singing microphone", "radio host man"]),
+ ("s4", "คนพูด/ร้องใส่ไมโครโฟน ใส่หูฟัง เห็นหน้าชัด", ["woman podcast microphone", "woman headphones microphone", "woman recording studio", "singer microphone studio", "woman singing microphone"]),
  ("s5", "ผู้หญิงทำงานหน้าคอมพิวเตอร์/ออกแบบ เห็นหน้าชัด", ["woman office computer", "woman working desk computer", "businesswoman computer", "woman designer"]),
  ("s6", "ผู้ชายตัดต่อวิดีโอหน้าคอมพิวเตอร์ เห็นหน้าชัด", ["man video editing computer", "man working computer office", "editor man monitor"]),
  ("s7", "ผู้หญิงยิ้มดีใจดูโทรศัพท์ เห็นหน้าชัด", ["woman happy smartphone", "woman celebrating phone", "excited woman phone"]),
