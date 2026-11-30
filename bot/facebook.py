@@ -29,6 +29,17 @@ def page_token() -> str:
 
 def check() -> dict:
     """เช็กการเชื่อมต่อเพจ (ไม่โพสต์อะไร)"""
+    try:  # แสดงทุกเพจที่ token นี้เข้าถึงได้ (ไว้หา page id ของเพจใหม่) — ไม่แสดง token
+        r = requests.get(_graph("me/accounts"), params={"fields": "name,id,tasks", "limit": 50,
+                                                         "access_token": config.FB_PAGE_TOKEN}, timeout=30)
+        for pg in r.json().get("data", []):
+            print(f"📄 เพจที่เข้าถึงได้: {pg.get('name')} | id={pg.get('id')} | สิทธิ์={','.join(pg.get('tasks', []))}", flush=True)
+        if "error" in r.json():
+            print(f"[facebook] me/accounts: {r.json()['error'].get('message')}", flush=True)
+    except Exception as e:
+        print(f"[facebook] me/accounts: {e}", flush=True)
+    if not config.FB_PAGE_ID:
+        return {"note": "ยังไม่มี page id"}
     tok = page_token()
     r = requests.get(_graph(config.FB_PAGE_ID), params={"fields": "name,id", "access_token": tok}, timeout=30)
     return r.json()
