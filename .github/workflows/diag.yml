@@ -1,0 +1,39 @@
+name: Thai render diag
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-thai-tlwg fonts-noto-core >/dev/null
+          mkdir -p ~/.local/share/fonts
+          for w in Bold ExtraBold; do curl -fsSL -o ~/.local/share/fonts/Kanit-$w.ttf "https://github.com/google/fonts/raw/main/ofl/kanit/Kanit-$w.ttf"; done
+          fc-cache -f >/dev/null
+          ffmpeg -version | head -1
+          ldd $(which ffmpeg) | grep -iE "libass|harfbuzz|fribidi" || true
+          ldd /lib/x86_64-linux-gnu/libass.so.9 | grep -iE "harfbuzz|fribidi" || true
+          fc-list | grep -iE "kanit|noto sans thai|loma" | head
+          mkdir -p previews
+          for F in "Kanit" "Noto Sans Thai" "Loma"; do
+            cat > d.ass <<ASS
+          [Script Info]
+          ScriptType: v4.00+
+          PlayResX: 1080
+          PlayResY: 400
+          [V4+ Styles]
+          Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+          Style: S,$F,110,&H00FFFFFF,&H00FFFFFF,&H00101010,&H00000000,1,0,0,0,100,100,0,0,1,6,0,5,10,10,10,1
+          [Events]
+          Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+          Dialogue: 0,0:00:00.00,0:00:05.00,S,,0,0,0,,สิ่งนั้น ที่น่าทึ่ง ปู่
+          ASS
+            sed -i 's/^          //' d.ass
+            N=$(echo "$F" | tr ' ' '_')
+            ffmpeg -v error -y -f lavfi -i color=c=0x334455:s=1080x400 -vf "subtitles=d.ass" -frames:v 1 previews/diag_$N.png
+            ffmpeg -v error -y -f lavfi -i color=c=0x334455:s=1080x400 -vf "subtitles=d.ass:shaping=complex" -frames:v 1 previews/diag_${N}_complex.png || echo "no complex shaping"
+          done
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -f previews/diag_*.png && git commit -qm diag && git pull --rebase -q && git push
