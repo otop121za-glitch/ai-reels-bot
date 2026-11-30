@@ -8,5 +8,43 @@
     "topic": "ที่มาของผัดไทย เมนูสร้างชาติระดับโลก",
     "time": 1796011260.129354,
     "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-105506-v1.mp4"
+  },
+  {
+    "title": "ที่มาข้าวผัดอเมริกัน",
+    "video": "20261130-202619-v1.mp4",
+    "caption": "รู้ไหมว่า \"ข้าวผัดอเมริกัน\" ไม่ได้มาจากอเมริกา! 🇺🇸❌ แต่ถือกำเนิดในเมืองไทยนี่เองครับ 🇹🇭✨ ไปดูที่มาสุดว้าวของเมนูนี้กัน! #ข้าวผัดอเมริกัน #ที่มาอาหาร #จานนี้มีที่มา #เกร็ดความรู้ #สาระสนุกๆ #อาหารไทย",
+    "duration": 65.3,
+    "thumb": "thumbs/kin-20261130-202619-v1.jpg",
+    "topic": "ที่มาของข้าวผัดอเมริกัน",
+    "time": 1796046189.947768,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-202619-v1.mp4",
+    "facebook": {
+      "video_id": "4306017213028609",
+      "finish": {
+        "success": true,
+        "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+        "post_id": "122105052057559750"
+      },
+      "status": {
+        "video_status": "ready",
+        "uploading_phase": {
+          "status": "complete",
+          "bytes_transferred": 37962401
+        },
+        "processing_phase": {
+          "status": "complete"
+        },
+        "publishing_phase": {
+          "status": "complete",
+          "publish_status": "published",
+          "publish_time": "2026-11-30T13:42:32+0000"
+        },
+        "copyright_check_status": {
+          "status": "complete",
+          "matches_found": false
+        }
+      },
+      "thumbnail": "ok"
+    }
   }
 ]
