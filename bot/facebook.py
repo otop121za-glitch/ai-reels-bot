@@ -43,6 +43,16 @@ def check() -> dict:
             print(f"[facebook] me/accounts: {r.json()['error'].get('message')}", flush=True)
     except Exception as e:
         print(f"[facebook] me/accounts: {e}", flush=True)
+    try:  # อายุของ token (ไม่แสดงตัว token)
+        d = requests.get(_graph("debug_token"), params={"input_token": config.FB_PAGE_TOKEN,
+                                                        "access_token": config.FB_PAGE_TOKEN}, timeout=30).json().get("data", {})
+        import datetime as _dt
+        ex = d.get("expires_at", 0)
+        print("🔑 token หมดอายุ:", "ไม่หมดอายุ" if ex == 0 else _dt.datetime.utcfromtimestamp(ex).strftime("%Y-%m-%d %H:%M UTC"),
+              "| สิทธิ์ข้อมูลหมด:", _dt.datetime.utcfromtimestamp(d.get("data_access_expires_at", 0)).strftime("%Y-%m-%d"),
+              flush=True)
+    except Exception as e:
+        print(f"[facebook] debug_token: {e}", flush=True)
     if not config.FB_PAGE_ID:
         return {"note": "ยังไม่มี page id"}
     tok = page_token()
