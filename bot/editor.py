@@ -276,8 +276,8 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         chain.append(f"{last}[{k}:v]xfade=transition={tr}:duration={T}:offset={starts[k]:.3f}{lbl}")
         last = lbl
     sub = ass.resolve().as_posix().replace(":", r"\:")
-    chain.append(f"{last}drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"
-                 f"subtitles='{sub}',format=yuv420p[v]")
+    tail = (f"drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"
+            f"subtitles='{sub}',format=yuv420p[v]")
 
     # 2) เสียง: พากย์ + เพลงที่แต่งเอง (ducking) + เสียงเอฟเฟกต์
     nar = work / "narration.wav"
@@ -290,6 +290,18 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         inputs += (["-stream_loop", "-1"] if loop else []) + ["-i", path]
         return sum(1 for x in inputs if x == "-i") - 1
 
+    # ตัวละครผู้เล่าเรื่อง (ปากขยับตามเสียง) วางมุมซ้าย เหนือซับไตเติล แล้วค่อยใส่ซับทับ
+    mt = None
+    if config.MASCOT:
+        try:
+            mt = mascot_track(nar, total, config.PAGE_KEY, work / "mascot.mov")
+        except Exception as e:
+            print(f"[mascot] ข้าม: {e}", flush=True)
+    if mt:
+        mi = add_input(mt)
+        chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=24:y='770+10*sin(2*PI*t/1.8)':format=auto:eof_action=pass,{tail}")
+    else:
+        chain.append(f"{last}{tail}")
     ni = add_input(nar)
     a_parts = [f"[{ni}:a]volume=1.2,aformat=sample_rates=44100:channel_layouts=stereo[nar0]"]
     mix = []
@@ -369,3 +381,61 @@ def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
                         "-frames:v", "1", "-update", "1", str(out)], capture_output=True, text=True, errors="replace")
     if not Path(out).exists():
         raise RuntimeError(f"preview not written (rc={p.returncode}): {p.stderr[-600:]}")
+
+
+def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: int = 380) -> Path | None:
+    """ตัวละครผู้เล่าเรื่อง: ปากขยับตามเสียงพากย์จริง (lip-sync จากความดังเสียง) + กะพริบตา -> วิดีโอโปร่งใส"""
+    import random
+    import wave
+    import numpy as np
+    base = config.BASE_DIR / "assets" / "mascots"
+    if not (base / f"{key}_o0.png").exists():
+        return None
+    with wave.open(str(narration_wav)) as w:
+        sr, ch = w.getframerate(), w.getnchannels()
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+    if ch > 1:
+        a = a.reshape(-1, ch).mean(axis=1)
+    fps = config.FPS
+    n = int(total * fps) + 1
+    hop = sr / fps
+    rms = np.array([np.sqrt(np.mean(a[int(i * hop):int((i + 1) * hop)] ** 2)) if int(i * hop) < len(a) else 0.0
+                    for i in range(n)])
+    ref = np.percentile(rms[rms > 0], 90) if (rms > 0).any() else 1.0
+    lvl = rms / max(ref, 1e-6)
+    mouth, hold = [], 0
+    for v in lvl:
+        m = 0 if v < 0.15 else (1 if v < 0.55 else 2)
+        if mouth and m != mouth[-1] and hold < 2:  # กันปากกระพือถี่เกิน
+            m = mouth[-1]
+            hold += 1
+        else:
+            hold = 0 if (mouth and m != mouth[-1]) else hold + 1
+        mouth.append(m)
+    rnd = random.Random(7)
+    eyes = ["o"] * n
+    t = rnd.uniform(1.5, 3.0)
+    while t * fps < n:
+        for k in range(4):
+            if int(t * fps) + k < n:
+                eyes[int(t * fps) + k] = "c"
+        t += rnd.uniform(2.5, 5.0)
+    frames = [f"{e}{m}" for e, m in zip(eyes, mouth)]
+    sprites = out.parent / f"mascot_{key}"
+    sprites.mkdir(exist_ok=True)
+    for s in {f for f in frames}:
+        run(["ffmpeg", "-y", "-v", "error", "-i", base / f"{key}_{s}.png", "-vf", f"scale={size}:{size}",
+             sprites / f"{s}.png"])
+    lines, i = [], 0
+    while i < n:  # รวมเฟรมที่เหมือนกันติดกัน -> รายการสั้นลง
+        j = i
+        while j + 1 < n and frames[j + 1] == frames[i]:
+            j += 1
+        lines.append(f"file '{(sprites / (frames[i] + '.png')).resolve()}'\nduration {(j - i + 1) / fps:.4f}\n")
+        i = j + 1
+    lines.append(f"file '{(sprites / (frames[-1] + '.png')).resolve()}'\n")
+    lst = out.parent / "mascot.txt"
+    lst.write_text("".join(lines))
+    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-r", str(fps),
+         "-c:v", "qtrle", "-pix_fmt", "argb", "-t", f"{total:.3f}", out])
+    return out
