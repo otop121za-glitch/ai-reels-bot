@@ -107,7 +107,7 @@ def make_shot(clip: Path, dur: float, style: int, out: Path):
 
 def art_shot(img: Path, dur: float, style: int, out: Path):
     """ภาพการ์ตูน -> ช็อตเคลื่อนไหว: พื้นหลังเบลอจากภาพเดียวกัน + ภาพหลักลอยเด่นมีเงา + กล้องซูม/แพนนุ่มๆ"""
-    fw, fh = int(W * 0.9), int(H * 0.72)
+    fw, fh = int(W * 0.9), int(H * 0.56)
     try:
         iw, ih = (int(x) for x in subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
@@ -115,7 +115,7 @@ def art_shot(img: Path, dur: float, style: int, out: Path):
     except Exception:
         iw, ih = 1, 1
     if iw > ih * 1.15:  # ภาพแนวนอน: ขยายให้สูงขึ้นแล้วตัดข้างให้เต็มกรอบ (ไม่เล็กจิ๋วกลางจอ)
-        fgs = f"scale=-2:{int(H * 0.5)},crop='min(iw,{fw})':ih"
+        fgs = f"scale=-2:{int(H * 0.42)},crop='min(iw,{fw})':ih"
     else:
         fgs = f"scale={fw}:{fh}:force_original_aspect_ratio=decrease"
     fc = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=38,"
@@ -123,8 +123,8 @@ def art_shot(img: Path, dur: float, style: int, out: Path):
           f"[0:v]{fgs},pad=iw+40:ih+40:20:20:color=black@0,"
           f"format=rgba[fg0];[fg0]split[fg][sh];"
           f"[sh]colorchannelmixer=rr=0:gg=0:bb=0:aa=0.55,gblur=sigma=16[shadow];"
-          f"[bg][shadow]overlay=(W-w)/2+10:'(H-h)/2-50+30+10*sin(2*PI*t/3.2)'[b1];"
-          f"[b1][fg]overlay=(W-w)/2:'(H-h)/2-50+14*sin(2*PI*t/3.2)':format=auto,format=yuv420p,"
+          f"[bg][shadow]overlay=(W-w)/2+10:'(H-h)/2-260+30+10*sin(2*PI*t/3.2)'[b1];"
+          f"[b1][fg]overlay=(W-w)/2:'(H-h)/2-260+14*sin(2*PI*t/3.2)':format=auto,format=yuv420p,"
           f"{_motion(style, dur)},setsar=1,fps={FPS},"
           f"eq=contrast=1.04:saturation=1.08,vignette=PI/6,format=yuv420p[v]")
     run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", img, "-t", f"{dur:.3f}",
@@ -239,7 +239,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{f},128,&H00FFFFFF,&H0000E6FF,&H00101010,&H90000000,1,0,0,0,100,100,0,0,1,10,5,2,50,50,520,1
+Style: Sub,{f},120,&H00FFFFFF,&H0000E6FF,&H00101010,&H90000000,1,0,0,0,100,100,0,0,1,10,5,2,50,50,640,1
 Style: Title,{f},118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,3,22,0,8,90,90,300,1
 Style: Tag,{f},54,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,2,0,3,14,0,8,90,90,215,1
 Style: CTA,{f},84,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,0,0,3,26,0,5,90,90,0,1
@@ -320,12 +320,12 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
     mt = None
     if config.MASCOT:
         try:
-            mt = mascot_track(nar, total, config.PAGE_KEY, work / "mascot.mov")
+            mt = mascot_track(nar, total, config.PAGE_KEY, work / "mascot.mov", size=540)
         except Exception as e:
             print(f"[mascot] ข้าม: {e}", flush=True)
     if mt:
         mi = add_input(mt)
-        chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=24:y='770+10*sin(2*PI*t/1.8)':format=auto:eof_action=pass,{tail}")
+        chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=-40:y=H-h-130:format=auto:eof_action=pass,{tail}")
     else:
         chain.append(f"{last}{tail}")
     ni = add_input(nar)
@@ -410,12 +410,14 @@ def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
 
 
 def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: int = 380) -> Path | None:
-    """ตัวละครผู้เล่าเรื่อง: ปากขยับตามเสียงพากย์จริง (lip-sync จากความดังเสียง) + กะพริบตา -> วิดีโอโปร่งใส"""
-    import random
+    """ตัวละครผู้เล่าเรื่องแบบมีแขน-มือ: ปากขยับตามเสียงจริง กะพริบตา ยกมือ/กางมือ/ชี้ ตามจังหวะพูด พักแขนตอนเงียบ
+    ประกอบภาพทีละเฟรมจากชิ้นส่วน (หัว/ตัว/แขน) แล้วส่งเข้า ffmpeg เป็นวิดีโอโปร่งใส"""
+    import math
     import wave
     import numpy as np
-    base = config.BASE_DIR / "assets" / "mascots"
-    if not (base / f"{key}_o0.png").exists():
+    from PIL import Image
+    base = config.BASE_DIR / "assets" / "mascots2"
+    if not (base / f"{key}_body.png").exists():
         return None
     with wave.open(str(narration_wav)) as w:
         sr, ch = w.getframerate(), w.getnchannels()
@@ -429,39 +431,73 @@ def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: i
                     for i in range(n)])
     ref = np.percentile(rms[rms > 0], 90) if (rms > 0).any() else 1.0
     lvl = rms / max(ref, 1e-6)
+    talk = np.convolve(lvl, np.ones(12) / 12, mode="same") > 0.22  # กำลังพูดอยู่ (เฉลี่ย ~0.4 วิ)
+
+    k = size / 512 * 0.5  # ชิ้นส่วน 512px -> ผืนผ้าใบ size*... (ตัวละครกินพื้นที่ ~ครึ่งล่างของกรอบ)
+    S = size
+
+    def load(name, scale):
+        im = Image.open(base / f"{key}_{name}.png").convert("RGBA")
+        return im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+
+    sc = size / 512 * 1.0
+    heads = {f"{e}{m}": load(f"head_{e}{m}", sc) for e in "oc" for m in "012"}
+    body = load("body", sc)
+    arm = load("arm", sc)
+    L = heads["o0"].width  # ขนาดชิ้นส่วนหลังย่อ
+    ox, oy = (S - L) // 2, S - L + int(L * 0.04)  # วางตัวละครชิดล่างกลางกรอบ (เผื่อที่ให้แขนกาง)
+    sh_r = (ox + int(346 * sc), oy + int(428 * sc))  # ไหล่ขวา(จอ)
+    sh_l = (ox + int(166 * sc), oy + int(428 * sc))
+    piv = arm.width // 2
+
+    # ปาก
     mouth, hold = [], 0
     for v in lvl:
         m = 0 if v < 0.15 else (1 if v < 0.55 else 2)
-        if mouth and m != mouth[-1] and hold < 2:  # กันปากกระพือถี่เกิน
-            m = mouth[-1]
-            hold += 1
+        if mouth and m != mouth[-1] and hold < 2:
+            m, hold = mouth[-1], hold + 1
         else:
-            hold = 0 if (mouth and m != mouth[-1]) else hold + 1
+            hold = 0
         mouth.append(m)
-    rnd = random.Random(7)
-    eyes = ["o"] * n
+    rnd = random.Random(11)
+    blink = np.zeros(n, bool)
     t = rnd.uniform(1.5, 3.0)
     while t * fps < n:
-        for k in range(4):
-            if int(t * fps) + k < n:
-                eyes[int(t * fps) + k] = "c"
+        blink[int(t * fps):int(t * fps) + 4] = True
         t += rnd.uniform(2.5, 5.0)
-    frames = [f"{e}{m}" for e, m in zip(eyes, mouth)]
-    sprites = out.parent / f"mascot_{key}"
-    sprites.mkdir(exist_ok=True)
-    for s in {f for f in frames}:
-        run(["ffmpeg", "-y", "-v", "error", "-i", base / f"{key}_{s}.png", "-vf", f"scale={size}:{size}",
-             sprites / f"{s}.png"])
-    lines, i = [], 0
-    while i < n:  # รวมเฟรมที่เหมือนกันติดกัน -> รายการสั้นลง
-        j = i
-        while j + 1 < n and frames[j + 1] == frames[i]:
-            j += 1
-        lines.append(f"file '{(sprites / (frames[i] + '.png')).resolve()}'\nduration {(j - i + 1) / fps:.4f}\n")
-        i = j + 1
-    lines.append(f"file '{(sprites / (frames[-1] + '.png')).resolve()}'\n")
-    lst = out.parent / "mascot.txt"
-    lst.write_text("".join(lines))
-    run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-r", str(fps),
-         "-c:v", "qtrle", "-pix_fmt", "argb", "-t", f"{total:.3f}", out])
+    # ท่าทางแขน (องศา: ขวา + = กางออก, ซ้าย - = กางออก)
+    poses = [(80, -14), (55, -55), (140, -12), (16, -78), (100, -35), (30, -110)]
+    rest = (10, -10)
+    cur = list(rest)
+    tgt = list(rest)
+    next_change = 0
+    proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{S}x{S}",
+                             "-r", str(fps), "-i", "-", "-c:v", "qtrle", "-pix_fmt", "argb", str(out)],
+                            stdin=subprocess.PIPE)
+    for i in range(n):
+        tt = i / fps
+        if talk[i]:
+            if i >= next_change:
+                tgt = list(rnd.choice(poses))
+                next_change = i + int(rnd.uniform(0.7, 1.6) * fps)
+        else:
+            tgt = list(rest)
+            next_change = i
+        for j in (0, 1):  # เคลื่อนแบบนุ่ม (ease)
+            cur[j] += (tgt[j] - cur[j]) * 0.16
+        wig = 6 * math.sin(tt * 7.5) if talk[i] else 0  # มือไหวเล็กน้อยตอนพูด
+        ar, al = cur[0] + (wig if cur[0] > 30 else 0), cur[1] - (wig if cur[1] < -30 else 0)
+        bob = int(3 * math.sin(tt * 2 * math.pi / 1.8))
+        nod = int(-4 * abs(math.sin(tt * 9))) if talk[i] else 0
+        fr = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        for ang, (px, py) in ((ar, sh_r), (al, sh_l)):
+            ra = arm.rotate(ang, resample=Image.BICUBIC)
+            fr.alpha_composite(ra, (px - piv, py - piv + bob))
+        fr.alpha_composite(body, (ox, oy + bob))
+        hk = ("c" if blink[i] else "o") + str(mouth[i])
+        fr.alpha_composite(heads[hk], (ox, oy + bob + nod))
+        proc.stdin.write(fr.tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ทำวิดีโอตัวละครไม่สำเร็จ")
     return out
