@@ -129,5 +129,40 @@
     "duration": 42.1,
     "topic": "วงจรการนอนหลับ REM Sleep",
     "time": 1795973121.00273
+  },
+  {
+    "title": "ความลับชุดไทยพระราชนิยม",
+    "video": "20261130-072551-v2.mp4",
+    "caption": "ชุดไทยพระราชนิยม มรดกวัฒนธรรมไทยที่ทรงคุณค่าและงดงามระดับโลก รู้จักที่มาก่อนลุ้นขึ้นทะเบียนยูเนสโกครับ",
+    "duration": 52.1,
+    "topic": "ชุดไทยพระราชนิยม มรดกโลก",
+    "time": 1795999829.326608,
+    "facebook": {
+      "video_id": "5086486451564856",
+      "finish": {
+        "success": true,
+        "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+        "post_id": "122106370389558841"
+      },
+      "status": {
+        "video_status": "ready",
+        "uploading_phase": {
+          "status": "complete",
+          "bytes_transferred": 59121951
+        },
+        "processing_phase": {
+          "status": "complete"
+        },
+        "publishing_phase": {
+          "status": "complete",
+          "publish_status": "published",
+          "publish_time": "2026-11-30T00:49:53+0000"
+        },
+        "copyright_check_status": {
+          "status": "complete",
+          "matches_found": false
+        }
+      }
+    }
   }
 ]
