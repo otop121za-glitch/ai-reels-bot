@@ -202,5 +202,43 @@
     "topic": "กล้วยแผ่รังสีตามธรรมชาติ Banana Equivalent Dose",
     "time": 1796013585.642067,
     "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261130-113201-v1.mp4"
+  },
+  {
+    "title": "กรดในท้องละลายมีดโกน",
+    "video": "20261130-125022-v1.mp4",
+    "caption": "ร่างกายเรามีพลังทำลายล้างซ่อนอยู่! กรดในท้องแรงแค่ไหน? ไปดูครับ #สาระสะดุ้ง #วิทยาศาสตร์ #ความรู้รอบตัว #ร่างกายมนุษย์ #amazingfacts",
+    "duration": 48.8,
+    "thumb": "thumbs/sara-20261130-125022-v1.jpg",
+    "topic": "พลังทำลายล้างของกรดในกระเพาะอาหารมนุษย์",
+    "time": 1796018825.680808,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261130-125022-v1.mp4",
+    "facebook": {
+      "video_id": "1873474264077437",
+      "finish": {
+        "success": true,
+        "message": "Video is Processing. To check the status of the video, please follow the instructions listed at https://developers.facebook.com/docs/video-api/guides/reels-publishing#get-the-upload-status.",
+        "post_id": "122106540201558841"
+      },
+      "status": {
+        "video_status": "ready",
+        "uploading_phase": {
+          "status": "complete",
+          "bytes_transferred": 22244929
+        },
+        "processing_phase": {
+          "status": "complete"
+        },
+        "publishing_phase": {
+          "status": "complete",
+          "publish_status": "published",
+          "publish_time": "2026-11-30T06:06:23+0000"
+        },
+        "copyright_check_status": {
+          "status": "complete",
+          "matches_found": false
+        }
+      },
+      "thumbnail": "ok"
+    }
   }
 ]
