@@ -244,9 +244,12 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         if publish and not state["published"]:
             if state.get("proofread_ok"):
                 log("📤 โพสต์ลง Facebook Reels (อัตโนมัติ)...")
-                state["published"] = facebook.publish_reel(Path(state["video"]["path"]),
-                                                           state["video"]["caption"], cover=state["video"].get("cover"))
-                log(f"🎉 โพสต์แล้ว! video_id={state['published']['video_id']}")
+                try:
+                    state["published"] = facebook.publish_reel(Path(state["video"]["path"]),
+                                                               state["video"]["caption"], cover=state["video"].get("cover"))
+                    log(f"🎉 โพสต์แล้ว! video_id={state['published']['video_id']}")
+                except Exception as e:  # โพสต์ไม่ได้ (เช่น สิทธิ์เพจ) -> เก็บคลิปไว้ให้โหลดไปโพสต์เองได้
+                    log(f"⚠️ โพสต์ไม่สำเร็จ: {str(e)[:150]} — เก็บคลิปไว้ในหน้าเว็บให้ดาวน์โหลด")
             else:
                 log("⏸️ ไม่โพสต์: บทยังไม่ผ่านการตรวจ — คลิปเก็บไว้ให้ตรวจที่ Artifacts")
         result = {**state["video"], "time": datetime.now().timestamp()}

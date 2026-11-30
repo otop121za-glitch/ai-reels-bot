@@ -32,7 +32,7 @@ TTS_VOICE = os.getenv("TTS_VOICE", "") or "th-TH-NiwatNeural"  # ผู้ชา
 NARRATOR_MALE = "Niwat" in TTS_VOICE
 POLITE = "ครับ/นะครับ" if NARRATOR_MALE else "ค่ะ/นะคะ"
 POLITE_WRONG = "ค่ะ/คะ/นะคะ" if NARRATOR_MALE else "ครับ"
-FONT_NAME = os.getenv("FONT_NAME", "Kanit")
+FONT_NAME = os.getenv("FONT_NAME", "Loma")  # Kanit วางวรรณยุกต์ซ้อนผิดบนเครื่องทำคลิป -> ใช้ Loma
 
 
 def _font_ok(name: str) -> bool:

@@ -113,7 +113,7 @@ jobs:
           PAGE_KEY: ${{ matrix.page.key }}
           PAGE_NAME: ${{ matrix.page.name }}
           NICHE: ${{ matrix.page.niche }}
-          FONT_NAME: Kanit
+          FONT_NAME: Loma
           TZ: Asia/Bangkok
           PYTHONUNBUFFERED: "1"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
