@@ -47,7 +47,16 @@ def check() -> dict:
         return {"note": "ยังไม่มี page id"}
     tok = page_token()
     r = requests.get(_graph(config.FB_PAGE_ID), params={"fields": "name,id", "access_token": tok}, timeout=30)
-    return r.json()
+    out = r.json()
+    try:  # ทดสอบสิทธิ์โพสต์ Reels: เปิด session อัปโหลดเปล่าๆ (ไม่โพสต์อะไร)
+        t = requests.post(_graph(f"{config.FB_PAGE_ID}/video_reels"),
+                          json={"upload_phase": "start", "access_token": tok}, timeout=30).json()
+        out["can_post_reels"] = bool(t.get("video_id"))
+        if not t.get("video_id"):
+            out["post_error"] = t.get("error", {}).get("message", "")[:300]
+    except Exception as e:
+        out["post_error"] = str(e)[:200]
+    return out
 
 
 def publish_reel(video: Path, description: str, state: str = "PUBLISHED", cover: str | None = None) -> dict:
