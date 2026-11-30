@@ -53,6 +53,23 @@ h2{font-size:26px;line-height:1.15;margin:0 0 14px}
 .clips{list-style:none;margin:12px 0 0;padding:0}
 .clips li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .clips span:last-child{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.nowpg{display:inline-flex;align-items:center;gap:8px;background:rgba(7,11,20,.72);border:1px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;font:600 14px Kanit;color:#fff}
+.nowpg img{width:30px;height:30px;border-radius:50%}
+.pages{display:grid;gap:18px;margin-top:14px}
+.pg{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;transition:border-color .3s}
+.pg.on{border-color:var(--yl);box-shadow:0 0 0 1px var(--yl)}
+.pgh{display:flex;align-items:center;gap:12px}
+.pgh img{width:52px;height:52px;border-radius:50%;flex:none}
+.pgh b{display:block;font:700 18px Kanit}.pgh small{color:var(--mute);font-size:13.5px}
+.pgh a{color:var(--cy)}
+.tag{margin-left:auto;background:var(--yl);color:#111;font:700 12.5px Kanit;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.reel{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:10px;overflow-x:auto;padding:12px 2px 4px;scroll-snap-type:x mandatory}
+.rc{position:relative;display:block;scroll-snap-align:start;color:var(--ink);text-decoration:none}
+.rc img,.rc .ph{width:128px;height:228px;border-radius:12px;object-fit:cover;background:linear-gradient(160deg,#1c2740,#0b1220);display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font:600 13px Kanit;color:#cfe3ff}
+.rc .pl{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 9px;font:600 12px Kanit}
+.rc b{display:block;font:600 13.5px/1.35 Kanit;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc small{color:var(--mute);font-size:12px}
+a.rc:focus-visible{outline:3px solid var(--cy);outline-offset:2px;border-radius:12px}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--cy);color:#03121c;font:600 16px Kanit;text-decoration:none;margin-top:14px}
 a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -68,6 +85,7 @@ a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
       <button class="snd" id="snd" aria-pressed="false">🔊 เปิดเสียงหุ่นยนต์</button>
       <div class="chip"><span class="dot"></span><span id="chip">กำลังเชื่อมต่อ AI…</span></div>
       <button class="snd" id="demo">▶ ดูตัวอย่าง</button>
+      <div class="nowpg" id="nowpg" hidden><img id="nowimg" alt=""><span id="nowname"></span></div>
     </div>
   </div>
   <div class="chat" id="chat" aria-live="polite"></div>
@@ -88,12 +106,12 @@ a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
       <div class="mute" id="live" style="margin-top:6px"></div>
       <a class="btn" href="https://github.com/otop121za-glitch/ai-reels-bot/actions">ดู AI ทำงานสดบน GitHub</a>
     </div>
-    <div class="card">
-      <h2 style="margin-bottom:0">คลิปล่าสุดที่ทีมทำ</h2>
-      <ul class="clips" id="clips"></ul>
-      <div class="note" id="clipnote">กำลังโหลดข้อมูลจริง…</div>
-    </div>
   </div>
+</div>
+<div class="wrap" style="margin-top:26px">
+  <h2 style="margin-bottom:0">เพจของเรา · คลิปที่ลงแล้ว</h2>
+  <div class="mute">แตะคลิปเพื่อดูบน Facebook</div>
+  <div class="pages" id="pages"><p class="mute">กำลังโหลด…</p></div>
 </div>
 <div class="wrap note" style="margin-top:18px">ห้องทำงานนี้ต่อสดกับระบบจริง เมื่อ AI เริ่มทำคลิป หุ่นยนต์จะลุกขึ้นทำงานและส่งไฟล์ต่อกันตามขั้นตอนจริง ข้อความในกล่องแชตคือบันทึกจริงจาก AI ระหว่างรอบงานหุ่นยนต์จะพัก กด “ดูตัวอย่าง” เพื่อดูการทำงานแบบจำลอง เสียงหุ่นยนต์สร้างด้วย AI</div>
 </section>
@@ -116,7 +134,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const bkk=t=>new Date((t+7*3600)*1000),hm=d=>`${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,'0')}`;
 $('bots').innerHTML=BOTS.map(b=>`<li><i style="background:${b.c}"></i><div><strong>${esc(b.n)}</strong><small>${esc(b.j)}</small></div></li>`).join('');
-function showClips(list){$('clips').innerHTML=list.map(([t,d,ts])=>`<li><span>${esc(t)}</span><span>${Math.round(d||0)} วิ · ${ts?hm(bkk(ts))+' น.':''}</span></li>`).join('')}
+function showClips(list){if(!$('clips'))return;$('clips').innerHTML=list.map(([t,d,ts])=>`<li><span>${esc(t)}</span><span>${Math.round(d||0)} วิ · ${ts?hm(bkk(ts))+' น.':''}</span></li>`).join('')}
 showClips(CLIPS);
 function nextRun(){const b=bkk(Date.now()/1000),m=b.getUTCHours()*60+b.getUTCMinutes(),sl=[400,700,1120];let s=sl.find(v=>v>m),a=0;if(s===undefined){s=sl[0];a=1440}
  const l=s+a-m;$('next').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} น.`;$('left').textContent=`เริ่มในอีก ${Math.floor(l/60)} ชม. ${l%60} นาที (คลิปเสร็จหลังเริ่มราว 15 นาที)`}
@@ -235,7 +253,7 @@ async function poll(){if(document.hidden){setTimeout(poll,15000);return}
  setTimeout(poll,LS&&LS.state==='running'?30000:75000)}
 function ago(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'เมื่อสักครู่':m<60?m+' นาทีที่แล้ว':Math.floor(m/60)+' ชม.ที่แล้ว'}
 function apply(d){LS=d;const now=Date.now()/1000;
- if(d.recent&&d.recent.length){showClips(d.recent.map(x=>[x.title||'คลิป',x.duration,typeof x.time==='number'?x.time:(x.time?Date.parse(x.time)/1000:0)]));$('clipnote').textContent='ข้อมูลจริงจากระบบ อัปเดต '+ago(d.updated)}
+ if(d.recent&&d.recent.length&&$('clips')){showClips(d.recent.map(x=>[x.title||'คลิป',x.duration,typeof x.time==='number'?x.time:(x.time?Date.parse(x.time)/1000:0)]));$('clipnote').textContent='ข้อมูลจริงจากระบบ อัปเดต '+ago(d.updated)}
  let st=d.state;if(st==='running'&&now-d.updated>25*60)st='stale';
  $('live').innerHTML=(d.page?`เพจ <b>${esc(d.page)}</b> · `:'')+`สถานะ AI: <b>${{running:'🟢 กำลังทำคลิป',done:'✅ เสร็จรอบล่าสุด',error:'⚠️ รอบล่าสุดสะดุด',stale:'💤 พัก'}[st]||'💤 พัก'}</b> · ${ago(d.updated)}`+(d.run?` · <a href="${esc(d.run)}" style="color:#3fd3ff">ดูบันทึก</a>`:'');
  if(demo)return;
@@ -245,6 +263,25 @@ function apply(d){LS=d;const now=Date.now()/1000;
  else if(st==='done'&&now-d.updated<300){if(mode!=='live'){mode='live';go(0)}want=7}
  else{want=-1;rest(st==='error'?'รอบล่าสุดสะดุด หุ่นยนต์พักรอรอบถัดไป':'หุ่นยนต์พักผ่อน รอรอบถัดไป')}}
 $('demo').onclick=()=>{demo=!demo;$('demo').textContent=demo?'■ กลับไปดูสด':'▶ ดูตัวอย่าง';if(demo){mode='live';go(0)}else{L.innerHTML='';seen.clear();rest('กำลังโหลดสถานะสด…');if(LS)apply(LS)}};
+/* ---- pages + their posted clips (same-origin files in the repo) ---- */
+let PAGES=[];
+const dt=t=>{if(!t)return'';const d=bkk(t);return `${d.getUTCDate()}/${d.getUTCMonth()+1} ${hm(d)} น.`};
+function card(x){const vid=x.facebook&&x.facebook.video_id,href=vid?`https://www.facebook.com/reel/${encodeURIComponent(vid)}`:'';
+ const th=x.thumb?`<img src="${esc(x.thumb)}" loading="lazy" alt="">`:`<div class="ph">${esc(x.title||'')}</div>`;
+ const inner=`${th}<span class="pl">${vid?'▶ ดู':'ไม่ได้โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>`;
+ return href?`<a class="rc" href="${href}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rc">${inner}</div>`}
+async function loadPages(){try{
+ PAGES=(await (await fetch('../pages.json?t='+Date.now(),{cache:'no-store'})).json()).filter(p=>p.enabled!==false&&p.page_id);
+ const out=[];for(const p of PAGES){let h=[];try{const r=await fetch('../'+(p.key==='sara'?'history.json':'history/'+p.key+'.json')+'?t='+Date.now(),{cache:'no-store'});if(r.ok)h=await r.json()}catch(e){}
+  h=h.slice(-15).reverse();const n=h.filter(x=>x.facebook&&x.facebook.video_id).length;
+  out.push(`<div class="pg" id="pg-${esc(p.key)}"><div class="pgh"><img src="brand/${esc(p.key)}.png" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>โพสต์แล้ว ${n} คลิป · <a href="https://www.facebook.com/${esc(p.page_id)}" target="_blank" rel="noopener">เปิดเพจ</a></small></div><span class="tag" hidden>กำลังทำ</span></div><div class="reel">${h.map(card).join('')||'<p class="mute">ยังไม่มีคลิป</p>'}</div></div>`)}
+ $('pages').innerHTML=out.join('')||'<p class="mute">ยังไม่มีเพจ</p>';markNow()}catch(e){$('pages').innerHTML='<p class="mute">โหลดรายการเพจไม่ได้ชั่วคราว</p>'}}
+function markNow(){if(!LS)return;const p=PAGES.find(x=>x.name===LS.page)||PAGES.find(x=>(LS.page||'').startsWith(x.name));
+ const running=LS.state==='running'&&Date.now()/1000-LS.updated<1500;
+ document.querySelectorAll('.pg').forEach(el=>{const on=p&&el.id==='pg-'+p.key&&running;el.classList.toggle('on',on);el.querySelector('.tag').hidden=!on});
+ if(p){$('nowpg').hidden=false;$('nowimg').src='brand/'+p.key+'.png';$('nowname').textContent=(running?'กำลังทำเพจ: ':'ล่าสุด: ')+p.name}}
+let lastState='';const _apply=apply;apply=function(d){_apply(d);markNow();const k=d.state+d.updated;if(d.state==='done'&&lastState&&lastState!==k)loadPages();lastState=k};
+loadPages();setInterval(loadPages,10*60*1000);
 rest('กำลังเชื่อมต่อ AI…');poll();
 let mx=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5});
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;

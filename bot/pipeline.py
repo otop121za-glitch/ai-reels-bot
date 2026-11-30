@@ -95,11 +95,22 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         _log(job, f"📊 บิตเรต {br:.1f} Mbps")
     except Exception as e:
         _log(job, f"⚠️ ทำภาพตัวอย่างไม่ได้: {e}")
+    thumb = None
+    try:  # ภาพปกเล็กของคลิป ไว้โชว์ในหน้า Robot Studio (~15 KB)
+        import subprocess
+        tdir = config.BASE_DIR / "docs" / "thumbs"
+        tdir.mkdir(parents=True, exist_ok=True)
+        tp = tdir / f"{config.PAGE_KEY}-{final.stem}.jpg"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.2", "-i", str(final), "-frames:v", "1",
+                        "-vf", "scale=256:-2", "-q:v", "6", str(tp)], check=True, timeout=60)
+        thumb = f"thumbs/{tp.name}"
+    except Exception as e:
+        _log(job, f"⚠️ ทำภาพปกเล็กไม่ได้: {e}")
     qa = editor.qa_issues(final, black=False)
     _log(job, "🧪 QA คลิปสุดท้าย: " + ("ผ่าน ไม่มีภาพค้าง" if not qa else "พบ " + ", ".join(qa[:5])))
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),
-            "caption": caption, "duration": round(t, 1)}
+            "caption": caption, "duration": round(t, 1), "thumb": thumb}
 
 
 def run_job(job_id: str, topic: str | None = None, publish: bool | None = None):
