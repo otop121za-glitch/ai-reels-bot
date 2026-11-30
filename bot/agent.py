@@ -58,6 +58,7 @@ if config.VIDEO_STYLE == "animation":
 สไตล์คลิปเพจนี้ = แอนิเมชัน: ภาพประกอบเป็นภาพวาดการ์ตูน/เวกเตอร์ (ไม่ใช่วิดีโอจริง)
 - keywords ใช้ค้นภาพการ์ตูน: เน้นคำนามที่วาดเป็นภาพได้ชัด 1-2 คำ เช่น "cat box", "pyramid egypt", "noodles bowl", "astronaut moon"
 - ฉากละภาพเดียวที่สื่อชัด ตัวละครหุ่นยนต์ผู้เล่าเรื่องจะอยู่ในคลิปเอง ไม่ต้องหาภาพหุ่นยนต์
+- ฉากสุดท้าย (ชวนติดตาม) ให้ keywords เป็นภาพที่เกี่ยวกับหัวข้อของคลิปเดิม ไม่ใช่ภาพคน/หน้าคนลอยๆ
 """
 SYSTEM = (SYSTEM.replace("{GENDER}", "ผู้ชาย" if config.NARRATOR_MALE else "ผู้หญิง")
           .replace("{PAGE}", config.PAGE_NAME).replace("{POLITE}", config.POLITE).replace("{WRONG}", config.POLITE_WRONG)

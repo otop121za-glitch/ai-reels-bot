@@ -67,6 +67,12 @@ def candidates_pixabay(keywords: str, min_sec: float, used: set, strict: bool = 
     return out[:k]
 
 
+# ตัวการ์ตูน/แบรนด์ที่มีลิขสิทธิ์ ห้ามใช้เด็ดขาด (กันโดนลบคลิป/ลดการมองเห็น)
+_IP_TAGS = ("minion", "disney", "mickey", "pokemon", "pikachu", "mario", "marvel", "spiderman", "batman", "superman",
+            "frozen", "elsa", "simpson", "spongebob", "hello kitty", "doraemon", "naruto", "anime character", "shrek",
+            "barbie", "lego", "star wars", "harry potter", "logo", "brand", "trademark")
+
+
 def candidates_art(keywords: str, min_sec: float, used: set, strict: bool = True, k: int = 6) -> list[dict]:
     """ภาพวาดการ์ตูน/เวกเตอร์จาก Pixabay (ฟรี ใช้เชิงพาณิชย์ได้) สำหรับคลิปแนวแอนิเมชัน"""
     hits = []
@@ -80,6 +86,8 @@ def candidates_art(keywords: str, min_sec: float, used: set, strict: bool = True
     for h in hits:
         cid = f"pi{h['id']}"
         if cid in used or cid in seen or not _relevant(h.get("tags", ""), keywords, strict):
+            continue
+        if any(t in h.get("tags", "").lower() for t in _IP_TAGS):
             continue
         if min(h.get("imageWidth", 0), h.get("imageHeight", 0)) < 900:
             continue
