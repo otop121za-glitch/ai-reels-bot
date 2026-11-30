@@ -100,13 +100,21 @@ def limit_particles(sc: dict, keep: int = 3) -> dict:
     return {**sc, "scenes": out}
 
 
+_MIXED = re.compile(r"[ก-ฮะ-ู็-์][A-Za-z]|[A-Za-z][ก-ฮ]")
+
+
 def proofread(sc: dict, log=print, facts: str = "") -> dict:
     """คืนบทที่แก้แล้ว + ok=True/False (ถ้าตรวจไม่สำเร็จ คืนบทเดิมที่ตัดคำลงท้ายแล้ว ok=False)"""
     for attempt in range(2):
         res = _proofread_once(sc, log, facts, strict_note=attempt > 0)
         if res is not None:
+            res = limit_particles(clean(res))
+            bad = [x["text"] for x in res.get("scenes", []) if _MIXED.search(x.get("text", "") + x.get("speak", ""))]
+            if bad:  # เช่น "ปlaหมึก" = AI รุ่นเล็กพิมพ์ปนอังกฤษ -> ห้ามโพสต์
+                log(f"⚠️ พบคำไทยปนอักษรอังกฤษ: {bad[0][:60]}")
+                continue
             res["proofread_ok"] = True
-            return limit_particles(clean(res))
+            return res
     log("⚠️ พิสูจน์อักษรไม่สำเร็จ ใช้บทเดิม (คลิปนี้จะไม่โพสต์อัตโนมัติ ต้องตรวจก่อน)")
     out = limit_particles(clean(sc))
     out["proofread_ok"] = False

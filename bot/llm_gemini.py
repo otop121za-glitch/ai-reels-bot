@@ -6,8 +6,10 @@ from . import config
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 # ลองตามลำดับ ถ้ารุ่นไหนไม่มี/หมดโควตา จะข้ามไปรุ่นถัดไป
-MODELS = [m for m in [config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3-flash-preview",
-                      "gemini-flash-lite-latest", "gemini-3.1-flash-lite"] if m]
+# แต่ละรุ่นมีโควตาฟรีแยกกัน (~20 ครั้ง/วัน) -> เรียงจากเก่งสุด แล้วสลับไปรุ่นถัดไปเมื่อเต็ม
+MODELS = list(dict.fromkeys(m for m in [config.GEMINI_MODEL, "gemini-3.5-flash", "gemini-flash-latest",
+                                       "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-flash-lite-latest",
+                                       "gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview"] if m))
 
 
 def _schema(s: dict) -> dict:
@@ -192,7 +194,8 @@ def loop(system: str, tools: list[dict], task: str, tool_fn, log, max_turns: int
     return None
 
 
-VISION_MODELS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"]
+VISION_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite",
+                 "gemini-3.1-flash-lite-preview"]
 _VISION = {"ok": True}
 
 
