@@ -18,7 +18,7 @@ ACCS={
  "helmet":'<path d="M128 170 C128 70 384 70 384 170 Z" fill="#6f7a52"/><rect x="118" y="160" width="276" height="22" rx="11" fill="#57603f"/><path d="M256 80 L256 165" stroke="#57603f" stroke-width="8"/>',
  "cap":'<path d="M150 160 C150 90 362 90 362 160 Z" fill="#e2263b"/><path d="M340 152 Q420 150 430 172 L340 172 Z" fill="#b51c2e"/><circle cx="256" cy="98" r="9" fill="#b51c2e"/>',
  "bow":'<g transform="translate(330 140) rotate(18)"><path d="M0 0 L-58 -36 L-58 36 Z" fill="#ff5c8a"/><path d="M0 0 L58 -36 L58 36 Z" fill="#ff5c8a"/><circle r="16" fill="#e23d6c"/></g>',
- "glasses":'<g fill="none" stroke="#2b2b2b" stroke-width="9"><circle cx="206" cy="236" r="40"/><circle cx="306" cy="236" r="40"/><path d="M246 236 L266 236"/></g>',
+ "glasses":'<g fill="none" stroke="#ffcf2e" stroke-width="11"><circle cx="206" cy="236" r="42"/><circle cx="306" cy="236" r="42"/><path d="M248 230 Q256 222 264 230"/><path d="M164 230 L140 222"/><path d="M348 230 L372 222"/></g>',
  "tophat":'<rect x="186" y="40" width="140" height="110" rx="8" fill="#1d1d26"/><rect x="186" y="116" width="140" height="18" fill="#e2263b"/><ellipse cx="256" cy="150" rx="122" ry="18" fill="#1d1d26"/>',
 }
 THEMES={
