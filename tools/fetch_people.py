@@ -2,33 +2,41 @@
 import json, os, subprocess, sys
 from pathlib import Path
 import requests
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from bot import llm_gemini  # noqa: E402
 
 KEY = os.environ["PIXABAY_API_KEY"]
 OUT = Path("docs/people"); OUT.mkdir(parents=True, exist_ok=True)
 # ตำแหน่ง: (ไฟล์, คำค้นหลายแบบ)  เลือกคลิปแรกที่ผ่านเงื่อนไข
 ROLES = [
- ("s0", ["woman looking at smartphone", "woman scrolling phone"]),
- ("s1", ["man reading book", "man researching laptop"]),
- ("s2", ["woman typing laptop", "woman working laptop"]),
- ("s3", ["man writing notebook", "man taking notes"]),
- ("s4", ["man microphone podcast", "man speaking microphone"]),
- ("s5", ["woman designer computer", "woman working computer office"]),
- ("s6", ["man video editing", "man working computer"]),
- ("s7", ["woman smartphone smiling", "woman happy phone"]),
- ("i0", ["coworkers coffee break", "colleagues talking office"]),
- ("i1", ["friends laughing office", "team meeting office laughing"]),
- ("i2", ["woman drinking coffee", "man drinking coffee"]),
+ ("s0", "ผู้หญิงกำลังดูโทรศัพท์ เห็นหน้าชัด", ["woman smartphone face", "young woman phone smiling", "woman looking at phone"]),
+ ("s1", "ผู้ชายกำลังอ่านหนังสือ/ค้นข้อมูล เห็นหน้าชัด", ["man reading book", "man researching laptop", "student man library"]),
+ ("s2", "ผู้หญิงพิมพ์งานบนแล็ปท็อป เห็นหน้าชัด", ["woman working laptop smiling", "businesswoman laptop", "woman typing laptop face"]),
+ ("s3", "ผู้ชายตรวจเอกสาร/เขียนโน้ต เห็นหน้าชัด", ["man writing notes office", "businessman reading documents", "man thinking office"]),
+ ("s4", "ผู้ชายพูดใส่ไมโครโฟน (พากย์/พอดแคสต์) เห็นหน้าชัด", ["man podcast microphone", "man talking microphone studio", "podcaster man"]),
+ ("s5", "ผู้หญิงทำงานหน้าคอมพิวเตอร์/ออกแบบ เห็นหน้าชัด", ["woman designer computer", "woman office computer", "woman working desk computer"]),
+ ("s6", "ผู้ชายตัดต่อวิดีโอหน้าคอมพิวเตอร์ เห็นหน้าชัด", ["man video editing computer", "man working computer office", "editor man monitor"]),
+ ("s7", "ผู้หญิงยิ้มดีใจดูโทรศัพท์ เห็นหน้าชัด", ["woman happy smartphone", "woman celebrating phone", "excited woman phone"]),
+ ("i0", "คนหลายคน ชายและหญิง คุยกันพักดื่มกาแฟ เห็นหน้า", ["coworkers coffee break", "colleagues talking office", "friends talking coffee"]),
+ ("i1", "ทีมงานหัวเราะคุยกันในออฟฟิศ เห็นหน้า", ["team laughing office", "colleagues laughing", "business team meeting"]),
+ ("i2", "คนดื่มกาแฟผ่อนคลาย เห็นหน้า", ["woman drinking coffee", "man drinking coffee cafe", "relaxing coffee"]),
 ]
 picked = {}
 used = set()
-for key, queries in ROLES:
+for key, want, queries in ROLES:
     for q in queries:
         r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
             "key": KEY, "q": q, "per_page": 30, "safesearch": "true", "video_type": "film", "order": "popular"})
         hits = [h for h in r.json().get("hits", []) if h["id"] not in used and 6 <= h.get("duration", 0) <= 40
                 and not any(t in h.get("tags", "") for t in ("animation", "3d", "cartoon"))]
+        hits = hits[:6]
         if hits:
-            h = hits[0]
+            good = llm_gemini.pick_image(want + " (ต้องเป็นคนจริง เห็นใบหน้าชัดเจน ไม่ใช่แค่มือหรือสิ่งของ)", q,
+                                         [x["videos"]["tiny"]["thumbnail"] for x in hits])
+            if good == []:
+                print(key, q, "AI ว่าไม่มีคลิปที่เห็นหน้าคน -> ค้นคำถัดไป", flush=True)
+                continue
+            h = hits[good[0]] if good else hits[0]
             used.add(h["id"])
             v = h["videos"].get("small") or h["videos"]["medium"]
             raw = OUT / f"{key}.raw.mp4"
