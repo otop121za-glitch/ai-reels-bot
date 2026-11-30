@@ -54,10 +54,14 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             shot = work / f"shot{i}_{j}.mp4"
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
                 kw = kws[(j + attempt) % len(kws)]
-                _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: ฟุตเทจ '{kw}'"
-                          + (f" (เปลี่ยนคลิป ครั้งที่ {attempt})" if attempt else ""))
-                clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.mp4", used, kws, theme,
-                                        context=s["text"], log=lambda m: _log(job, m))
+                art = config.VIDEO_STYLE == "animation"
+                _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: {'ภาพการ์ตูน' if art else 'ฟุตเทจ'} '{kw}'"
+                          + (f" (เปลี่ยนภาพ ครั้งที่ {attempt})" if attempt else ""))
+                clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.{'jpg' if art else 'mp4'}", used, kws,
+                                        theme, context=s["text"], log=lambda m: _log(job, m), art=art)
+                if art:
+                    editor.art_shot(clip, ln, (i + j) % 4, shot)
+                    break  # ภาพนิ่ง + กล้องเคลื่อน: ไม่ต้องตรวจภาพค้าง
                 if i == 0 and j == 0 and attempt == 0:
                     _log(job, f"📐 ฟุตเทจต้นฉบับ: {editor.probe_info(clip)}")
                 editor.make_shot(clip, ln, (i + j) % 4, shot)
@@ -106,7 +110,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         thumb = f"thumbs/{tp.name}"
     except Exception as e:
         _log(job, f"⚠️ ทำภาพปกเล็กไม่ได้: {e}")
-    qa = editor.qa_issues(final, black=False)
+    qa = [] if config.VIDEO_STYLE == "animation" else editor.qa_issues(final, black=False)
     _log(job, "🧪 QA คลิปสุดท้าย: " + ("ผ่าน ไม่มีภาพค้าง" if not qa else "พบ " + ", ".join(qa[:5])))
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),

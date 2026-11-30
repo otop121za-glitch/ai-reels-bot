@@ -105,6 +105,32 @@ def make_shot(clip: Path, dur: float, style: int, out: Path):
     fit_length(out, dur, out.parent)
 
 
+def art_shot(img: Path, dur: float, style: int, out: Path):
+    """ภาพการ์ตูน -> ช็อตเคลื่อนไหว: พื้นหลังเบลอจากภาพเดียวกัน + ภาพหลักลอยเด่นมีเงา + กล้องซูม/แพนนุ่มๆ"""
+    fw, fh = int(W * 0.9), int(H * 0.72)
+    try:
+        iw, ih = (int(x) for x in subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+             "-of", "csv=p=0:s=x", str(img)], capture_output=True, text=True).stdout.strip().split("x")[:2])
+    except Exception:
+        iw, ih = 1, 1
+    if iw > ih * 1.15:  # ภาพแนวนอน: ขยายให้สูงขึ้นแล้วตัดข้างให้เต็มกรอบ (ไม่เล็กจิ๋วกลางจอ)
+        fgs = f"scale=-2:{int(H * 0.5)},crop='min(iw,{fw})':ih"
+    else:
+        fgs = f"scale={fw}:{fh}:force_original_aspect_ratio=decrease"
+    fc = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=38,"
+          f"eq=brightness=-0.10:saturation=1.25[bg];"
+          f"[0:v]{fgs},pad=iw+40:ih+40:20:20:color=black@0,"
+          f"format=rgba[fg0];[fg0]split[fg][sh];"
+          f"[sh]colorchannelmixer=rr=0:gg=0:bb=0:aa=0.55,gblur=sigma=16[shadow];"
+          f"[bg][shadow]overlay=(W-w)/2+10:'(H-h)/2-50+30+10*sin(2*PI*t/3.2)'[b1];"
+          f"[b1][fg]overlay=(W-w)/2:'(H-h)/2-50+14*sin(2*PI*t/3.2)':format=auto,format=yuv420p,"
+          f"{_motion(style, dur)},setsar=1,fps={FPS},"
+          f"eq=contrast=1.04:saturation=1.08,vignette=PI/6,format=yuv420p[v]")
+    run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", img, "-t", f"{dur:.3f}",
+         "-filter_complex", fc, "-map", "[v]", *ENC, out])
+
+
 def qa_issues(path: Path, black: bool = True) -> list[str]:
     """ตรวจภาพค้าง (>0.8 วิ) และภาพดำ"""
     vf = "freezedetect=n=0.002:d=0.8" + (",blackdetect=d=0.3:pix_th=0.06" if black else "")

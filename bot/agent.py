@@ -53,6 +53,12 @@ SYSTEM = """คุณคือ "น้องรีล" AI agent ผู้ดู�
 6. finish พร้อมสรุปสั้นๆ
 
 ก่อนเรียกเครื่องมือทุกครั้ง ให้พูดสั้นๆ 1 ประโยคเป็นภาษาไทยว่ากำลังคิด/จะทำอะไร เพราะเจ้าของเพจดูอยู่"""
+if config.VIDEO_STYLE == "animation":
+    SYSTEM += """
+สไตล์คลิปเพจนี้ = แอนิเมชัน: ภาพประกอบเป็นภาพวาดการ์ตูน/เวกเตอร์ (ไม่ใช่วิดีโอจริง)
+- keywords ใช้ค้นภาพการ์ตูน: เน้นคำนามที่วาดเป็นภาพได้ชัด 1-2 คำ เช่น "cat box", "pyramid egypt", "noodles bowl", "astronaut moon"
+- ฉากละภาพเดียวที่สื่อชัด ตัวละครหุ่นยนต์ผู้เล่าเรื่องจะอยู่ในคลิปเอง ไม่ต้องหาภาพหุ่นยนต์
+"""
 SYSTEM = (SYSTEM.replace("{GENDER}", "ผู้ชาย" if config.NARRATOR_MALE else "ผู้หญิง")
           .replace("{PAGE}", config.PAGE_NAME).replace("{POLITE}", config.POLITE).replace("{WRONG}", config.POLITE_WRONG)
           .replace('"น้องรีล"', '"พี่รีล"' if config.NARRATOR_MALE else '"น้องรีล"'))

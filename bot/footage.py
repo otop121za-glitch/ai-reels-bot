@@ -67,6 +67,30 @@ def candidates_pixabay(keywords: str, min_sec: float, used: set, strict: bool = 
     return out[:k]
 
 
+def candidates_art(keywords: str, min_sec: float, used: set, strict: bool = True, k: int = 6) -> list[dict]:
+    """ภาพวาดการ์ตูน/เวกเตอร์จาก Pixabay (ฟรี ใช้เชิงพาณิชย์ได้) สำหรับคลิปแนวแอนิเมชัน"""
+    hits = []
+    for kind in ("illustration", "vector"):
+        r = requests.get("https://pixabay.com/api/", timeout=30, params={
+            "key": config.PIXABAY_API_KEY, "q": keywords[:100], "per_page": 30, "image_type": kind,
+            "safesearch": "true", "order": "popular"})
+        r.raise_for_status()
+        hits += r.json().get("hits", [])
+    seen, out = set(), []
+    for h in hits:
+        cid = f"pi{h['id']}"
+        if cid in used or cid in seen or not _relevant(h.get("tags", ""), keywords, strict):
+            continue
+        if min(h.get("imageWidth", 0), h.get("imageHeight", 0)) < 900:
+            continue
+        seen.add(cid)
+        web = h.get("webformatURL", "")
+        out.append({"id": cid, "url": h.get("largeImageURL") or web, "thumb": web.replace("_640.", "_340."),
+                    "tags": h.get("tags", ""), "vertical": h.get("imageHeight", 0) >= h.get("imageWidth", 0)})
+    out.sort(key=lambda c: c["vertical"], reverse=True)
+    return out[:k]
+
+
 def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
     c = candidates_pixabay(keywords, min_sec, used, strict, k=4)
     if not c:
@@ -126,7 +150,8 @@ _VCACHE: dict = {}  # (ประโยค, คำค้น) -> ภาพที�
 
 
 def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = (),
-             theme: list[str] = (), context: str = "", log=print) -> Path:
+             theme: list[str] = (), context: str = "", log=print, art: bool = False) -> Path:
+    cand_fn = candidates_art if art else candidates_pixabay
     # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ธีมภาพของทั้งคลิป -> ตัวหลักคำเดียว (ไม่สุ่มภาพนอกเรื่อง)
     words = keywords.split()
     queries = [keywords, *[a for a in alts if a != keywords], *theme]
@@ -139,7 +164,7 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
     fallback, last = None, None
     for qi, q in enumerate(queries):
         if config.PIXABAY_API_KEY:
-            cands = candidates_pixabay(q, min_sec, used, True) or candidates_pixabay(q, min_sec, used, False)
+            cands = cand_fn(q, min_sec, used, True) or cand_fn(q, min_sec, used, False)
             if not cands:
                 continue
             fallback = fallback or cands[0]
