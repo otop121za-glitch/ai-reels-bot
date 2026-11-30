@@ -9,13 +9,14 @@ from bot import llm_gemini  # noqa: E402
 
 KEY = os.environ["PIXABAY_API_KEY"]
 OUT = Path("docs/people"); OUT.mkdir(parents=True, exist_ok=True)
-W = ["asian woman standing full body", "young asian woman full length", "woman standing full body white background", "businesswoman full length isolated", "woman standing smiling full body"]
+W = ["asian woman standing full body", "young asian woman full length", "woman standing full body white background", "businesswoman full length isolated", "woman standing smiling full body", "young woman casual full body", "woman jeans standing full body"]
 M = ["asian man standing full body", "young asian man full length", "man standing full body white background", "businessman full length isolated", "man standing smiling full body"]
 GENDER = ["f", "m", "f", "m", "f", "f", "m", "f"]
 ONLY = [k for k in os.getenv("ONLY", "").split(",") if k]
 CRED = OUT / "sprites.json"
 picked = json.loads(CRED.read_text()) if CRED.exists() else {}
 used = {v["id"] for v in picked.values()}
+users = {v.get("user") for k, v in picked.items() if k not in ONLY}
 session = new_session("isnet-general-use")
 
 
@@ -48,11 +49,12 @@ for i, g in enumerate(GENDER):
     for q in queries:
         r = requests.get("https://pixabay.com/api/", timeout=30, params={
             "key": KEY, "q": q, "per_page": 40, "safesearch": "true", "image_type": "photo", "orientation": "vertical"})
-        hits = [h for h in r.json().get("hits", []) if h["id"] not in used][:8]
+        hits = [h for h in r.json().get("hits", []) if h["id"] not in used and h.get("user") not in users
+                and not any(t in h.get("tags", "") for t in ("3d", "render", "illustration", "cgi", "ai generated"))][:8]
         if not hits:
             continue
         want = ("ผู้หญิง" if g == "f" else "ผู้ชาย") + (" คนจริงคนเดียว เห็นทั้งตัวตั้งแต่หัวจรดเท้า ยืนหันหน้าเข้ากล้อง เห็นหน้าชัด"
-                                                       " แต่งกายสุภาพแบบคนทำงาน ไม่ถือของใหญ่ ไม่ใช่ภาพวาด")
+                                                       " แต่งกายสุภาพแบบคนทำงาน ไม่ถือของใหญ่ ไม่ใช่ภาพวาด ไม่ใช่ภาพ 3D")
         good = llm_gemini.pick_image(want, q, [h["webformatURL"] for h in hits])
         if not good:
             print(key, q, "ไม่มีภาพที่ผ่าน", good, flush=True)
@@ -64,7 +66,7 @@ for i, g in enumerate(GENDER):
             if cut is None:
                 continue
             cut.save(OUT / f"{key}.webp", "WEBP", quality=82, method=6)
-            used.add(h["id"])
+            used.add(h["id"]); users.add(h.get("user"))
             picked[key] = {"id": h["id"], "g": g, "tags": h["tags"], "user": h.get("user"), "page": h.get("pageURL")}
             done = True
             break
