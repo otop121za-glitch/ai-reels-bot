@@ -20,6 +20,24 @@ LINES = [
  ("c3", "อย่าลืมคำสำคัญสีเหลืองนะ", "th-TH-NiwatNeural", 1.1),
  ("c4", "เพลงรอบนี้ชิลดี", "th-TH-NiwatNeural", 1.3),
 ]
+# บทคุยเล่นตอนเดินเจอกัน (คู่ ถาม-ตอบ) -> docs/voices/d*.mp3
+CONVOS = [
+ ("ไปเดินเล่นกันไหม นั่งนานจนขาจะเป็นสนิมแล้ว", "ไปสิ เดี๋ยวแวะชาร์จแบตด้วยนะ"),
+ ("คลิปเมื่อเช้ามีคนกดไลก์เพียบเลย", "จริงเหรอ ดีใจจนไฟกะพริบเลย"),
+ ("ละครหุ่นยนต์ของเราตลกไหมนะ", "ตลกสิ ผมหัวเราะจนน็อตหลุดไปตัวนึง"),
+ ("หิวไฟจัง มีปลั๊กว่างไหม", "มุมห้องโน่นไง อย่าแย่งกันนะ"),
+ ("รอบหน้าทำเรื่องอะไรดี", "เรื่องประวัติศาสตร์ไง คนชอบมาก"),
+ ("วันนี้อากาศดีจังเลยนะ", "เราอยู่ในห้องแอร์ อากาศเหมือนเดิมทุกวันนั่นแหละ"),
+ ("ช่วยดูหน่อย เสาอากาศผมเบี้ยวไหม", "ไม่เบี้ยว หล่อเหมือนเดิมเป๊ะ"),
+ ("เมื่อคืนฝันว่าเป็นแมวด้วย", "หุ่นยนต์ฝันได้ด้วยเหรอ เล่าหน่อยสิ"),
+ ("ใครแอบกินแบตสำรองของฉัน", "ไม่ใช่ผมนะ ผมกินแค่ไฟบ้าน"),
+ ("ใกล้ได้เวลางานแล้ว กลับโต๊ะกันเถอะ", "ไปๆ รอบนี้ทำให้ปังกว่าเดิม"),
+]
+TONES = [("th-TH-NiwatNeural", 1.2), ("th-TH-PremwadeeNeural", 1.12), ("th-TH-NiwatNeural", 0.9),
+         ("th-TH-PremwadeeNeural", 1.25), ("th-TH-NiwatNeural", 1.38)]
+for i, (q, a) in enumerate(CONVOS):
+    LINES.append((f"d{2 * i}", q, *TONES[i % 5]))
+    LINES.append((f"d{2 * i + 1}", a, *TONES[(i + 2) % 5]))
 
 async def make(name, text, voice, pitch):
     raw = OUT / f"{name}.raw.mp3"
@@ -40,6 +58,10 @@ async def main():
     for l in LINES:
         await make(*l)
     (OUT / "index.json").write_text(json.dumps([l[0] for l in LINES]))
+    docs = Path("docs/voices"); docs.mkdir(parents=True, exist_ok=True)
+    import shutil
+    for l in LINES:
+        shutil.copy(OUT / f"{l[0]}.mp3", docs / f"{l[0]}.mp3")
     print("ok", sum((OUT / f"{l[0]}.mp3").stat().st_size for l in LINES), "bytes")
 
 asyncio.run(main())
