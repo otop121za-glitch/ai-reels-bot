@@ -45,7 +45,7 @@ def check() -> dict:
     return r.json()
 
 
-def publish_reel(video: Path, description: str, state: str = "PUBLISHED") -> dict:
+def publish_reel(video: Path, description: str, state: str = "PUBLISHED", cover: str | None = None) -> dict:
     if not (config.FB_PAGE_ID and config.FB_PAGE_TOKEN):
         raise RuntimeError("ยังไม่ได้ตั้ง FB_PAGE_ID / FB_PAGE_TOKEN")
     token = page_token()
@@ -73,7 +73,28 @@ def publish_reel(video: Path, description: str, state: str = "PUBLISHED") -> dic
         "access_token": token, "video_id": video_id, "upload_phase": "finish",
         "video_state": state, "description": description}, timeout=60)
     r.raise_for_status()
-    return {"video_id": video_id, "finish": r.json(), "status": wait_status(video_id, token)}
+    res = {"video_id": video_id, "finish": r.json(), "status": wait_status(video_id, token)}
+    if cover and Path(cover).exists():
+        res["thumbnail"] = set_thumbnail(video_id, Path(cover), token)
+    return res
+
+
+def set_thumbnail(video_id: str, img: Path, token: str) -> str:
+    """ตั้งภาพปก Reels (ถ้า Facebook ไม่รับ ก็ไม่เป็นไร คลิปยังโพสต์ปกติ)"""
+    for _ in range(3):
+        try:
+            with open(img, "rb") as f:
+                r = requests.post(_graph(f"{video_id}/thumbnails"), data={"access_token": token, "is_preferred": "true"},
+                                  files={"source": (img.name, f, "image/jpeg")}, timeout=60)
+            if r.status_code == 200:
+                print("[facebook] ตั้งภาพปกคลิปแล้ว", flush=True)
+                return "ok"
+            msg = r.json().get("error", {}).get("message", r.text[:120])
+        except Exception as e:
+            msg = str(e)
+        print(f"[facebook] ตั้งภาพปกไม่ได้: {msg}", flush=True)
+        time.sleep(10)
+    return f"failed: {msg[:120]}"
 
 
 def wait_status(video_id: str, token: str, tries: int = 20) -> dict:

@@ -501,3 +501,93 @@ def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: i
     if proc.wait() != 0:
         raise RuntimeError("ทำวิดีโอตัวละครไม่สำเร็จ")
     return out
+
+
+def mascot_pose(key: str, out: Path, arms=(158, -158), mouth: int = 2, size: int = 720) -> Path | None:
+    """ภาพนิ่งตัวละครท่าเดียว (ค่าเริ่มต้น = ยกสองมือตกใจ อ้าปาก) สำหรับภาพปก"""
+    from PIL import Image
+    base = config.BASE_DIR / "assets" / "mascots2"
+    if not (base / f"{key}_body.png").exists():
+        return None
+    sc = size / 512 * 0.8
+
+    def load(name):
+        im = Image.open(base / f"{key}_{name}.png").convert("RGBA")
+        return im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
+    head, body, arm = load(f"head_o{mouth}"), load("body"), load("arm")
+    L = head.width
+    ox, oy = (size - L) // 2, size - L
+    fr = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    piv = arm.width // 2
+    for ang, (sx, sy) in ((arms[0], (346, 428)), (arms[1], (166, 428))):
+        fr.alpha_composite(arm.rotate(ang, resample=Image.BICUBIC),
+                           (ox + int(sx * sc) - piv, oy + int(sy * sc) - piv))
+    fr.alpha_composite(body, (ox, oy))
+    fr.alpha_composite(head, (ox, oy))
+    fr.save(out)
+    return out
+
+
+def make_cover(bg: Path, title: str, key: str, page: str, out: Path, work: Path) -> Path:
+    """ภาพปกคลิป 1080x1920: ภาพเรื่องเด่นด้านบน + ชื่อเรื่องตัวใหญ่สีเหลือง/ขาว + หุ่นยนต์ท่าตกใจ + ป้ายชื่อเพจ"""
+    import numpy as np
+    from PIL import Image
+    grad = work / "cover_grad.png"
+    a = np.zeros((H, W, 4), np.uint8)
+    ramp = np.clip((np.arange(H) - H * 0.42) / (H * 0.38), 0, 1) ** 1.2
+    a[..., 3] = (ramp[:, None] * 235).astype(np.uint8)
+    Image.fromarray(a, "RGBA").save(grad)
+    pose = mascot_pose(key, work / "cover_pose.png")
+    # ชื่อเรื่อง: ตัดคำไทยเป็น 2-3 บรรทัด บรรทัดแรกเหลือง ที่เหลือขาว
+    def vis(x):  # นับเฉพาะตัวที่กินที่ (ไม่นับสระบน/ล่าง วรรณยุกต์)
+        return sum(1 for ch in x if not unicodedata.combining(ch))
+
+    def wrap(limit):
+        out, cur = [], ""
+        for wd in _thai_words(title.strip()):
+            if cur.strip() and vis(cur + wd) > limit:
+                out.append(cur.strip())
+                cur = ""
+            cur += wd
+        return out + ([cur.strip()] if cur.strip() else [])
+    for limit, fs in ((7, 190), (8, 170), (10, 145), (13, 120)):  # ใหญ่ที่สุดที่ไม่เกิน 3 บรรทัด
+        lines = wrap(limit)
+        if len(lines) <= 3:
+            break
+    body = "\\N".join(("{\\c&H00D7FF&}" if i == 0 else "{\\c&HFFFFFF&}") + _esc(x) for i, x in enumerate(lines))
+    f = config.FONT_NAME
+    ass = work / "cover.ass"
+    ass.write_text(f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Big,{f},{fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,3,1,16,10,7,60,60,1120,1
+Style: Tag,{f},56,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,2,0,3,16,0,7,60,60,90,1
+Style: Kick,{f},70,&H00FFFFFF,&H00FFFFFF,&H001B53E2,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,60,60,1010,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 2,0:00:00.00,0:00:09.00,Big,,0,0,0,,{{\\frz3}}{body}
+Dialogue: 2,0:00:00.00,0:00:09.00,Tag,,0,0,0,,{_esc(page)}
+Dialogue: 2,0:00:00.00,0:00:09.00,Kick,,0,0,0,,{{\\frz3}}รู้หรือยัง?
+""", "utf-8")
+    sub = ass.resolve().as_posix().replace(":", r"\:")
+    ins = ["-loop", "1", "-i", bg, "-i", grad]
+    fc = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=30,"
+          f"eq=brightness=-0.12:saturation=1.3[bg];"
+          f"[0:v]scale={int(W * 0.9)}:{int(H * 0.43)}:force_original_aspect_ratio=decrease,"
+          f"pad=iw+16:ih+16:8:8:color=white[fg];"
+          f"[bg][fg]overlay=(W-w)/2:150[b1];[b1][1:v]overlay=0:0[b2]")
+    last = "[b2]"
+    if pose:
+        ins += ["-i", pose]
+        fc += f";[2:v]scale=640:-1[m];{last}[m]overlay=W-w+40:H-h-20[b3]"
+        last = "[b3]"
+    fc += f";{last}subtitles='{sub}',format=yuvj420p[v]"
+    run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[v]", "-frames:v", "1",
+         "-q:v", "3", out])
+    return out

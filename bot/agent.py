@@ -185,7 +185,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 log("⏸️ ไม่โพสต์อัตโนมัติ: บทยังไม่ผ่านการพิสูจน์อักษร/ตรวจข้อเท็จจริง — รอเจ้าของเพจตรวจ")
                 return {"error": "บทยังไม่ผ่านการตรวจ ห้ามโพสต์อัตโนมัติ ให้ finish และแจ้งว่าต้องตรวจก่อน"}
             log("📤 กำลังอัปโหลดลง Facebook Reels...")
-            fb = facebook.publish_reel(Path(state["video"]["path"]), inp["caption"])
+            fb = facebook.publish_reel(Path(state["video"]["path"]), inp["caption"], cover=state["video"].get("cover"))
             state["published"] = fb
             state["video"]["caption"] = inp["caption"]
             log(f"🎉 โพสต์แล้ว! video_id={fb['video_id']}")
@@ -245,7 +245,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             if state.get("proofread_ok"):
                 log("📤 โพสต์ลง Facebook Reels (อัตโนมัติ)...")
                 state["published"] = facebook.publish_reel(Path(state["video"]["path"]),
-                                                           state["video"]["caption"])
+                                                           state["video"]["caption"], cover=state["video"].get("cover"))
                 log(f"🎉 โพสต์แล้ว! video_id={state['published']['video_id']}")
             else:
                 log("⏸️ ไม่โพสต์: บทยังไม่ผ่านการตรวจ — คลิปเก็บไว้ให้ตรวจที่ Artifacts")
@@ -256,6 +256,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             result["media"] = url
             log("☁️ เก็บไฟล์คลิปไว้ให้เปิดดูในหน้าเว็บแล้ว")
         result.pop("path", None)
+        result.pop("cover", None)
         if state["published"]:
             result["facebook"] = state["published"]
         pipeline.save_history(result)

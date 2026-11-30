@@ -35,6 +35,7 @@ def _log(job: dict, msg: str):
 def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     """บท (dict มี title/scenes/caption/hashtags/highlights) -> คลิป .mp4 ตัดต่อแบบมืออาชีพ"""
     used, scene_files, narration, durs, timeline, t = set(), [], [], [], [], 0.0
+    first_bg = None
     n = len(sc["scenes"])
     theme = [t.strip() for t in sc.get("theme", []) if str(t).strip()] if isinstance(sc.get("theme"), list) \
         else [t.strip() for t in str(sc.get("theme", "")).split(",") if t.strip()]
@@ -59,6 +60,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                           + (f" (เปลี่ยนภาพ ครั้งที่ {attempt})" if attempt else ""))
                 clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.{'jpg' if art else 'mp4'}", used, kws,
                                         theme, context=s["text"], log=lambda m: _log(job, m), art=art)
+                if i == 0 and j == 0:
+                    first_bg = clip
                 if art:
                     editor.art_shot(clip, ln, (i + j) % 4, shot)
                     break  # ภาพนิ่ง + กล้องเคลื่อน: ไม่ต้องตรวจภาพค้าง
@@ -99,13 +102,26 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         _log(job, f"📊 บิตเรต {br:.1f} Mbps")
     except Exception as e:
         _log(job, f"⚠️ ทำภาพตัวอย่างไม่ได้: {e}")
-    thumb = None
-    try:  # ภาพปกเล็กของคลิป ไว้โชว์ในหน้า Robot Studio (~15 KB)
+    thumb, cover = None, None
+    try:  # ภาพปกคลิปแบบเท่ๆ (ใช้เป็นปก Reels + โชว์ในหน้า Robot Studio)
         import subprocess
+        bg = first_bg
+        if bg is None or str(bg).endswith(".mp4"):
+            bg = work / "cover_bg.jpg"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.0", "-i", str(final), "-frames:v", "1",
+                            str(bg)], check=True, timeout=60)
+        cover = editor.make_cover(Path(bg), sc.get("title", ""), config.PAGE_KEY, config.PAGE_NAME,
+                                  config.OUTPUT_DIR / f"{final.stem}-cover.jpg", work)
+        _log(job, "🖼️ ทำภาพปกคลิปแล้ว")
+    except Exception as e:
+        _log(job, f"⚠️ ทำภาพปกไม่ได้: {e}")
+        cover = None
+    try:  # ภาพปกเล็ก ไว้โชว์ในหน้า Robot Studio (~20 KB)
         tdir = config.BASE_DIR / "docs" / "thumbs"
         tdir.mkdir(parents=True, exist_ok=True)
         tp = tdir / f"{config.PAGE_KEY}-{final.stem}.jpg"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.2", "-i", str(final), "-frames:v", "1",
+        src = ["-i", str(cover)] if cover else ["-ss", "1.2", "-i", str(final)]
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *src, "-frames:v", "1",
                         "-vf", "scale=256:-2", "-q:v", "6", str(tp)], check=True, timeout=60)
         thumb = f"thumbs/{tp.name}"
     except Exception as e:
@@ -114,7 +130,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     _log(job, "🧪 QA คลิปสุดท้าย: " + ("ผ่าน ไม่มีภาพค้าง" if not qa else "พบ " + ", ".join(qa[:5])))
     _log(job, f"✅ ได้คลิปแล้ว: {final.name} ({final.stat().st_size / 1e6:.1f} MB, {t:.1f} วินาที)")
     return {"title": sc.get("title"), "video": final.name, "path": str(final),
-            "caption": caption, "duration": round(t, 1), "thumb": thumb}
+            "caption": caption, "duration": round(t, 1), "thumb": thumb, "cover": str(cover) if cover else None}
 
 
 def run_job(job_id: str, topic: str | None = None, publish: bool | None = None):
