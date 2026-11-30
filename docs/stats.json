@@ -1,5 +1,5 @@
 {
- "updated": 1796038770.512247,
+ "updated": 1796045935.8854625,
  "rpm_usd": [
   0.02,
   0.05
@@ -11,7 +11,7 @@
    "followers": 2,
    "reels": {
     "1873474264077437": {
-     "views": 269,
+     "views": 288,
      "reach": 0,
      "likes": 2,
      "comments": 0,
@@ -19,7 +19,7 @@
      "avg_watch_s": null
     },
     "5086486451564856": {
-     "views": 234,
+     "views": 235,
      "reach": 0,
      "likes": 2,
      "comments": 0,
@@ -51,11 +51,11 @@
      "avg_watch_s": null
     }
    },
-   "total_views": 1337,
+   "total_views": 1357,
    "engagement": 18,
    "est_thb": [
-    0.94,
-    2.34
+    0.95,
+    2.37
    ],
    "notes": [
     "blue_reels_play_count: (#200) read_insights permission missing (https://developers.",
@@ -69,14 +69,30 @@
   "adeet": {
    "name": "อดีตไม่ลับ",
    "followers": 0,
-   "reels": {},
+   "reels": {
+    "2690773828029820": {
+     "views": 0,
+     "reach": 0,
+     "likes": 0,
+     "comments": 0,
+     "shares": 0,
+     "avg_watch_s": null
+    }
+   },
    "total_views": 0,
    "engagement": 0,
    "est_thb": [
     0.0,
     0.0
    ],
-   "notes": []
+   "notes": [
+    "blue_reels_play_count: (#200) read_insights permission missing (https://developers.",
+    "fb_reels_total_plays: (#200) read_insights permission missing (https://developers.",
+    "post_impressions_unique: (#100) The value must be a valid insights metric",
+    "post_video_avg_time_watched: (#200) read_insights permission missing (https://developers.",
+    "post_video_likes_by_reaction_type: (#200) read_insights permission missing (https://developers.",
+    "post_video_social_actions: (#200) read_insights permission missing (https://developers."
+   ]
   },
   "kin": {
    "name": "จานนี้มีที่มา",
