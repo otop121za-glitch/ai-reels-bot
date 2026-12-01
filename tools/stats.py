@@ -121,6 +121,10 @@ def main():
         out["pages"][p["key"]] = info
         print(f"{p['name']}: ผู้ติดตาม {info['followers']} · {len(info['reels'])} คลิป · วิว {tv} · {sorted(notes)}", flush=True)
     out["fb_enabled"] = config.FB_ENABLED
+    try:
+        yt_get("channels", part="id", mine="true")
+    except Exception as e:
+        print(f"[youtube] {e}")
     if YT.get("channel"):
         out["youtube"] = YT["channel"]
     watchdog(pages)
