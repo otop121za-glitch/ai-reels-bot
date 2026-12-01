@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -21,6 +22,9 @@ STATE = ROOT / "customers" / "_state.json"
 STYLES = {x["k"]: x for x in json.load(open(ROOT / "docs/shop/styles.json", encoding="utf-8"))}
 # ตัวละครที่ลูกค้าเลือกให้ออกในคลิป (เสียงพากย์ตามเพศตัวละคร) · ไม่เลือก = ตามสไตล์
 CHARS = {x["k"]: x for x in json.load(open(ROOT / "docs/shop/characters.json", encoding="utf-8"))}
+# ตัวละครที่ลูกค้าสร้างเอง (docs/shop/charmaker.js): c:<สีหลัก>:<สีรอง>:<เครื่องประดับ>:<m|f>
+_ACC = "chef|crown|tophat|explorer|helmet|cap|bow|glasses"
+CUSTOM = re.compile(rf"c:(?:[0-9a-f]{{6}}|gold|dark|white):(?:[0-9a-f]{{6}})?:(?:none|(?:{_ACC})(?:\+(?:{_ACC})){{0,2}}):[mf]")
 MAX = int(os.getenv("MAX_JOBS", "3"))
 PLANS = {"start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)}
 DAILY = int(os.getenv("DAILY_LIMIT", "3"))
@@ -77,7 +81,9 @@ for m in msgs:
     c = json.loads(f.read_text("utf-8"))
     topic = str(req.get("t", ""))[:600].strip()
     style = req.get("s") if req.get("s") in STYLES else "sara"
-    ch = req.get("m") if req.get("m") in CHARS else ""
+    ch = str(req.get("m") or "")[:80]
+    if ch not in CHARS and not CUSTOM.fullmatch(ch):
+        ch = ""
     q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "time": time.time(), "status": "queued"}
     if c.get("expires", 0) < time.time():
         q["status"], q["note"] = "rejected", "แพ็กเกจหมดอายุแล้ว"
@@ -106,7 +112,8 @@ for m in msgs:
     brief = f"{topic}\n\nสไตล์คลิปที่ลูกค้าเลือก: {sty['name']} — {sty['guide']}"
     n0 = len(c.get("clips", []))
     env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
-           "COUNT": "1", "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": (CHARS[ch]["voice"] if ch else sty.get("voice")) or "",
+           "COUNT": "1", "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": (CHARS[ch]["voice"] if ch in CHARS else
+                         ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
            "CHARACTER": ch}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = json.loads(f.read_text("utf-8"))

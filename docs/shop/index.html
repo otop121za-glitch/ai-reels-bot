@@ -162,6 +162,10 @@ h1,h2,h3{font-family:Prompt,sans-serif;letter-spacing:-.2px}
 .cha span{display:inline-block;font:600 12px Prompt,sans-serif;border-radius:999px;padding:2px 10px}
 .cha span.m{color:#7cc8ff;background:rgba(63,211,255,.12)}.cha span.f{color:#ff9ad5;background:rgba(255,122,217,.12)}
 @media(max-width:860px){.chas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cha img{width:96px;height:96px}}
+.mkbox{margin-top:26px;background:linear-gradient(135deg,rgba(255,212,0,.12),rgba(23,27,38,.85) 45%);border:2px solid rgba(255,212,0,.55);border-radius:28px;padding:22px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(255,212,0,.08)}
+.mkh span{display:inline-block;font:700 12px "Chakra Petch",Prompt,sans-serif;letter-spacing:1px;background:var(--yl);color:var(--ink);border-radius:999px;padding:3px 10px}
+.mkh h3{font:800 clamp(22px,3.4vw,28px) Prompt,sans-serif;margin:8px 0 4px}.mkh p{margin:0 0 16px;color:#c9cdd8;font-size:15.5px}
+.mkbox>.btn{margin-top:16px}
 #bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(700px 420px at 10% 20%,rgba(255,212,0,.07),transparent 70%),radial-gradient(800px 500px at 90% 80%,rgba(63,211,255,.06),transparent 70%)}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:50;padding:16px}
@@ -260,13 +264,13 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <div class="sh"><small>แพ็กเกจ</small><h2>เลือกแพ็กเกจ แล้วเริ่มสั่งได้ทันที</h2><p>จ่ายครั้งเดียว ไม่ผูกมัด ไม่ต่ออายุอัตโนมัติ</p></div>
   <div class="plans">
     <div class="plan"><h3>เริ่มต้น</h3><div class="per">ลองใช้ก่อน ไม่เสี่ยง</div><div class="price">990 <small>บาท</small></div><div class="each">ตกคลิปละ 330 บาท</div>
-      <ul><li>คลิปสั้น AI <b>3 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b></li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li></ul>
+      <ul><li>คลิปสั้น AI <b>3 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li></ul>
       <a class="btn k" href="pay.html?plan=start">ซื้อเลย</a></div>
     <div class="plan hot"><span class="badge">🔥 คุ้มที่สุด</span><h3>ร้านค้า</h3><div class="per">ลงคลิปได้ทุก 2–3 วัน</div><div class="price">2,990 <small>บาท/เดือน</small></div><div class="each">ตกคลิปละ 249 บาท</div>
-      <ul><li>คลิปสั้น AI <b>12 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b></li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
+      <ul><li>คลิปสั้น AI <b>12 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
       <a class="btn y" href="pay.html?plan=shop">ซื้อเลย</a></div>
     <div class="plan"><h3>โปร</h3><div class="per">ลงคลิปได้ทุกวัน</div><div class="price">5,900 <small>บาท/เดือน</small></div><div class="each">ตกคลิปละ 197 บาท</div>
-      <ul><li>คลิปสั้น AI <b>30 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b></li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
+      <ul><li>คลิปสั้น AI <b>30 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
       <a class="btn k" href="pay.html?plan=pro">ซื้อเลย</a></div>
   </div>
   <p class="note">สั่งได้สูงสุดวันละ 3 คลิป · มีรหัสอยู่แล้ว? <a href="app.html">เข้าห้องทำงาน</a></p>
@@ -297,7 +301,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </div></section>
 
 <section id="chars" style="padding-top:0"><div class="w">
-  <div class="sh"><small>ตัวละคร</small><h2>เลือกตัวละครประจำร้านคุณ</h2><p>12 ตัวละครหุ่นยนต์ ขยับปาก ทำท่าทางตามเสียงพากย์ อยู่ในคลิปของคุณตลอดเรื่อง</p></div>
+  <div class="sh"><small>ตัวละคร</small><h2>เลือกหรือสร้างตัวละครประจำร้านคุณ</h2><p>12 ตัวละครหุ่นยนต์ ขยับปาก ทำท่าทางตามเสียงพากย์ อยู่ในคลิปของคุณตลอดเรื่อง</p></div>
   <div class="chas">
     <div class="cha" style="--d:0.00s"><img src="chars/sara.png" alt="" loading="lazy"><b>น้องสาระ</b><p>หุ่นยนต์ช่างรู้ สดใส เป็นกันเอง</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
     <div class="cha" style="--d:0.23s"><img src="chars/adeet.png" alt="" loading="lazy"><b>ลุงอดีต</b><p>นักสำรวจ เล่าเรื่องเก่งที่สุด</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
@@ -311,6 +315,11 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <div class="cha" style="--d:2.07s"><img src="chars/blue-cap.png" alt="" loading="lazy"><b>บลูแคป</b><p>วัยรุ่น สายสปอร์ต สนุกสนาน</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
     <div class="cha" style="--d:2.30s"><img src="chars/pink-glasses.png" alt="" loading="lazy"><b>ครูพิงค์</b><p>คุณครูใจดี สอนเข้าใจง่าย</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
     <div class="cha" style="--d:2.53s"><img src="chars/cream-crown.png" alt="" loading="lazy"><b>เจ้าหญิงครีม</b><p>อ่อนหวาน เหมาะกับนิทาน ของขวัญ</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
+  </div>
+  <div class="mkbox">
+    <div class="mkh"><span>✨ ใหม่</span><h3>หรือสร้างตัวละครของคุณเอง แค่พิมพ์</h3><p>บอกสี หมวก แว่น เพศ หรือชื่อ หุ่นยนต์จะประกอบร่างให้ทันที แล้วใช้ในคลิปของคุณได้เลย</p></div>
+    <div id="mkdemo"></div>
+    <a class="btn y" href="#plans">ชอบตัวนี้ เริ่มใช้งาน →</a>
   </div>
 </div></section>
 
@@ -337,6 +346,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </div>
 <div id="ov" hidden><video id="ovv" controls playsinline></video><button class="btn y" id="ovx">ปิด</button></div>
 
+<script src="charmaker.js"></script>
 <script>
 const CLIPS = [{"k": "sara", "t": "มนุษย์เรากำลังเย็นลง", "th": "thumbs/sara-20261130-210557-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261130-210557-v1.mp4", "d": 52}, {"k": "sara", "t": "กบแข็งเป็นน้ำแข็งฟื้นได้", "th": "thumbs/sara-20261201-073341-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261201-073341-v1.mp4", "d": 53}, {"k": "sara", "t": "ดวงจันทร์กำลังหนีโลก", "th": "thumbs/sara-20261201-134943-v3.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261201-134943-v3.mp4", "d": 58}, {"k": "adeet", "t": "หอไอเฟลเกือบโดนรื้อทิ้ง?", "th": "thumbs/adeet-20261130-213040-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261130-213040-v1.mp4", "d": 61}, {"k": "adeet", "t": "ความลับกำแพงเมืองจีน", "th": "thumbs/adeet-20261201-075534-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261201-075534-v1.mp4", "d": 47}, {"k": "adeet", "t": "ประวัติวันคริสต์มาส", "th": "thumbs/adeet-20261201-141117-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261201-141117-v1.mp4", "d": 57}, {"k": "kin", "t": "ที่มาข้าวผัดอเมริกัน", "th": "thumbs/kin-20261130-202619-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-202619-v1.mp4", "d": 65}, {"k": "kin", "t": "ส้มตำ ไม่ใช่ของไทย?", "th": "thumbs/kin-20261130-215351-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-215351-v1.mp4", "d": 53}, {"k": "kin", "t": "ที่มา ชานมไข่มุก", "th": "thumbs/kin-20261201-081238-v2.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261201-081238-v2.mp4", "d": 55}];
 const $=id=>document.getElementById(id);
@@ -409,6 +419,9 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
  if(RM){addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true})}
  document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run)requestAnimationFrame(frame)});
  requestAnimationFrame(frame)})();
+
+{const el=$('mkdemo');let on=false;const go=()=>{if(on)return;on=true;CharMaker.mount(el,{examples:6,onChange:r=>{try{localStorage.setItem('ss_char_text',r.text)}catch(_){}}})};
+ if('IntersectionObserver' in window)new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){go();o.disconnect()}},{rootMargin:'400px'}).observe(el);else go()}
 </script>
 </body>
 </html>

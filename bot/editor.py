@@ -443,11 +443,77 @@ def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
         raise RuntimeError(f"preview not written (rc={p.returncode}): {p.stderr[-600:]}")
 
 
+def _custom_src(spec: str):
+    """ตัวละครที่ลูกค้าสร้างเอง: "c:<สีหลัก>:<สีรอง>:<เครื่องประดับ+...>:<m|f>" (ย้อมสีแบบเดียวกับ docs/shop/charmaker.js)"""
+    import re
+    import numpy as np
+    from PIL import Image
+    f = (spec.split(":") + [""] * 5)[1:5]
+    main, acc2, accs = f[0], f[1], [a for a in f[2].split("+") if a and a != "none"]
+    ok = lambda h: bool(re.fullmatch(r"[0-9a-fA-F]{6}", h or ""))
+    pal = main if main in ("gold", "dark") else "white"
+    base = config.BASE_DIR / "assets" / "cast"
+    M = np.array([int(main[i:i + 2], 16) for i in (0, 2, 4)], float) if ok(main) else None
+    A = acc2 if ok(acc2) else (main if ok(main) else "")
+    acc_imgs = [Image.open(base / f"acc_{a}.png").convert("RGBA") for a in accs if (base / f"acc_{a}.png").exists()]
+
+    def hsv(rgb):
+        r, g, b = rgb[..., 0] / 255, rgb[..., 1] / 255, rgb[..., 2] / 255
+        mx, mn = np.max(rgb / 255, -1), np.min(rgb / 255, -1)
+        d = mx - mn
+        h = np.zeros_like(mx)
+        nz = d > 0
+        rr = nz & (mx == r)
+        gg = nz & (mx == g) & ~rr
+        bb = nz & ~rr & ~gg
+        h[rr] = ((g - b)[rr] / d[rr]) % 6
+        h[gg] = (b - r)[gg] / d[gg] + 2
+        h[bb] = (r - g)[bb] / d[bb] + 4
+        return (h * 60) % 360, np.where(mx > 0, d / np.maximum(mx, 1e-9), 0), mx
+
+    def rgb_from(h, s, v):
+        c = v * s
+        x = c * (1 - np.abs((h / 60) % 2 - 1))
+        m = v - c
+        z = np.zeros_like(h)
+        k = (h // 60).astype(int) % 6
+        r = np.choose(k, [c, x, z, z, x, c])
+        g = np.choose(k, [x, c, c, x, z, z])
+        b = np.choose(k, [z, z, x, c, c, x])
+        return np.stack([r + m, g + m, b + m], -1) * 255
+
+    def tint(im):
+        a = np.asarray(im).astype(float)
+        rgb, al = a[..., :3], a[..., 3]
+        h, s, v = hsv(rgb)
+        out = rgb.copy()
+        if A:
+            ah, as_, _ = hsv(np.array([[int(A[i:i + 2], 16) for i in (0, 2, 4)]], float))
+            sel = (s > 0.35) & (v > 0.3) & (al > 0)
+            out[sel] = rgb_from(np.full(sel.sum(), ah[0]), np.full(sel.sum(), float(np.clip(as_[0] * .95, .55, 1))), v[sel])
+        if M is not None:
+            L = M + (255 - M) * 0.42
+            sel = ~((s > 0.35) & (v > 0.3)) & (al > 0)
+            out[sel] = rgb[sel] * 0.12 + (rgb[sel] * L / 255) * 0.88
+        a[..., :3] = np.clip(out, 0, 255)
+        return Image.fromarray(a.astype("uint8"), "RGBA")
+
+    def ld(name):
+        im = tint(Image.open(base / f"{pal}_{name}.png").convert("RGBA"))
+        if name.startswith("head_"):
+            for x in acc_imgs:
+                im.alpha_composite(x)
+        return im
+    return ld
+
+
 def _mascot_src(key: str):
     """คืนฟังก์ชันโหลดชิ้นส่วนตัวละคร (ขนาด 512 ดั้งเดิม) หรือ None
     key = "sara"/"adeet"/"kin" (assets/mascots2) หรือ "สี:เครื่องประดับ" เช่น "pink:bow" (assets/cast + หมวก/โบว์ทับหัว)"""
     from PIL import Image
     key = config.CHARACTER or key
+    if key.startswith("c:"):
+        return _custom_src(key)
     if ":" in key:
         pal, acc = (key.split(":", 1) + ["none"])[:2]
         base = config.BASE_DIR / "assets" / "cast"
