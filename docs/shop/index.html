@@ -52,6 +52,22 @@ section{padding:64px 0}
 .card .from s{color:var(--mute);font-weight:400}
 .card.new{border-style:dashed}
 .tag{display:inline-block;background:var(--yl);border-radius:6px;padding:0 8px;font:600 12px Kanit;margin-left:6px;vertical-align:middle}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.sty{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.sty:hover{transform:translateY(-2px)}
+.sty:focus-visible{outline:3px solid #3a8bff;outline-offset:2px}
+.sty .em{width:56px;height:56px;border-radius:16px;background:var(--paper);display:grid;place-items:center;font-size:28px}
+.sty h3{font-size:19px;margin-bottom:2px}
+.sty small{display:block;color:var(--mute);font:500 13px Kanit;margin-bottom:6px}
+.sty p{margin:0;color:#3d414c;font-size:15px}
+.sty .pick{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:600 15px Kanit}
+.sty .pick span{border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:13px}
+.sty[aria-pressed=true]{border-color:var(--ink);box-shadow:0 10px 30px rgba(13,15,20,.15)}
+.sty[aria-pressed=true] .em{background:var(--yl)}
+.sty[aria-pressed=true] .pick span{background:var(--ink);color:var(--yl)}
+.sty[aria-pressed=true] .pick span::before{content:"✓ "}
+.picked{position:sticky;bottom:12px;margin-top:18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.picked[hidden]{display:none}
 .dark{background:var(--ink);color:#fff}
 .dark .sh p{color:#aab0bd}
 .reel{display:grid;grid-auto-flow:column;grid-auto-columns:min(200px,44vw);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
@@ -103,7 +119,7 @@ footer a{color:#c9cdd8}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><img src="../brand/sara.png" alt=""><b>สมองสะดุ้ง AI Studio</b><a class="btn o hide" href="#plans" style="color:#fff">ดูราคา</a><a class="btn y" href="#contact">ปรึกษาฟรี</a></div></nav>
+<nav><div class="wrap"><img src="../brand/sara.png" alt=""><b>สมองสะดุ้ง AI Studio</b><a class="btn o hide" href="#styles" style="color:#fff">สไตล์คลิป</a><a class="btn o hide" href="#plans" style="color:#fff">ดูราคา</a><a class="btn y" href="#contact">ปรึกษาฟรี</a></div></nav>
 
 <header class="hero"><div class="wrap">
   <div>
@@ -127,6 +143,12 @@ footer a{color:#c9cdd8}
     <div class="card new"><div class="ic">✍️</div><h3>แคปชันและโพสต์รายเดือน <span class="tag">ใหม่</span></h3><p>วางแผนคอนเทนต์ 30 วัน เขียนแคปชันขายของ พร้อมแฮชแท็ก ตามสไตล์แบรนด์คุณ</p><div class="from">เริ่ม 1,490 บาท/เดือน</div></div>
     <div class="card new"><div class="ic">🌐</div><h3>เว็บไซต์หน้าเดียว <span class="tag">ใหม่</span></h3><p>หน้าเว็บขายสินค้าหรือบริการแบบหน้านี้ ดูดีบนมือถือ มีปุ่มทัก LINE และฟอร์มสั่งซื้อที่แจ้งเตือนเข้ามือถือ</p><div class="from">เริ่ม 2,490 บาท</div></div>
   </div>
+</div></section>
+
+<section id="styles" style="padding-top:0"><div class="wrap">
+  <div class="sh"><h2>เลือกสไตล์คลิปที่ชอบ</h2><p>แตะเพื่อเลือกได้มากกว่า 1 แบบ แล้วกด "ปรึกษาสไตล์ที่เลือก" เราจะทำตัวอย่างสั้นๆ ให้ดูก่อนตัดสินใจ</p></div>
+  <div class="styles"><button type="button" class="sty" aria-pressed="false" data-s="เล่าเรื่อง นิทาน ประวัติศาสตร์"><div class="em">📜</div><div><h3>เล่าเรื่อง นิทาน ประวัติศาสตร์</h3><small>AI Storytelling</small><p>ภาพสไตล์สมจริงหรือกึ่งการ์ตูน เล่าเรื่องสั้น เรื่องผี เรื่องลึกลับ หรือเกร็ดประวัติศาสตร์ พร้อมเสียงพากย์และซับตัวใหญ่อ่านง่าย</p><div class="pick">เริ่ม 390 บาท/คลิป<span>เลือก</span></div></div></button><button type="button" class="sty" aria-pressed="false" data-s="ของกินสโลว์โมชัน / ASMR"><div class="em">🍜</div><div><h3>ของกินสโลว์โมชัน / ASMR</h3><small>Food & ASMR</small><p>อาหารซูมใกล้ เนื้อฉ่ำ ซอสเยิ้ม ควันลอย เสียงเคี้ยวกรุบกรอบ ดูเพลินจนคนหยุดเลื่อน เหมาะกับร้านอาหารและของกิน</p><div class="pick">เริ่ม 590 บาท/คลิป<span>เลือก</span></div></div></button><button type="button" class="sty" aria-pressed="false" data-s="สัตว์พูดได้"><div class="em">🐶</div><div><h3>สัตว์พูดได้</h3><small>Talking Animals</small><p>น้องหมา น้องแมว ใส่ชุดทำงาน บ่นเรื่องชีวิตประจำวัน หรือรีวิวสินค้าแบบตลกๆ ช่วยให้คนจำแบรนด์ได้</p><div class="pick">เริ่ม 590 บาท/คลิป<span>เลือก</span></div></div></button><button type="button" class="sty" aria-pressed="false" data-s="คน AI พูดให้ความรู้ / รีวิว"><div class="em">🧑‍💼</div><div><h3>คน AI พูดให้ความรู้ / รีวิว</h3><small>AI Avatar</small><p>พิธีกร AI หน้าตาดีพูดหน้ากล้อง แชร์ทริค แนะนำสินค้า หรืออ่านข่าว ไม่ต้องถ่ายหน้าตัวเอง</p><div class="pick">เริ่ม 790 บาท/คลิป<span>เลือก</span></div></div></button><button type="button" class="sty" aria-pressed="false" data-s="แฟนตาซี ภาพลวงตาเหนือจริง"><div class="em">🪐</div><div><h3>แฟนตาซี ภาพลวงตาเหนือจริง</h3><small>Surreal & Fantasy</small><p>คลิปสั้น 5–10 วินาทีที่แปลกตา เช่น บ้านจิ๋วในผลไม้ โลกอนาคต หรือเปลี่ยนของธรรมดาให้กลายเป็นของกิน</p><div class="pick">เริ่ม 490 บาท/คลิป<span>เลือก</span></div></div></button><button type="button" class="sty" aria-pressed="false" data-s="รูปเก่าขยับได้"><div class="em">🖼️</div><div><h3>รูปเก่าขยับได้</h3><small>Photo Animation</small><p>ทำให้รูปเก่า รูปครอบครัว หรือภาพวาดดังๆ ยิ้ม ขยับตัว หรือกอดกัน เหมาะเป็นของขวัญ</p><div class="pick">เริ่ม 290 บาท/รูป<span>เลือก</span></div></div></button></div>
+  <div class="picked" id="picked" hidden><span id="pickedTxt"></span><a class="btn y" href="#contact">ปรึกษาสไตล์ที่เลือก →</a></div>
 </div></section>
 
 <section id="work" class="dark"><div class="wrap">
@@ -179,6 +201,7 @@ footer a{color:#c9cdd8}
   <form id="f">
     <div class="row2"><label>ชื่อ *<input name="name" required autocomplete="name"></label><label>เบอร์โทร หรือ LINE ID *<input name="contact" required></label></div>
     <label>สนใจบริการ<select name="service"><option>ยังไม่แน่ใจ อยากปรึกษา</option><option>คลิปสั้น AI</option><option>ระบบลงคลิปอัตโนมัติ</option><option>โลโก้ / ภาพ / ปกคลิป</option><option>แชทบอท AI ตอบลูกค้า</option><option>พากย์เสียงและซับไทย</option><option>แคปชันและโพสต์รายเดือน</option><option>เว็บไซต์หน้าเดียว</option><option>แพ็กเกจ ทดลอง 990</option><option>แพ็กเกจ ร้านค้าออนไลน์ 2,990/เดือน</option><option>แพ็กเกจ ช่องอัตโนมัติ 5,900/เดือน</option></select></label>
+    <label>สไตล์คลิปที่เลือก<input name="styles" id="stylesIn" readonly placeholder="แตะเลือกสไตล์ในหัวข้อ “เลือกสไตล์คลิปที่ชอบ”"></label>
     <label>รายละเอียดงาน<textarea name="detail" rows="4" placeholder="เช่น ร้านขายเสื้อผ้า อยากได้คลิปแนะนำสินค้า 10 คลิป/เดือน"></textarea></label>
     <button class="btn y" type="submit">ส่งข้อมูล</button>
     <div id="msg" role="status" aria-live="polite"></div>
@@ -204,14 +227,18 @@ function closeOv(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();
 $('ovx').onclick=closeOv;$('ov').onclick=e=>{if(e.target.id==='ov')closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
 if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
 document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',()=>{const s=document.querySelector('select[name=service]');[...s.options].forEach(o=>{if(o.text.includes(a.dataset.plan.split(' ')[0]))s.value=o.text})}));
+const picks=new Set();
+document.querySelectorAll('.sty').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.s,on=!picks.has(k);on?picks.add(k):picks.delete(k);b.setAttribute('aria-pressed',on);
+ const t=[...picks].join(', ');$('stylesIn').value=t;$('picked').hidden=!picks.size;$('pickedTxt').textContent=`เลือกแล้ว ${picks.size} แบบ`;
+ if(picks.size){const s=document.querySelector('select[name=service]');s.value='คลิปสั้น AI'}}));
 let sent=0;
 $('f').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('msg');
  if(Date.now()-sent<60000){m.textContent='ส่งไปแล้วครับ รอสักครู่นะครับ';return}
  m.style.color='';m.textContent='กำลังส่ง…';
  const body={topic:ORDERS,title:'🛒 ลูกค้าใหม่: '+f.get('service'),priority:5,tags:['moneybag'],
-  message:`ชื่อ: ${f.get('name')}\nติดต่อ: ${f.get('contact')}\nบริการ: ${f.get('service')}\nรายละเอียด: ${f.get('detail')||'-'}`};
+  message:`ชื่อ: ${f.get('name')}\nติดต่อ: ${f.get('contact')}\nบริการ: ${f.get('service')}\nสไตล์: ${f.get('styles')||'-'}\nรายละเอียด: ${f.get('detail')||'-'}`};
  try{const r=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw 0;
-  sent=Date.now();e.target.reset();m.style.color='#1f9d55';m.textContent='✅ ได้รับข้อมูลแล้ว เราจะติดต่อกลับโดยเร็วที่สุดครับ'}
+  sent=Date.now();e.target.reset();picks.clear();document.querySelectorAll('.sty').forEach(b=>b.setAttribute('aria-pressed','false'));$('picked').hidden=true;m.style.color='#1f9d55';m.textContent='✅ ได้รับข้อมูลแล้ว เราจะติดต่อกลับโดยเร็วที่สุดครับ'}
  catch(err){m.style.color='#c0392b';m.textContent=LINE_URL?'ส่งไม่สำเร็จ กรุณาทัก LINE แทนนะครับ':'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ'}});
 </script>
 </body>
