@@ -59,6 +59,7 @@ def find_ref(code: str):
 
 
 DAILY = int(os.getenv("DAILY_LIMIT", "3"))
+ACCOUNTS_ONLY = os.getenv("ACCOUNTS_ONLY") == "1"  # รอบเร็ว (ไม่ต้องติดตั้ง ffmpeg): เปิดบัญชี + เพิ่มเครดิตทันที
 
 
 def git_save(msg):
@@ -82,19 +83,23 @@ jobs = 0
 for m in msgs:
     if jobs >= MAX:  # ที่เหลือรอรอบหน้า
         break
-    st["seen"] = (st["seen"] + [m["id"]])[-300:]
-    st["since"] = m["id"]
+    if not ACCOUNTS_ONLY:
+        st["seen"] = (st["seen"] + [m["id"]])[-300:]
+        st["since"] = m["id"]
     # กันส่งข้อความเดิมซ้ำ (replay): จำลายนิ้วมือข้อความ + ไม่รับคำสั่งเก่าเกิน 3 วัน
     hsh = hashlib.sha256(m.get("message", "").encode()).hexdigest()[:20]
     if hsh in st.setdefault("h", []):
-        print("⚠️ ข้ามข้อความซ้ำ", flush=True)
+        print("⚠️ ข้ามข้อความที่ทำไปแล้ว", flush=True)
         continue
-    st["h"] = (st["h"] + [hsh])[-2000:]
     try:
         req = decrypt(priv, m.get("message", ""))
     except Exception:
+        st["h"] = (st["h"] + [hsh])[-2000:]
         print("⚠️ ข้ามคำสั่งที่อ่านไม่ได้", flush=True)
         continue
+    if ACCOUNTS_ONLY and req.get("type") != "signup":
+        continue  # รอบเร็ว: เปิดบัญชี/เพิ่มเครดิตก่อน งานทำคลิปรอรอบหลัก
+    st["h"] = (st["h"] + [hsh])[-2000:]
     if abs(time.time() - (req.get("ts") or 0) / 1000) > 3 * 86400:
         print("⚠️ ข้ามคำสั่งที่เก่าเกินไป", flush=True)
         continue
