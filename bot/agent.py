@@ -204,6 +204,8 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             state.update(video=res, script=inp)
             return {k: res[k] for k in ("video", "duration", "title")}
         if name == "publish_reel":
+            if publish and not config.FB_ENABLED:
+                return {"error": "ปิดการโพสต์ Facebook ไว้ชั่วคราว — ให้ finish ได้เลย (ระบบจะอัปโหลด YouTube ให้เอง)"}
             if not publish:
                 return {"error": "ไม่ได้รับอนุญาตให้โพสต์ในรอบนี้ — ให้ finish ได้เลย"}
             if not state["video"]:
@@ -268,7 +270,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         if not state["video"]:
             raise RuntimeError("agent จบงานโดยไม่ได้สร้างคลิป")
         # กันพลาด: ถ้าอนุญาตให้โพสต์ คลิปผ่านการตรวจ แต่ AI ลืมเรียก publish_reel -> โพสต์ให้เอง
-        if publish and not state["published"]:
+        if publish and config.FB_ENABLED and not state["published"]:
             if state.get("proofread_ok"):
                 log("📤 โพสต์ลง Facebook Reels (อัตโนมัติ)...")
                 try:

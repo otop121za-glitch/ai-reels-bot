@@ -55,3 +55,6 @@ WIDTH, HEIGHT, FPS = 1080, 1920, 30
 
 MASCOT = os.getenv("MASCOT", "true").lower() != "false"  # ตัวละครผู้เล่าเรื่องในคลิป
 VIDEO_STYLE = os.getenv("VIDEO_STYLE", "drama").strip().lower()  # animation = ภาพการ์ตูนขยับ, footage = วิดีโอจริง
+
+# ปิดการโพสต์ Facebook ได้ (ตั้ง Variable FB_ENABLED=true เมื่อมีบัญชี/เพจใช้งานได้อีกครั้ง)
+FB_ENABLED = os.getenv("FB_ENABLED", "true").lower() != "false"

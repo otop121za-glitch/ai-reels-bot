@@ -61,6 +61,8 @@ def main():
         notes = set()
         info = {"name": p["name"], "followers": None, "reels": {}}
         try:
+            if not config.FB_ENABLED:
+                raise RuntimeError("ปิดการเชื่อม Facebook ไว้ชั่วคราว")
             tok = facebook.page_token()
             j = get(p["page_id"], tok, fields="followers_count,fan_count")
             info["followers"] = j.get("followers_count", j.get("fan_count"))
@@ -83,8 +85,12 @@ def main():
 
 def watchdog(pages):
     """ตรวจสุขภาพระบบล่วงหน้า: token/สิทธิ์ใกล้หมด, เพจไม่มีคลิปใหม่นานผิดปกติ"""
+    if not config.FB_ENABLED:
+        print("🩺 ปิดการเชื่อม Facebook ไว้ — ข้ามการเช็ก token")
     run = f"https://github.com/{os.getenv('GITHUB_REPOSITORY', '')}/actions"
     try:
+        if not config.FB_ENABLED:
+            raise RuntimeError("skip")
         d = requests.get(f"{G}/debug_token", timeout=30, params={"input_token": config.FB_PAGE_TOKEN,
                                                                  "access_token": config.FB_PAGE_TOKEN}).json()
         if "error" in d or not d.get("data", {}).get("is_valid", False):
@@ -110,8 +116,8 @@ def watchdog(pages):
         limit = 15 if len(p.get("rounds", [0, 1, 2])) >= 3 else 20  # ชั่วโมง
         if last and time.time() - last > limit * 3600:
             alerts.raise_alert("stale", p["name"], f"คลิปล่าสุดเมื่อ {int((time.time() - last) / 3600)} ชั่วโมงก่อน", run)
-        posted = [e for e in h[-3:] if e.get("facebook")]
-        if len(h) >= 3 and not posted and h[-1].get("time", 0) > time.time() - 2 * 86400:
+        posted = [e for e in h[-3:] if e.get("facebook") or e.get("youtube")]
+        if config.FB_ENABLED and len(h) >= 3 and not posted and h[-1].get("time", 0) > time.time() - 2 * 86400:
             alerts.raise_alert("post", p["name"], "3 คลิปล่าสุดไม่ได้ขึ้นเพจเลย", run)
 
 
