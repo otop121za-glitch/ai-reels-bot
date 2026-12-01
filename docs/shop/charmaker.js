@@ -55,7 +55,7 @@ window.CharMaker = (() => {
     if (!main || main.length !== 6) { if (!acc2) return cv }
     const d = x.getImageData(0, 0, cv.width, cv.height), p = d.data;
     const M = main && main.length === 6 ? hexRgb(main) : null, A = acc2 ? rgb2hsv(...hexRgb(acc2)) : M ? rgb2hsv(...M) : null;
-    const L = M ? M.map(c => c + (255 - c) * 0.42) : null;
+    const L = M ? M.map(c => c + (255 - c) * 0.22) : null;
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const [h, s, v] = rgb2hsv(p[i], p[i + 1], p[i + 2]);
       if (s > 0.35 && v > 0.3) { if (A) { const o = hsv2rgb(A[0], Math.max(.55, Math.min(1, A[1] * .95)), v); p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2] } }
       else if (L) { for (let k = 0; k < 3; k++) p[i + k] = p[i + k] * 0.12 + (p[i + k] * L[k] / 255) * 0.88 } }
@@ -68,24 +68,43 @@ window.CharMaker = (() => {
     const accImgs = await Promise.all(c.accs.map(a => img('acc_' + a).catch(() => null)));
     return { heads, body: await tn('body'), arm: await tn('arm'), accs: accImgs.filter(Boolean) };
   }
-  function frame(x, P, S, t, talking) {
-    const sc = S / 512 * 0.86, L = 512 * sc, ox = (S - L) / 2, oy = S - L, bob = Math.sin(t * 3.4) * 3;
+  const ez = v => { v = Math.max(0, Math.min(1, v)); return 1 - Math.pow(1 - v, 3) };
+  const bounce = v => { v = Math.max(0, Math.min(1, v)); return v < 1 ? 1 - Math.abs(Math.cos(v * Math.PI * 2.5)) * (1 - v) : 1 };
+  /* b = ความคืบหน้าการประกอบร่าง 0..1 (1 = ประกอบเสร็จ) */
+  function frame(x, P, S, t, talking, b = 1) {
+    const sc = S / 512 * 0.86, L = 512 * sc, ox = (S - L) / 2, oy = S - L, bob = b < 1 ? 0 : Math.sin(t * 3.4) * 3;
     const lv = talking ? (Math.sin(t * 17) + Math.sin(t * 7.3)) * .5 : -1, m = lv < -.2 ? 0 : lv < .4 ? 1 : 2;
     const blink = (t % 3.6) < .12, head = blink ? P.heads[3] : P.heads[m];
     x.clearRect(0, 0, S, S);
-    const ar = talking ? 40 + Math.sin(t * 2.3) * 35 : 14, al = talking ? -40 - Math.sin(t * 1.9 + 1) * 35 : -14;
-    for (const [ang, sx] of [[ar, 346], [al, 166]]) { x.save(); x.translate(ox + sx * sc, oy + 428 * sc + bob); x.rotate(ang * Math.PI / 180); x.drawImage(P.arm, -256 * sc, -256 * sc, L, L); x.restore() }
-    x.drawImage(P.body, ox, oy + bob, L, L);
+    const pb = ez(b / .35), ph = bounce((b - .25) / .4), pa = ez((b - .55) / .25), pc = bounce((b - .7) / .3);
+    const yb = (1 - pb) * S * .7, yh = (1 - ph) * -S * 1.1, yc = (1 - pc) * -S * 1.2;
+    const ar = b < 1 ? 14 + (1 - pa) * 150 : talking ? 40 + Math.sin(t * 2.3) * 35 : 14, al = b < 1 ? -14 - (1 - pa) * 150 : talking ? -40 - Math.sin(t * 1.9 + 1) * 35 : -14;
+    x.globalAlpha = pb;
+    if (pa > 0 || b >= 1) { x.globalAlpha = b >= 1 ? 1 : pa;
+      for (const [ang, sx] of [[ar, 346], [al, 166]]) { x.save(); x.translate(ox + sx * sc, oy + 428 * sc + bob + yb); x.rotate(ang * Math.PI / 180); x.drawImage(P.arm, -256 * sc, -256 * sc, L, L); x.restore() } }
+    x.globalAlpha = Math.max(pb, b >= 1 ? 1 : 0); x.drawImage(P.body, ox, oy + bob + yb, L, L); x.globalAlpha = 1;
     const nod = talking ? -Math.abs(Math.sin(t * 9)) * 3 : 0;
-    x.drawImage(head, ox, oy + bob + nod, L, L); for (const a of P.accs) x.drawImage(a, ox, oy + bob + nod, L, L);
+    if (b >= 1 || b > .25) x.drawImage(head, ox, oy + bob + nod + yh, L, L);
+    if (b >= 1 || b > .7) for (const a of P.accs) x.drawImage(a, ox, oy + bob + nod + yh + yc, L, L);
+    if (b < 1 && b > .85 || (b >= 1 && P.flash && t - P.flash < .6)) {  // ประกายตอนประกอบเสร็จ
+      const k = b < 1 ? (b - .85) / .15 : 1 - (t - P.flash) / .6; x.save(); x.globalAlpha = Math.max(0, k) * .9; x.strokeStyle = '#ffd400'; x.lineWidth = 3;
+      for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283 + t, r1 = S * .3, r2 = S * (.36 + .1 * (1 - k)); x.beginPath(); x.moveTo(S / 2 + Math.cos(an) * r1, S * .45 + Math.sin(an) * r1); x.lineTo(S / 2 + Math.cos(an) * r2, S * .45 + Math.sin(an) * r2); x.stroke() }
+      x.restore() }
   }
   /* แสดงตัวละครบน canvas แบบขยับ (พูด/หยุดพูดสลับกัน) */
   function live(canvas, spec) {
-    const S = canvas.width, x = canvas.getContext('2d'); let P = null, alive = true, cur = spec, t0 = performance.now();
-    const load = s => parts(s).then(p => { if (s === cur) P = p }).catch(() => {});
+    const S = canvas.width, x = canvas.getContext('2d'); let P = null, alive = true, cur = spec, t0 = performance.now(), bs = 0, onBuilt = null, hidden = false;
+    const load = s => parts(s).then(p => { if (s === cur) { P = p; if (bs === -1) bs = performance.now() } }).catch(() => {});
     load(spec);
-    (function loop(ts) { if (!alive) return; if (P && canvas.isConnected) { const t = (ts - t0) / 1000; frame(x, P, S, t, (t % 5) < 3.4) } requestAnimationFrame(loop) })(t0);
-    return { set(s) { if (s !== cur) { cur = s; load(s) } }, stop() { alive = false } };
+    (function loop(ts) { if (!alive) return;
+      if (canvas.isConnected) { const t = (ts - t0) / 1000;
+        if (hidden) { x.clearRect(0, 0, S, S); x.save(); x.globalAlpha = .35 + .15 * Math.sin(t * 3); x.fillStyle = '#ffd400'; x.font = `800 ${S * .42}px Prompt,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', S / 2, S * .52); x.restore() }
+        else if (P) { let b = 1; if (bs > 0) { b = (ts - bs) / 1600; if (b >= 1) { bs = 0; b = 1; P.flash = t; if (onBuilt) { const f = onBuilt; onBuilt = null; f() } } } else if (bs === -1) b = 0;
+          frame(x, P, S, t, b >= 1 && (t % 5) < 3.4 && !P.quiet, b) } }
+      requestAnimationFrame(loop) })(t0);
+    return { set(s) { if (s !== cur) { cur = s; load(s) } },
+      build(s, done) { hidden = false; onBuilt = done || null; bs = -1; if (s !== cur || !P) { cur = s; P = null; load(s) } else bs = performance.now() },
+      blank() { hidden = true }, stop() { alive = false } };
   }
   const CSS = `.cmk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
 .cmk-pv{text-align:center;background:radial-gradient(circle at 50% 60%,rgba(255,212,0,.18),transparent 65%),#0d0f14;border:2px solid #2a3142;border-radius:20px;padding:10px 10px 12px;width:200px}
@@ -99,6 +118,11 @@ window.CharMaker = (() => {
 .cmk-ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.cmk-ex button,.cmk-rand{all:unset;cursor:pointer;font:500 13px Prompt,sans-serif;color:#dfe3ec;background:#1b2030;border:1px solid #2a3142;border-radius:999px;padding:4px 11px}
 .cmk-ex button:hover,.cmk-rand:hover{border-color:#ffd400}.cmk-rand{color:#0d0f14;background:#ffd400;font-weight:700;border-color:#ffd400}
 .cmk-ex button:focus-visible,.cmk-rand:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+.cmk-ok{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;border-radius:999px;background:#ffd400;color:#0d0f14;font:800 16px Prompt,sans-serif;box-shadow:0 5px 0 #b38f00}
+.cmk-ok:active{transform:translateY(3px);box-shadow:0 2px 0 #b38f00}.cmk-ok:focus-visible{outline:3px solid #fff;outline-offset:2px}.cmk-ok[disabled]{opacity:.75;cursor:default}
+.cmk-ok.pulse{animation:cmkp 1.4s ease-in-out infinite}@keyframes cmkp{50%{box-shadow:0 5px 0 #b38f00,0 0 0 8px rgba(255,212,0,.25)}}
+.cmk-st{min-height:1.4em;margin-top:8px;font:600 13.5px Prompt,sans-serif;color:#c9cdd8}
+.cmk-pv.building{border-color:#ffd400}
 .cmk-hint{color:#8a90a0;font-size:12.5px;line-height:1.5;margin:10px 0 0}
 @media(max-width:620px){.cmk{grid-template-columns:minmax(0,1fr)}.cmk-pv{margin:0 auto}}`;
   function style() { if (!document.getElementById('cmk-css')) { const s = document.createElement('style'); s.id = 'cmk-css'; s.textContent = CSS; document.head.appendChild(s) } }
@@ -117,25 +141,37 @@ window.CharMaker = (() => {
   /* กล่องสร้างตัวละคร: el = ที่วาง, onChange({spec,name,...}) */
   function mount(el, opt = {}) {
     style(); el.classList.add('cmk');
-    el.innerHTML = `<div class="cmk-pv" role="button" tabindex="0" title="แตะเพื่อฟังเสียง"><canvas width="220" height="220" aria-label="ตัวอย่างตัวละคร แตะเพื่อฟังเสียง"></canvas><b class="cmk-n"></b><div class="cmk-tags"></div></div>
+    el.innerHTML = `<div class="cmk-pv" role="button" tabindex="0" title="แตะเพื่อฟังเสียง"><canvas width="220" height="220" aria-label="ตัวละครของคุณ แตะเพื่อฟังเสียง"></canvas><b class="cmk-n"></b><div class="cmk-tags"></div></div>
      <div class="cmk-in"><label>พิมพ์ลักษณะตัวละครที่อยากได้<textarea rows="3" maxlength="160" placeholder="เช่น หุ่นยนต์สีม่วง ใส่มงกุฎ ผู้หญิง ชื่อม่วงมณี"></textarea></label>
+     <button type="button" class="cmk-ok">✨ ตกลง สร้างตัวละคร</button><div class="cmk-st" role="status" aria-live="polite"></div>
      <div class="cmk-ex"></div><button type="button" class="cmk-rand">🎲 สุ่มให้หน่อย</button>
      <p class="cmk-hint">บอกได้: สี (แดง ส้ม เหลือง เขียว มิ้นต์ ฟ้า น้ำเงิน ม่วง ชมพู น้ำตาล ครีม ทอง ดำ ขาว) · สีตา · หมวก (เชฟ มงกุฎ ทรงสูง นักสำรวจ แก๊ป หมวกเหล็ก) · โบว์ · แว่น · ผู้ชาย/ผู้หญิง · ชื่อ</p></div>`;
     const ta = el.querySelector('textarea'), cv = el.querySelector('canvas'), L = live(cv, 'c:white::none:m');
-    const tagsEl = el.querySelector('.cmk-tags'), nEl = el.querySelector('.cmk-n');
+    const tagsEl = el.querySelector('.cmk-tags'), nEl = el.querySelector('.cmk-n'), ok = el.querySelector('.cmk-ok'), st = el.querySelector('.cmk-st'), pv = el.querySelector('.cmk-pv');
     const AN = Object.fromEntries(ACCS.map(a => [a[0], a[2]]));
-    function upd() { const r = parse(ta.value); L.set(r.spec); nEl.textContent = r.name;
+    let done = null, busy = false;
+    function show(r) { nEl.textContent = r.name;
       const tg = [r.colorName ? '🎨 ' + r.colorName : '🎨 ขาว', ...r.accs.map(a => '✨ ' + AN[a]), r.g === 'f' ? '🎙️ เสียงผู้หญิง' : '🎙️ เสียงผู้ชาย'];
-      tagsEl.innerHTML = tg.map(s => `<span>${s}</span>`).join(''); if (opt.onChange) opt.onChange({ ...r, text: ta.value }) }
+      tagsEl.innerHTML = tg.map(s => `<span>${s}</span>`).join('') }
+    function dirty() { const changed = !done || ta.value.trim() !== done.text.trim(); ok.classList.toggle('pulse', changed && !!ta.value.trim());
+      st.textContent = !ta.value.trim() ? 'พิมพ์ลักษณะ แล้วกด "ตกลง"' : changed ? (done ? '✏️ แก้ข้อความแล้ว กด "ตกลง" เพื่อสร้างใหม่' : '👆 กด "ตกลง" เพื่อสร้างตัวละคร') : '✅ ตัวละครนี้พร้อมใช้ในคลิปแล้ว' }
+    function build(speak = true) { if (busy) return; const text = ta.value.trim(); if (!text) { ta.focus(); dirty(); return }
+      const r = parse(text); busy = true; ok.disabled = true; ok.textContent = '🔧 กำลังประกอบร่าง…'; nEl.textContent = ''; tagsEl.innerHTML = ''; pv.classList.add('building');
+      L.build(r.spec, () => { busy = false; ok.disabled = false; ok.textContent = '✨ ตกลง สร้างตัวละคร'; pv.classList.remove('building'); done = { ...r, text };
+        show(r); dirty(); if (opt.onChange) opt.onChange({ ...r, text });
+        if (speak) { pv.classList.add('talk'); say(r.g === 'f' ? 'cm_f' : 'cm_m').then(() => pv.classList.remove('talk')) } }) }
+    ok.onclick = () => build(true);
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); build(true) } });
+    ta.addEventListener('input', dirty);
     el.querySelector('.cmk-ex').innerHTML = EX.slice(0, opt.examples || 3).map(e => `<button type="button">${e}</button>`).join('');
-    el.querySelector('.cmk-ex').onclick = e => { const b = e.target.closest('button'); if (b) { ta.value = b.textContent; upd() } };
+    el.querySelector('.cmk-ex').onclick = e => { const b = e.target.closest('button'); if (b) { ta.value = b.textContent; build(true) } };
     el.querySelector('.cmk-rand').onclick = () => { const c = COLORS[Math.floor(Math.random() * 11)], c2 = COLORS[Math.floor(Math.random() * 11)];
       const h = ACCS[Math.floor(Math.random() * ACCS.length)], g = Math.random() < .5 ? 'ผู้หญิง' : 'ผู้ชาย';
-      ta.value = `สี${c[2]} ตาสี${c2[2]} ${h[2]} ${g}`; upd() };
-    const pv=el.querySelector('.cmk-pv'),hear=()=>{const r=parse(ta.value);pv.classList.add('talk');say(r.g==='f'?'cm_f':'cm_m').then(()=>pv.classList.remove('talk'))};pv.onclick=hear;pv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hear()}};
-    let tm; ta.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(upd, 250) });
-    if (opt.value) ta.value = opt.value; upd();
-    return { get: () => parse(ta.value), set(v) { ta.value = v; upd() } };
+      ta.value = `สี${c[2]} ตาสี${c2[2]} ${h[2]} ${g}`; build(true) };
+    const hear = () => { if (!done || busy) return; pv.classList.add('talk'); say(done.g === 'f' ? 'cm_f' : 'cm_m').then(() => pv.classList.remove('talk')) };
+    pv.onclick = hear; pv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hear() } };
+    if (opt.value) { ta.value = opt.value; build(false) } else { L.blank(); dirty() }
+    return { get: () => done || parse(ta.value), set(v) { ta.value = v; build(false) } };
   }
   return { parse, decode, live, mount, say };
 })();

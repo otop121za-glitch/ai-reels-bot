@@ -492,7 +492,7 @@ def _custom_src(spec: str):
             sel = (s > 0.35) & (v > 0.3) & (al > 0)
             out[sel] = rgb_from(np.full(sel.sum(), ah[0]), np.full(sel.sum(), float(np.clip(as_[0] * .95, .55, 1))), v[sel])
         if M is not None:
-            L = M + (255 - M) * 0.42
+            L = M + (255 - M) * 0.22
             sel = ~((s > 0.35) & (v > 0.3)) & (al > 0)
             out[sel] = rgb[sel] * 0.12 + (rgb[sel] * L / 255) * 0.88
         a[..., :3] = np.clip(out, 0, 255)
