@@ -99,6 +99,7 @@ a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}.chat p{animation:none;opacity:1;transform:none}}
 .ytc{display:flex;gap:14px;align-items:center;background:#1f0d10;border:1px solid #5a1d24;border-radius:16px;padding:14px 16px;color:#fff;text-decoration:none;grid-column:1/-1}.ytc>span{width:44px;height:32px;border-radius:9px;background:#ff0033;display:grid;place-items:center;font-size:15px;flex:none}.ytc b{display:block;font:600 17px Kanit}.ytc small{color:#d9b8bd}
+body.embed .band,body.embed .wrap,body.embed #health,body.embed #nowpg{display:none!important}
 </style>
 </head>
 <body>
@@ -311,7 +312,9 @@ function life(now){const dt=Math.min(.05,now-(lastLife||now));lastLife=now;const
     else{const sp=convo.line?b:a,txt=CONVOS[convo.n][convo.line],key='d'+(convo.n*2+convo.line);sp.gest=1;say(bots.indexOf(sp),txt);
      let dur=2.6;if(soundOn&&AC&&VBUF[key]){beeps(2);playVox(key);dur=VBUF[key].duration+.5}else if(soundOn)beeps(6);convo.t=now+dur+.4}}}}}
 /* ---- live status from the real bot (GitHub Issue, label live-status) ---- */
-const API='https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels=live-status&state=open&per_page=1';
+const QS=new URLSearchParams(location.search),CLIENT=(QS.get('client')||'').replace(/[^a-f0-9]/g,''),CNAME=QS.get('name')||'';
+if(CLIENT){document.body.classList.add('embed');const h=document.querySelector('.top h1');if(h)h.innerHTML=esc(CNAME||'ห้องทำงานของคุณ')+' · AI Studio<span>หุ่นยนต์ส่วนตัวของคุณ · ขยับตามงานของคุณจริง</span>'}
+const API='https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels='+(CLIENT?'live-client':'live-status')+'&state=open&per_page=1';
 let etag='',LS=null;
 async function poll(){if(document.hidden){setTimeout(poll,15000);return}
  try{const r=await fetch(API,{headers:etag?{'If-None-Match':etag}:{},cache:'no-store'});
@@ -319,7 +322,7 @@ async function poll(){if(document.hidden){setTimeout(poll,15000);return}
   else if(r.status!==304)$('live').textContent='เชื่อมต่อสดไม่ได้ชั่วคราว ('+r.status+')'}catch(e){$('live').textContent='เชื่อมต่อสดไม่ได้ชั่วคราว'}
  setTimeout(poll,LS&&LS.state==='running'?30000:75000)}
 function ago(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'เมื่อสักครู่':m<60?m+' นาทีที่แล้ว':Math.floor(m/60)+' ชม.ที่แล้ว'}
-function apply(d){LS=d;const now=Date.now()/1000;
+function apply(d){if(CLIENT&&d.client_id!==CLIENT)d={state:'stale',updated:d.updated||0,log:[],page:''};LS=d;const now=Date.now()/1000;
  if(d.recent&&d.recent.length&&$('clips')){showClips(d.recent.map(x=>[x.title||'คลิป',x.duration,typeof x.time==='number'?x.time:(x.time?Date.parse(x.time)/1000:0)]));$('clipnote').textContent='ข้อมูลจริงจากระบบ อัปเดต '+ago(d.updated)}
  let st=d.state;if(st==='running'&&now-d.updated>25*60)st='stale';
  $('live').innerHTML=(d.page?`เพจ <b>${esc(d.page)}</b> · `:'')+`สถานะ AI: <b>${{running:'🟢 กำลังทำคลิป',done:'✅ เสร็จรอบล่าสุด',error:'⚠️ รอบล่าสุดสะดุด',stale:'💤 พัก'}[st]||'💤 พัก'}</b> · ${ago(d.updated)}`+(d.run?` · <a href="${esc(d.run)}" style="color:#3fd3ff">ดูบันทึก</a>`:'');
@@ -328,7 +331,7 @@ function apply(d){LS=d;const now=Date.now()/1000;
  for(const line of d.log||[]){if(seen.has(line))continue;seen.add(line);if(st==='running'||now-d.updated<600)log(botOf(line),line.split('] ').pop())}
  if(st==='running'){if(mode!=='live'){mode='live';go(0)}want=Math.max(0,Math.min(7,d.stage))}
  else if(st==='done'&&now-d.updated<300){if(mode!=='live'){mode='live';go(0)}want=7}
- else{want=-1;rest(st==='error'?'รอบล่าสุดสะดุด หุ่นยนต์พักรอรอบถัดไป':'หุ่นยนต์พักผ่อน รอรอบถัดไป')}}
+ else{want=-1;rest(CLIENT?'หุ่นยนต์ว่าง พร้อมรับงานของคุณ':st==='error'?'รอบล่าสุดสะดุด หุ่นยนต์พักรอรอบถัดไป':'หุ่นยนต์พักผ่อน รอรอบถัดไป')}}
 $('demo').onclick=()=>{demo=!demo;$('demo').textContent=demo?'■ กลับไปดูสด':'▶ ดูตัวอย่าง';if(demo){mode='live';go(0)}else{L.innerHTML='';seen.clear();rest('กำลังโหลดสถานะสด…');if(LS)apply(LS)}};
 /* ---- pages + their posted clips (same-origin files in the repo) ---- */
 let PAGES=[];

@@ -81,8 +81,8 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;text-align:center}
       <label>สไตล์<select name="s"><option value="sara">สาระ ความรู้ น่าทึ่ง</option><option value="adeet">เล่าเรื่อง ประวัติศาสตร์ ที่มา</option><option value="kin">อาหาร ของกิน</option></select></label>
       <button class="btn d" id="ob">ส่งให้หุ่นยนต์ทำ (ใช้ 1 เครดิต)</button><div class="msg" id="omsg" role="status"></div>
       <p class="tip">หุ่นยนต์จะเริ่มงานภายในประมาณ 10 นาที และใช้เวลาทำประมาณ 15–25 นาทีต่อคลิป ปิดหน้านี้ได้เลย กลับมาดูทีหลังได้</p></form>
-    <div class="room"><div class="t"><span class="dot" id="ld"></span><b>ห้องหุ่นยนต์ · ดูสด</b><a href="../" target="_blank" rel="noopener" style="color:var(--yl);font:600 14px Kanit">เต็มจอ ↗</a></div>
-      <iframe src="../" title="ห้องหุ่นยนต์ทำงานสด" loading="lazy"></iframe><div class="s" id="ls">กำลังเชื่อมต่อ…</div></div>
+    <div class="room"><div class="t"><span class="dot" id="ld"></span><b>หุ่นยนต์ของฉัน · ดูสด</b><a id="roomFull" href="../" target="_blank" rel="noopener" style="color:var(--yl);font:600 14px Kanit">เต็มจอ ↗</a></div>
+      <iframe id="room" title="ห้องหุ่นยนต์ส่วนตัวของคุณ"></iframe><div class="s" id="ls">กำลังเชื่อมต่อ…</div></div>
     <div class="card"><h2>📋 คิวงาน</h2><ul class="q" id="q"></ul></div>
     <div class="card"><h2>🎞️ คลิปของฉัน</h2><div class="clips" id="clips"></div></div>
   </section>
@@ -97,7 +97,7 @@ const norm=s=>s.trim().toUpperCase().replace(/\s+/g,'');
 let CODE=null,ID=null,C=null,pending=[];
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function fetchCust(){const r=await fetch(`../../customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
-async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);C=await fetchCust();store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;render();}
+async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);C=await fetchCust();store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;const u=`../?client=${ID}&name=${encodeURIComponent(C.customer)}`;if(!$('room').src)$('room').src=u;$('roomFull').href=u;render();}
 const dd=t=>{const d=new Date(t*1000);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
 const SN={queued:'รอคิว',working:'หุ่นยนต์กำลังทำ',done:'เสร็จแล้ว',failed:'ไม่สำเร็จ',rejected:'ไม่รับงาน'};
 function render(){$('name').textContent=C.customer;$('cr').textContent=C.credits;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
@@ -119,10 +119,10 @@ $('of').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),m=$
  try{const body=await enc({c:CODE,t,s:f.get('s'),ts:Date.now()});const r=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:REQ,message:body,priority:1})});if(!r.ok)throw 0;
   pending.push({topic:t,time:Date.now()});e.target.reset();m.style.color='var(--ok)';m.textContent='✅ ส่งแล้ว หุ่นยนต์จะเริ่มงานภายในประมาณ 10 นาที';render()}
  catch(err){m.style.color='var(--bad)';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ'}finally{setTimeout(()=>{if(C)render()},1500)}};
-async function live(){try{const r=await fetch('https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels=live-status&state=open&per_page=1',{cache:'no-store'});const j=await r.json();
+async function live(){try{const r=await fetch('https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels=live-client&state=open&per_page=1',{cache:'no-store'});const j=await r.json();
  const m=((j[0]&&j[0].body)||'').match(/```json\s*([\s\S]*?)```/);if(!m)return;const d=JSON.parse(m[1]),on=d.state==='running'&&Date.now()/1000-d.updated<1500;
- $('ld').classList.toggle('on',on);const mine=(C.queue||[]).some(x=>x.status==='working');
- $('ls').textContent=on?(d.client&&mine?'🤖 หุ่นยนต์กำลังทำคลิปของคุณอยู่ตอนนี้':d.client?'หุ่นยนต์กำลังทำงานให้ลูกค้าคนอื่นอยู่ งานของคุณจะต่อคิวถัดไป':'หุ่นยนต์กำลังทำคลิปของร้าน งานของคุณจะต่อคิวถัดไป'):(mine?'งานของคุณกำลังเตรียมเริ่ม':'หุ่นยนต์ว่างอยู่ พร้อมรับงาน')}catch(e){}}
+ const me=on&&d.client_id===ID;$('ld').classList.toggle('on',me);const waiting=(C.queue||[]).some(x=>x.status==='working'||x.status==='queued')||pending.length;
+ $('ls').textContent=me?'🤖 หุ่นยนต์กำลังทำคลิปของคุณอยู่ตอนนี้':waiting?'⏳ งานของคุณอยู่ในคิว หุ่นยนต์จะเริ่มในไม่ช้า':'หุ่นยนต์ว่าง พร้อมรับงานของคุณ'}catch(e){}}
 setInterval(async()=>{if(!ID)return;try{C=await fetchCust();render()}catch(e){}},60000);setInterval(()=>{if(C)live()},45000);
 (async()=>{const c=store.get('ss_code');if(c){try{await login(c);live()}catch(e){store.del('ss_code')}}})();
 $('lf').addEventListener('submit',()=>setTimeout(live,1500));

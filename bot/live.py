@@ -13,6 +13,7 @@ STAGES = [("📈", "🚀"), ("🔎", "📚"), ("📝", "↩️"), ("🔤",), ("�
           ("📤", "🎉", "⏸️")]
 SCHEDULE = ["06:40", "11:40", "18:40"]
 _S = {"num": None, "stage": -1, "last": 0.0, "log": [], "topic": "", "title": "", "started": 0, "off": False, "posted": False}
+LABEL = "live-client" if os.getenv("CLIENT_ORDER") else "live-status"  # งานลูกค้ามีห้องหุ่นยนต์แยกของตัวเอง
 _SECRETISH = re.compile(r"(EAA[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_\-]{10,}|sk-ant-[\w\-]+|🔑.*)")
 
 
@@ -27,13 +28,13 @@ def _issue() -> int | None:
         return _S["num"]
     try:
         r = requests.get(f"{API}/repos/{REPO}/issues", headers=_h(), timeout=15,
-                         params={"labels": "live-status", "state": "open", "per_page": 1})
+                         params={"labels": LABEL, "state": "open", "per_page": 1})
         items = r.json() if r.status_code == 200 else []
         if items:
             _S["num"] = items[0]["number"]
         else:
             r = requests.post(f"{API}/repos/{REPO}/issues", headers=_h(), timeout=15, json={
-                "title": "🤖 Robot Studio — สถานะสด (อัปเดตอัตโนมัติ)", "labels": ["live-status"],
+                "title": "🤖 Robot Studio — สถานะสด (อัปเดตอัตโนมัติ)" + (" · ห้องลูกค้า" if LABEL != "live-status" else ""), "labels": [LABEL],
                 "body": "{}"})
             _S["num"] = r.json().get("number")
     except Exception as e:
@@ -65,8 +66,8 @@ def push(state: str, force: bool = False):
             "run": f"https://github.com/{REPO}/actions/runs/{os.getenv('GITHUB_RUN_ID', '')}",
             "recent": _recent(), "posted": _S["posted"], "page": os.getenv("PAGE_NAME", "สาระสะดุ้ง")}
     if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: หุ่นยนต์ทำงานให้เห็น แต่ซ่อนหัวข้อ/รายละเอียดของลูกค้า
-        data.update(topic="งานลูกค้า", title="งานลูกค้า", recent=[], page="งานลูกค้า 🔒", client=True,
-                    log=[re.sub(r"\] (\S+).*", r"] \1 กำลังทำงานให้ลูกค้า", x) for x in _S["log"][-8:]])
+        data.update(topic="", title="", recent=[], page="", client=True, client_id=os.getenv("CLIENT_ORDER"),
+                    log=[re.sub(r"\] (\S+).*", r"] \1 กำลังทำงานให้คุณ", x) for x in _S["log"][-8:]])
     body = "สถานะนี้อัปเดตอัตโนมัติให้หน้า Robot Studio ห้ามแก้ไข\n\n```json\n" + \
            json.dumps(data, ensure_ascii=False) + "\n```"
     try:
