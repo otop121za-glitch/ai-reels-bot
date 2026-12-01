@@ -61,6 +61,7 @@ label{display:grid;gap:6px;font:600 15px Kanit;margin-bottom:12px}
 .tip{color:var(--mute);font-size:14px;margin-top:6px}
 footer{color:var(--mute);font-size:14px;padding:20px 0 40px;text-align:center}
 @media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+.pend{margin-top:16px;background:#fff4d6;color:#7a5200;border-radius:14px;padding:12px 16px;font:600 15px Kanit}
 </style>
 </head>
 <body>
@@ -74,6 +75,7 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;text-align:center}
     <p class="tip">ยังไม่มีรหัส? <a href="./">ดูแพ็กเกจและสั่งซื้อ</a></p>
   </section>
   <section id="app" hidden>
+    <div class="pend" id="pend" hidden>⚡ กำลังเปิดใช้งานบัญชี (ไม่เกิน 10 นาที) — สั่งงานได้เลย หุ่นยนต์จะเริ่มทำทันทีที่บัญชีพร้อม</div>
     <div class="hello"><small style="color:var(--mute);font:600 14px Kanit">สวัสดีครับ</small><h1 id="name"></h1>
       <div class="kpi"><div><b id="cr">0</b><small>คลิปที่สั่งได้</small></div><div><b id="nc">0</b><small>คลิปของฉัน</small></div><div><b id="ex">-</b><small>ใช้ได้ถึง</small></div></div></div>
     <form class="card" id="of"><h2>🎬 สั่งหุ่นยนต์ทำคลิป</h2>
@@ -97,10 +99,11 @@ const norm=s=>s.trim().toUpperCase().replace(/\s+/g,'');
 let CODE=null,ID=null,C=null,pending=[];
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function fetchCust(){const r=await fetch(`../../customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
-async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);C=await fetchCust();store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;const u=`room.html?client=${ID}&name=${encodeURIComponent(C.customer)}`;if(!$('room').src)$('room').src=u;$('roomFull').href=u;render();}
+function provisional(){try{const s=JSON.parse(localStorage.getItem('ss_signup')||'null');if(s&&s.code===CODE&&Date.now()-s.t<6*3600e3)return {customer:s.name,credits:s.credits,expires:Date.now()/1000+30*86400,clips:[],queue:[],pending:true}}catch(e){}return null}
+async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);try{C=await fetchCust()}catch(e){C=provisional();if(!C)throw e}store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;const u=`room.html?client=${ID}&name=${encodeURIComponent(C.customer)}`;if(!$('room').src)$('room').src=u;$('roomFull').href=u;render();}
 const dd=t=>{const d=new Date(t*1000);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
 const SN={queued:'รอคิว',working:'หุ่นยนต์กำลังทำ',done:'เสร็จแล้ว',failed:'ไม่สำเร็จ',rejected:'ไม่รับงาน'};
-function render(){$('name').textContent=C.customer;$('cr').textContent=C.credits;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
+function render(){$('pend').hidden=!C.pending;$('name').textContent=C.customer;$('cr').textContent=C.credits;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
  const q=(C.queue||[]).slice().reverse(),seen=new Set(q.map(x=>x.topic));pending=pending.filter(p=>!seen.has(p.topic)&&Date.now()-p.time<3600e3);
  const rows=[...pending.map(p=>({...p,status:'queued',time:p.time/1000})),...q];
  $('q').innerHTML=rows.length?rows.slice(0,12).map(x=>`<li><p>${esc(x.topic)}<small>${dd(x.time)}${x.note?' · '+esc(x.note):''}</small></p><span class="st ${x.status}">${SN[x.status]||x.status}</span></li>`).join(''):'<li class="empty">ยังไม่มีงาน สั่งคลิปแรกได้เลย</li>';
@@ -123,7 +126,7 @@ async function live(){try{const r=await fetch('https://api.github.com/repos/otop
  const m=((j[0]&&j[0].body)||'').match(/```json\s*([\s\S]*?)```/);if(!m)return;const d=JSON.parse(m[1]),on=d.state==='running'&&Date.now()/1000-d.updated<1500;
  const me=on&&d.client_id===ID;$('ld').classList.toggle('on',me);const waiting=(C.queue||[]).some(x=>x.status==='working'||x.status==='queued')||pending.length;
  $('ls').textContent=me?'🤖 หุ่นยนต์กำลังทำคลิปของคุณอยู่ตอนนี้':waiting?'⏳ งานของคุณอยู่ในคิว หุ่นยนต์จะเริ่มในไม่ช้า':'หุ่นยนต์ว่าง พร้อมรับงานของคุณ'}catch(e){}}
-setInterval(async()=>{if(!ID)return;try{C=await fetchCust();render()}catch(e){}},60000);setInterval(()=>{if(C)live()},45000);
+setInterval(async()=>{if(!ID)return;try{C=await fetchCust();render()}catch(e){}},20000);setInterval(()=>{if(C)live()},45000);
 (async()=>{const c=store.get('ss_code');if(c){try{await login(c);live()}catch(e){store.del('ss_code')}}})();
 $('lf').addEventListener('submit',()=>setTimeout(live,1500));
 </script>

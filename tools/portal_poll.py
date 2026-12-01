@@ -19,6 +19,8 @@ REQ = os.getenv("REQ_TOPIC", "req-7f3c91b2e4d05a68")
 STATE = ROOT / "customers" / "_state.json"
 STYLES = {"sara": "sara", "adeet": "adeet", "kin": "kin"}
 MAX = int(os.getenv("MAX_JOBS", "3"))
+PLANS = {"start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)}
+DAILY = int(os.getenv("DAILY_LIMIT", "3"))
 
 
 def git_save(msg):
@@ -51,6 +53,21 @@ for m in msgs:
         continue
     i = cid(req.get("c", ""))
     f = ROOT / "customers" / f"{i}.json"
+    if req.get("type") == "signup":  # ซื้อแพ็กเกจในหน้าชำระเงิน -> เปิดใช้ทันที (เจ้าของตรวจยอดเงินทีหลัง)
+        pl = PLANS.get(req.get("plan"))
+        if pl and not f.exists():
+            name = str(req.get("name", "ลูกค้า"))[:60]
+            f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": pl[1],
+                                     "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": True,
+                                     "verified": False, "test": bool(req.get("test")), "clips": [], "queue": []},
+                                    ensure_ascii=False, indent=1), "utf-8")
+            notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ เปิดแพ็กเกจ{pl[0]}ให้ {name} แล้ว",
+                        f"รหัส: {req.get('c')}\nยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}\n"
+                        "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า ให้กดยกเลิกรหัสนี้ (Actions → ยกเลิกลูกค้า)",
+                        priority=5, tags="shopping_bags")
+            STATE.write_text(json.dumps(st))
+            git_save(f"portal: signup {i}")
+        continue
     if not f.exists():
         print("⚠️ รหัสไม่ถูกต้อง", flush=True)
         continue
@@ -62,6 +79,11 @@ for m in msgs:
         q["status"], q["note"] = "rejected", "แพ็กเกจหมดอายุแล้ว"
     elif c.get("credits", 0) < 1:
         q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว"
+    elif c.get("revoked"):
+        q["status"], q["note"] = "rejected", "บัญชีถูกระงับ กรุณาติดต่อร้าน"
+    elif sum(1 for x in c.get("queue", []) if x.get("status") in ("done", "working")
+             and time.time() - x.get("time", 0) < 86400) >= DAILY:
+        q["status"], q["note"] = "rejected", f"สั่งได้วันละ {DAILY} คลิป พรุ่งนี้สั่งต่อได้เลย (ไม่เสียเครดิต)"
     elif not topic:
         q["status"], q["note"] = "rejected", "ไม่มีรายละเอียดงาน"
     c["queue"] = [x for x in c.get("queue", []) if x["rid"] != q["rid"]] + [q]

@@ -1,0 +1,30 @@
+name: ยกเลิกลูกค้า / ยืนยันยอดเงิน
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "รหัสลูกค้า (SS-XXXX-XXXX)"
+        required: true
+      action:
+        description: "revoke = ระงับ (สลิปปลอม/เงินไม่เข้า) · verify = ยืนยันว่าเงินเข้าแล้ว"
+        type: choice
+        options: [revoke, verify]
+        default: revoke
+permissions:
+  contents: write
+concurrency: customers
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::add-mask::${{ inputs.code }}"
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - env:
+          CODE: ${{ inputs.code }}
+          ACTION: ${{ inputs.action }}
+        run: python tools/customer_revoke.py
+      - run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add customers && git commit -qm "customer ${{ inputs.action }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
