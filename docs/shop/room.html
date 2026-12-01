@@ -275,7 +275,7 @@ function bubble(b,now){const age=now-b.bubT;if(age>4.2||!b.bub)return;const p=P(
  X.fillStyle='rgba(255,255,255,.96)';rr(x,y,bw,bh,14);X.fill();X.beginPath();X.moveTo(p.x-8,y+bh);X.lineTo(p.x,y+bh+12);X.lineTo(p.x+8,y+bh);X.fill();
  X.fillStyle=b.c;rr(x,y,6,bh,3);X.fill();X.fillStyle='#0b1220';X.textAlign='left';lines.forEach((l,i)=>X.fillText(l,x+16,y+12+fs*1.05+i*fs*1.45));X.restore()}
 const L=$('chat');function log(i,text){const p=document.createElement('p');p.innerHTML=`<b style="color:${BOTS[i].c}">${esc(BOTS[i].n)}</b> ${esc(text)}`;L.appendChild(p);while(L.children.length>6)L.firstChild.remove()}
-let step=0,t0=performance.now()/1000,topic=0,chatT=0,mode='idle',demo=false,want=-1,title='',seen=new Set(),zzT=0;const DUR=reduce?8:6.5,trail=[];
+let step=0,t0=performance.now()/1000,topic=0,chatT=0,mode='idle',demo=false,want=-1,title='',seen=new Set(),zzT=0;const DUR=reduce?8:6.5,trail=[];let ext=false;
 const deskTop=i=>({x:bots[i].hx+Math.sin(bots[i].a)*.9,y:1.4,z:bots[i].hz+Math.cos(bots[i].a)*.9});
 function say(i,t){bots[i].bub=t;bots[i].bubT=performance.now()/1000;bots[i].talk=1}
 const MAP=[['📈🚀',0],['🔎📚',1],['📝↩💭🛠',2],['🔤',3],['🎙',4],['🎞👁🔍',5],['✂🎵🧪✅',6],['📤🎉⏸❌',7]];
@@ -396,6 +396,9 @@ if(SHOW){/* โหมดโชว์บนหน้าร้าน: เล่น
  const T=['ร้านกาแฟ · แนะนำลาเต้มะพร้าว','ร้านเสื้อผ้า · คอลเลกชันหน้าหนาว','ร้านหมูกระทะ · โปรมา 4 จ่าย 3','คลินิกความงาม · ดูแลผิวหน้าหนาว','ร้านต้นไม้ · ไม้ฟอกอากาศเลี้ยงง่าย'];
  CLIPS.length=0;T.forEach(t=>CLIPS.push([t,55,0]));
  Object.assign(BOTS[7],{n:'ผู้ส่งงาน',j:'ส่งคลิปให้ลูกค้า',say:'คลิปเสร็จแล้ว ส่งให้ลูกค้ากดดาวน์โหลดได้เลย เยี่ยมมากทุกคน'});Object.assign(bots[7],{n:BOTS[7].n,j:BOTS[7].j,say:BOTS[7].say});
+ const SAY=['ผมน้องเทรนด์ครับ หาเรื่องที่คนกำลังสนใจ แล้วจับคู่กับร้านของคุณ','พี่ค้นคว้าครับ เช็กข้อมูลจากหลายแหล่ง ให้คลิปถูกต้อง ไม่มั่ว','หนูนักเขียนบทค่ะ เขียนบทหนึ่งนาที เปิดเรื่องให้น่าดู ปิดท้ายชวนซื้อ','ครูภาษาไทยค่ะ ตรวจคำผิด ให้ภาษาอ่านลื่น ฟังเป็นธรรมชาติ','นักพากย์ครับ พากย์เสียงไทย ทำซับตัวใหญ่ให้ตรงทุกคำ','ตาเหยี่ยวค่ะ ดูภาพทีละช็อต เลือกภาพที่ตรงกับเรื่องที่สุด','บรรณาธิการครับ ตัดต่อ ใส่เพลง เอฟเฟกต์ ให้เป็นคลิปพร้อมโพสต์','ผู้ส่งงานค่ะ ตรวจรอบสุดท้าย แล้วส่งคลิปเข้าห้องของคุณ กดดาวน์โหลดได้เลย'];
+ SAY.forEach((t,k)=>{BOTS[k].say=t;bots[k].say=t});
+ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.t==='ss-go'){ext=true;go(e.data.i)}else if(e.data.t==='ss-auto')ext=false});
  $('bots').innerHTML=BOTS.map(b=>`<li><i style="background:${b.c}"></i><div><strong>${esc(b.n)}</strong><small>${esc(b.j)}</small></div></li>`).join('');
  const h=document.querySelector('.top h1');if(h)h.innerHTML='ทีมหุ่นยนต์ สมองสะดุ้ง<span>ตัวอย่างการทำงาน · 8 หุ่นยนต์ช่วยกันทำ 1 คลิป</span>';
  $('demo').style.display='none';$('snd').style.display='none';demo=true;mode='live';topic=-1;go(0);
@@ -429,7 +432,7 @@ function frame(){const now=performance.now()/1000,e=now-t0;life(now);
  items.forEach(o=>o.tag());bots.forEach(b=>bubble(b,now));
  if(step<0&&!convo&&now-zzT>12){zzT=now;const sat=bots.map((b,j)=>b.st==='desk'?j:-1).filter(j=>j>=0);const i=sat.length?sat[Math.floor(Math.random()*sat.length)]:0;say(i,['ฮ้าว… พักแป๊บนะ','Zzz…','รอรอบถัดไปครับ','ชาร์จแบตก่อน'][Math.floor(Math.random()*4)])}
  if(step>=0&&now-chatT>15&&e>2.6&&e<3.5){chatT=now;const i=(step+3+Math.floor(Math.random()*3))%8,ci=Math.floor(Math.random()*CHAT.length),t=CHAT[ci];say(i,t);log(i,t);if(soundOn){beeps(3);setTimeout(()=>playVox('c'+ci),280)}}
- if(demo){if(e>DUR)go((step+1)%8)}else if(step>=0&&want>step&&e>3.2)go(step+1);
+ if(demo){if(!ext&&e>DUR)go((step+1)%8)}else if(step>=0&&want>step&&e>3.2)go(step+1);
  else if(step===7&&want===7&&e>4)setChip(LS&&LS.posted?'สด · โพสต์ลงเพจแล้ว 🎉':'สด · คลิปเสร็จ รอเจ้าของเพจตรวจก่อนโพสต์');requestAnimationFrame(frame)}
 document.fonts&&document.fonts.ready.then(()=>{});requestAnimationFrame(frame);
 }
