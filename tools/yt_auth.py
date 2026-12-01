@@ -12,6 +12,9 @@ from bot import youtube  # noqa: E402
 page = (os.getenv("PAGE") or "all").strip()
 if not (youtube.CID and youtube.CSEC):
     sys.exit("❌ ยังไม่ได้ใส่ YT_CLIENT_ID / YT_CLIENT_SECRET ใน GitHub Secrets")
+if not youtube.CSEC.startswith("GOCSPX-"):
+    sys.exit(f"❌ YT_CLIENT_SECRET ไม่ถูกรูปแบบ (ต้องขึ้นต้นด้วย GOCSPX- · ตอนนี้ยาว {len(youtube.CSEC)} ตัว"
+             f"{' และดูเหมือนเป็น Client ID' if 'googleusercontent' in youtube.CSEC else ''}) — คัดลอกรหัสลับมาใส่ใหม่")
 r = requests.post("https://oauth2.googleapis.com/device/code", timeout=30,
                   data={"client_id": youtube.CID, "scope": "https://www.googleapis.com/auth/youtube"})
 if r.status_code != 200:
