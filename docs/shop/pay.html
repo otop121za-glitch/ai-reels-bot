@@ -5,41 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ชำระเงิน · สมองสะดุ้ง AI Studio</title>
 <link rel="icon" href="../brand/sara.png">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0d0f14;--yl:#ffd400;--paper:#0d0f14;--mute:#aab0bd;--line:#2a3142;--ok:#1f9d55;--pp:#113566}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;background:var(--paper)}
-h1,h2{font-family:Kanit,sans-serif;margin:0;line-height:1.2}
+h1,h2{font-family:Prompt,sans-serif;margin:0;line-height:1.2}
 nav{background:var(--ink);color:#fff}
 nav .w{display:flex;align-items:center;gap:10px;min-height:56px}
 nav img{width:32px;height:32px;border-radius:50%}
-nav a{color:#fff;text-decoration:none;font:700 17px Kanit}
+nav a{color:#fff;text-decoration:none;font:700 17px Prompt,sans-serif}
 .w{max-width:560px;margin:0 auto;padding:0 18px}
-.test{background:#ffe9e9;color:#9b1c1c;border:2px dashed #e25555;border-radius:14px;padding:10px 14px;margin:16px 0 0;font:600 15px Kanit}
+.test{background:#ffe9e9;color:#9b1c1c;border:2px dashed #e25555;border-radius:14px;padding:10px 14px;margin:16px 0 0;font:600 15px Prompt,sans-serif}
 .card{background:#171b26;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0}
-label{display:grid;gap:6px;font:600 15px Kanit;margin-bottom:12px}
+label{display:grid;gap:6px;font:600 15px Prompt,sans-serif;margin-bottom:12px}
 select,input{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #343c50;border-radius:12px;background:#0d0f14;color:#fff;width:100%}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
-.seg button{all:unset;text-align:center;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:10px;font:600 15px Kanit}
+.seg button{all:unset;text-align:center;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:10px;font:600 15px Prompt,sans-serif}
 .seg button[aria-pressed=true]{border-color:var(--yl);background:var(--yl);color:var(--ink)}
 .seg button:focus-visible{outline:3px solid #3a8bff}
 .qr{background:var(--pp);color:#fff;border-radius:22px;padding:18px;text-align:center}
-.qr .pp{font:800 20px Kanit;letter-spacing:.5px}
+.qr .pp{font:800 20px Prompt,sans-serif;letter-spacing:.5px}
 .qr .box{background:#fff;border-radius:14px;padding:14px;margin:12px auto;width:min(280px,80%)}
 .qr img{width:100%;display:block;aspect-ratio:1}
-.amt{font:800 40px Kanit;color:var(--yl)}
+.amt{font:800 40px Prompt,sans-serif;color:var(--yl)}
 .qr small{color:#c7d3ea}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--yl);font:700 17px Kanit;cursor:pointer;color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--yl);font:700 17px Prompt,sans-serif;cursor:pointer;color:var(--ink)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible{outline:3px solid #3a8bff;outline-offset:3px}
 .file{border:2px dashed #cfd3dc;border-radius:14px;padding:16px;text-align:center;cursor:pointer;display:block;font:500 15px "IBM Plex Sans Thai"}
 .file img{max-width:160px;border-radius:10px;margin-top:10px}
 #msg{min-height:1.5em;font-weight:600;margin-top:10px;text-align:center}
 .steps{color:var(--mute);font-size:14.5px;padding-left:20px;margin:6px 0 0}
-.ref{font:600 14px Kanit;color:var(--mute)}
-.done{text-align:center}.codebox{background:var(--ink);color:#fff;border-radius:18px;padding:16px;margin:16px 0}.codebox small{color:#aab0bd;font:600 13px Kanit}.codebox b{display:block;font:800 30px Kanit;letter-spacing:2px;color:var(--yl);margin:4px 0 10px}.codebox button{all:unset;cursor:pointer;background:#fff;color:var(--ink);border-radius:999px;padding:6px 16px;font:600 14px Kanit}
+.ref{font:600 14px Prompt,sans-serif;color:var(--mute)}
+.done{text-align:center}.codebox{background:var(--ink);color:#fff;border-radius:18px;padding:16px;margin:16px 0}.codebox small{color:#aab0bd;font:600 13px Prompt,sans-serif}.codebox b{display:block;font:800 30px Prompt,sans-serif;letter-spacing:2px;color:var(--yl);margin:4px 0 10px}.codebox button{all:unset;cursor:pointer;background:#fff;color:var(--ink);border-radius:999px;padding:6px 16px;font:600 14px Prompt,sans-serif}
 
 .k{box-shadow:inset 0 0 0 2px var(--yl)}
 main a:not(.btn),p a:not(.btn),.card a:not(.btn){color:var(--yl)}
