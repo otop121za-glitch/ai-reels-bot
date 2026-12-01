@@ -100,6 +100,8 @@ a.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}.chat p{animation:none;opacity:1;transform:none}}
 .ytc{display:flex;gap:14px;align-items:center;background:#1f0d10;border:1px solid #5a1d24;border-radius:16px;padding:14px 16px;color:#fff;text-decoration:none;grid-column:1/-1}.ytc>span{width:44px;height:32px;border-radius:9px;background:#ff0033;display:grid;place-items:center;font-size:15px;flex:none}.ytc b{display:block;font:600 17px Kanit}.ytc small{color:#d9b8bd}
 body.embed .band,body.embed .wrap,body.embed #health,body.embed #nowpg{display:none!important}
+body:not(.owner) .own,body:not(.owner) #health{display:none!important}
+body:not(.owner) .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -132,14 +134,13 @@ body.embed .band,body.embed .wrap,body.embed #health,body.embed #nowpg{display:n
       <div class="mute" style="margin-top:6px">ทำเองวันละ 3 รอบ · เริ่ม 06:40 · 11:40 · 18:40 น.</div>
       <div class="mute" id="live" style="margin-top:6px"></div>
       <ul class="sched" id="sched"></ul>
-      <a class="btn" href="https://github.com/otop121za-glitch/ai-reels-bot/actions">ดู AI ทำงานสดบน GitHub</a>
     </div>
   </div>
 </div>
 <div class="wrap" style="margin-top:26px">
   <h2 style="margin-bottom:0">ช่องทางของเรา · คลิปที่ลงแล้ว</h2>
   <div class="mute">แตะคลิปเพื่อเปิดดูวิดีโอ (ดูได้ทั้งคลิปที่โพสต์แล้วและยังไม่ได้โพสต์) · สถิติอัปเดตทุก 3 ชั่วโมง</div>
-  <div class="money">* รายได้ประมาณ = ยอดดู × อัตราที่ครีเอเตอร์ใหม่มักได้ (~0.02–0.05 ดอลลาร์ต่อ 1,000 วิว) ใช้ได้เมื่อช่องผ่านเกณฑ์สร้างรายได้ของ YouTube แล้วเท่านั้น (ผู้ติดตาม 1,000 คน + วิว Shorts 10 ล้านใน 90 วัน หรือชั่วโมงรับชม 4,000 ชม.) ตอนนี้รายได้จริง = 0</div>
+  <div class="money own">* รายได้ประมาณ = ยอดดู × อัตราที่ครีเอเตอร์ใหม่มักได้ (~0.02–0.05 ดอลลาร์ต่อ 1,000 วิว) ใช้ได้เมื่อช่องผ่านเกณฑ์สร้างรายได้ของ YouTube แล้วเท่านั้น (ผู้ติดตาม 1,000 คน + วิว Shorts 10 ล้านใน 90 วัน หรือชั่วโมงรับชม 4,000 ชม.) ตอนนี้รายได้จริง = 0</div>
   <div class="pages" id="pages"><p class="mute">กำลังโหลด…</p></div>
 </div>
 <div class="wrap note" style="margin-top:18px">ห้องทำงานนี้ต่อสดกับระบบจริง เมื่อ AI เริ่มทำคลิป หุ่นยนต์จะลุกขึ้นทำงานและส่งไฟล์ต่อกันตามขั้นตอนจริง ข้อความในกล่องแชตคือบันทึกจริงจาก AI ระหว่างรอบงานหุ่นยนต์จะพัก กด “ดูตัวอย่าง” เพื่อดูการทำงานแบบจำลอง เสียงหุ่นยนต์สร้างด้วย AI</div>
@@ -312,6 +313,8 @@ function life(now){const dt=Math.min(.05,now-(lastLife||now));lastLife=now;const
     else{const sp=convo.line?b:a,txt=CONVOS[convo.n][convo.line],key='d'+(convo.n*2+convo.line);sp.gest=1;say(bots.indexOf(sp),txt);
      let dur=2.6;if(soundOn&&AC&&VBUF[key]){beeps(2);playVox(key);dur=VBUF[key].duration+.5}else if(soundOn)beeps(6);convo.t=now+dur+.4}}}}}
 /* ---- live status from the real bot (GitHub Issue, label live-status) ---- */
+const OWNER=(()=>{const q=new URLSearchParams(location.search).get('owner');try{if(q==='1')localStorage.setItem('ss_owner','1');if(q==='0')localStorage.removeItem('ss_owner');return localStorage.getItem('ss_owner')==='1'}catch(e){return q==='1'}})();
+if(OWNER)document.body.classList.add('owner');
 const QS=new URLSearchParams(location.search),CLIENT=(QS.get('client')||'').replace(/[^a-f0-9]/g,''),CNAME=QS.get('name')||'';
 if(CLIENT){document.body.classList.add('embed');const h=document.querySelector('.top h1');if(h)h.innerHTML=esc(CNAME||'ห้องทำงานของคุณ')+' · AI Studio<span>หุ่นยนต์ส่วนตัวของคุณ · ขยับตามงานของคุณจริง</span>'}
 const API='https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels='+(CLIENT?'live-client':'live-status')+'&state=open&per_page=1';
@@ -325,7 +328,7 @@ function ago(t){const m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<
 function apply(d){if(CLIENT&&d.client_id!==CLIENT)d={state:'stale',updated:d.updated||0,log:[],page:''};LS=d;const now=Date.now()/1000;
  if(d.recent&&d.recent.length&&$('clips')){showClips(d.recent.map(x=>[x.title||'คลิป',x.duration,typeof x.time==='number'?x.time:(x.time?Date.parse(x.time)/1000:0)]));$('clipnote').textContent='ข้อมูลจริงจากระบบ อัปเดต '+ago(d.updated)}
  let st=d.state;if(st==='running'&&now-d.updated>25*60)st='stale';
- $('live').innerHTML=(d.page?`เพจ <b>${esc(d.page)}</b> · `:'')+`สถานะ AI: <b>${{running:'🟢 กำลังทำคลิป',done:'✅ เสร็จรอบล่าสุด',error:'⚠️ รอบล่าสุดสะดุด',stale:'💤 พัก'}[st]||'💤 พัก'}</b> · ${ago(d.updated)}`+(d.run?` · <a href="${esc(d.run)}" style="color:#3fd3ff">ดูบันทึก</a>`:'');
+ $('live').innerHTML=(d.page?`เพจ <b>${esc(d.page)}</b> · `:'')+`สถานะ AI: <b>${{running:'🟢 กำลังทำคลิป',done:'✅ เสร็จรอบล่าสุด',error:'⚠️ รอบล่าสุดสะดุด',stale:'💤 พัก'}[st]||'💤 พัก'}</b> · ${ago(d.updated)}`+(OWNER&&d.run?` · <a href="${esc(d.run)}" style="color:#3fd3ff">ดูบันทึก</a>`:'');
  if(demo)return;
  title=d.title||d.topic||title;
  for(const line of d.log||[]){if(seen.has(line))continue;seen.add(line);if(st==='running'||now-d.updated<600)log(botOf(line),line.split('] ').pop())}
@@ -340,7 +343,7 @@ const CL=[];
 function card(x){const yv=x.youtube&&x.youtube.video_id,vid=(x.facebook&&x.facebook.video_id)||yv,fb=yv?`https://youtube.com/shorts/${encodeURIComponent(yv)}`:vid?`https://www.facebook.com/reel/${encodeURIComponent(vid)}`:'';
  const ypv=x._st&&x._st.privacy||(x.youtube&&x.youtube.privacy);
  const th=x.thumb?`<img src="${esc(x.thumb)}" loading="lazy" alt="">`:`<div class="ph">${esc(x.title||'')}</div>`;
- const inner=`${th}<span class="pl">${vid?'▶ โพสต์แล้ว':'▶ ยังไม่โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>${yv?`<span class="st">▶ YouTube${ypv&&ypv!=='public'?' · ส่วนตัว (ต้องกดเป็นสาธารณะ)':''}</span>`:''}${x._st?`<span class="st">👁 ${x._st.views} · ❤ ${x._st.likes} · 💬 ${x._st.comments}${x._st.shares?' · ↗ '+x._st.shares:''}</span>`:''}`;
+ const inner=`${th}<span class="pl">${vid?'▶ โพสต์แล้ว':'▶ ยังไม่โพสต์'}</span><b>${esc(x.title||'คลิป')}</b><small>${Math.round(x.duration||0)} วิ · ${dt(x.time)}</small>${yv?`<span class="st">▶ YouTube${OWNER&&ypv&&ypv!=='public'?' · ส่วนตัว (ต้องกดเป็นสาธารณะ)':''}</span>`:''}${x._st?`<span class="st">👁 ${x._st.views} · ❤ ${x._st.likes} · 💬 ${x._st.comments}${x._st.shares?' · ↗ '+x._st.shares:''}</span>`:''}`;
  if(x.media){CL.push(x);return `<button class="rc" data-i="${CL.length-1}" aria-label="ดูคลิป ${esc(x.title||'')}">${inner}</button>`}
  return fb?`<a class="rc" href="${fb}" target="_blank" rel="noopener">${inner}</a>`:`<div class="rc">${inner.replace('▶ ยังไม่โพสต์','ยังไม่โพสต์')}</div>`}
 function openClip(x){const v=$('ovv'),yv=x.youtube&&x.youtube.video_id,vid=(x.facebook&&x.facebook.video_id)||yv;v.src=x.media;$('ovtitle').textContent=x.title||'คลิป';
@@ -357,7 +360,7 @@ function nextPost(i){const b=bkk(Date.now()/1000),m=b.getUTCHours()*60+b.getUTCM
   const pos=PAGES.filter(inR).indexOf(pg),t=SLOTS[si]+20+pos*18+d*1440;if(t>m)return{t:t%1440,tomorrow:d>0||t>=1440}}return null}
 const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} น.`;
 function renderSched(){if(!PAGES.length)return;$('sched').innerHTML='<li style="border:0;color:var(--mute)">คลิปถัดไปจะขึ้นประมาณ</li>'+PAGES.map((p,i)=>{const n=nextPost(i);
- return `<li><img src="brand/${esc(p.key)}.png" alt="">${esc(p.name)}<b>${n?(n.tomorrow?'พรุ่งนี้ ':'')+fmt(n.t):''}</b></li>`}).join('')+'<li style="color:var(--mute);font-size:13px">GitHub แบบฟรีอาจเริ่มช้ากว่ากำหนด 10–60 นาที</li>';
+ return `<li><img src="brand/${esc(p.key)}.png" alt="">${esc(p.name)}<b>${n?(n.tomorrow?'พรุ่งนี้ ':'')+fmt(n.t):''}</b></li>`}).join('')+'<li style="color:var(--mute);font-size:13px">เวลาอาจคลาดเคลื่อน 10–60 นาที</li>';
  PAGES.forEach((p,i)=>{const el=document.querySelector(`#pg-${CSS.escape(p.key)} .pgnext`),n=nextPost(i);if(el&&n)el.textContent=`⏰ คลิปถัดไป: ${n.tomorrow?'พรุ่งนี้ ':''}ประมาณ ${fmt(n.t)}`})}
 setInterval(renderSched,60000);
 async function loadPages(){try{
@@ -367,7 +370,7 @@ async function loadPages(){try{
  const out=[];for(const p of PAGES){const ps=ST.pages&&ST.pages[p.key]||{},RS=ps.reels||{};let h=[];try{const r=await fetch('../'+(p.key==='sara'?'history.json':'history/'+p.key+'.json')+'?t='+Date.now(),{cache:'no-store'});if(r.ok)h=await r.json()}catch(e){}
   h=h.slice(-15).reverse();const n=h.filter(x=>(ST.fb_enabled===false?false:(x.facebook&&x.facebook.video_id))||(x.youtube&&x.youtube.video_id)).length;h.forEach(x=>{const v=(x.youtube&&x.youtube.video_id)||(x.facebook&&x.facebook.video_id);x._st=v&&RS[v]});
   const YTC=ps.youtube||ST.youtube,fbOff=ST.fb_enabled===false,lnk=fbOff&&YTC?`<a href="${esc(YTC.url)}" target="_blank" rel="noopener">ช่อง YouTube</a>`:`<a href="https://www.facebook.com/${esc(p.page_id)}" target="_blank" rel="noopener">เปิดเพจ</a>`;
-  out.push(`<div class="pg" id="pg-${esc(p.key)}"><div class="pgh"><img src="brand/${esc(p.key)}.png" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>${fbOff?'ลง YouTube แล้ว':'โพสต์แล้ว'} ${n} คลิป · ${lnk}</small></div><span class="tag" hidden>กำลังทำ</span></div><div class="kpis"><div class="kpi"><b>${nf(fbOff&&YTC?YTC.subs:ps.followers)}</b><small>${fbOff?'ผู้ติดตามช่อง':'ผู้ติดตาม'}</small></div><div class="kpi"><b>${nf(ps.total_views)}</b><small>ยอดดูรวม</small></div><div class="kpi"><b>${nf(ps.engagement)}</b><small>มีส่วนร่วม</small></div><div class="kpi"><b>${ps.est_thb?('฿'+ps.est_thb[0]+'–'+ps.est_thb[1]):'–'}</b><small>รายได้ประมาณ*</small></div></div>${ps.notes&&ps.notes.some(t=>/permission|สิทธิ์|Token/.test(t))?'<div class="money">⚠️ ยังอ่านสถิติเพจนี้ได้ไม่ครบ (รอต่อสิทธิ์ใหม่)</div>':''}<div class="pgnext"></div><div class="reel">${h.map(card).join('')||'<p class="mute">ยังไม่มีคลิป</p>'}</div></div>`)}
+  out.push(`<div class="pg" id="pg-${esc(p.key)}"><div class="pgh"><img src="brand/${esc(p.key)}.png" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(p.name)}</b><small>${fbOff?'ลง YouTube แล้ว':'โพสต์แล้ว'} ${n} คลิป · ${lnk}</small></div><span class="tag" hidden>กำลังทำ</span></div><div class="kpis"><div class="kpi"><b>${nf(fbOff&&YTC?YTC.subs:ps.followers)}</b><small>${fbOff?'ผู้ติดตามช่อง':'ผู้ติดตาม'}</small></div><div class="kpi"><b>${nf(ps.total_views)}</b><small>ยอดดูรวม</small></div><div class="kpi"><b>${nf(ps.engagement)}</b><small>มีส่วนร่วม</small></div><div class="kpi own"><b>${ps.est_thb?('฿'+ps.est_thb[0]+'–'+ps.est_thb[1]):'–'}</b><small>รายได้ประมาณ*</small></div></div>${ps.notes&&ps.notes.some(t=>/permission|สิทธิ์|Token/.test(t))?'<div class="money">⚠️ ยังอ่านสถิติเพจนี้ได้ไม่ครบ (รอต่อสิทธิ์ใหม่)</div>':''}<div class="pgnext"></div><div class="reel">${h.map(card).join('')||'<p class="mute">ยังไม่มีคลิป</p>'}</div></div>`)}
  const ycs=PAGES.map(p=>ST.pages&&ST.pages[p.key]&&ST.pages[p.key].youtube).filter(Boolean);if(!ycs.length&&ST.youtube)ycs.push(ST.youtube);
  out.unshift(...ycs.map(yc=>`<a class="ytc" href="${esc(yc.url)}" target="_blank" rel="noopener"><span>▶</span><div><b>ช่อง YouTube: ${esc(yc.title||'')}</b><small>ผู้ติดตาม ${nf(yc.subs)} · วิวรวม ${nf(yc.views)} · ${nf(yc.videos)} คลิป</small></div></a>`));
  $('pages').innerHTML=out.join('')||'<p class="mute">ยังไม่มีเพจ</p>';markNow();renderSched()}catch(e){$('pages').innerHTML='<p class="mute">โหลดรายการเพจไม่ได้ชั่วคราว</p>'}}
@@ -378,7 +381,7 @@ function markNow(){if(!LS)return;const p=PAGES.find(x=>x.name===LS.page)||PAGES.
 let lastState='';const _apply=apply;apply=function(d){_apply(d);markNow();const k=d.state+d.updated;if(d.state==='done'&&lastState&&lastState!==k)loadPages();lastState=k};
 loadPages();setInterval(loadPages,10*60*1000);
 /* ---- ระบบเฝ้าระวัง: แจ้งเตือนที่ยังเปิดอยู่ (GitHub Issues ป้าย alert) ---- */
-async function loadHealth(){try{
+async function loadHealth(){if(!OWNER)return;try{
  const r=await fetch('https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels=alert&state=open&per_page=10',{cache:'no-store'});
  if(!r.ok)return;const items=await r.json();
  if(!items.length){$('health').innerHTML='<div class="ok">🟢 ระบบทำงานปกติ ไม่มีปัญหาค้าง</div>';return}
