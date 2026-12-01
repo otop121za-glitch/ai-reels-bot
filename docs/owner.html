@@ -21,7 +21,7 @@ nav b{font:800 17px Prompt,sans-serif;flex:1}nav a{color:var(--mute);font:600 14
 .btn:hover{border-color:var(--yl)}.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
 .btn.y{background:var(--yl);color:var(--ink);border-color:var(--yl)}.btn.r{color:#ffb0b0;border-color:#6b2a2a}.btn.g{color:#9ff0c4;border-color:#1f5b3c}
 .btn[disabled]{opacity:.5;pointer-events:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.card{background:rgba(23,27,38,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
 input,select{font:16px "IBM Plex Sans Thai",sans-serif;padding:11px 13px;border:1.5px solid #343c50;border-radius:12px;background:#0d0f14;color:#fff;width:100%}
 input:focus{outline:3px solid rgba(255,212,0,.45);border-color:var(--yl)}
 label{display:grid;gap:6px;font:600 14px Prompt,sans-serif}
@@ -33,7 +33,7 @@ label{display:grid;gap:6px;font:600 14px Prompt,sans-serif}
 .bar input{flex:1;min-width:180px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#1b2030;border:1px solid var(--line);font:600 13px Prompt,sans-serif;color:#dfe3ec}
 .tabs button[aria-pressed=true]{background:var(--yl);color:var(--ink);border-color:var(--yl)}
-.cust{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
+.cust{background:rgba(23,27,38,.82);backdrop-filter:blur(6px);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
 .cust.wait{border-left-color:var(--warn)}.cust.ok{border-left-color:var(--ok)}.cust.rev{border-left-color:var(--bad);opacity:.8}
 .cust .top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .cust h3{font-size:19px;flex:1}
@@ -156,5 +156,6 @@ $('sf').onsubmit=async e=>{e.preventDefault();TOK=$('tok').value.trim();$('smsg'
 function start(){$('setup').hidden=true;$('main').hidden=false;load().catch(e=>{toast('⚠️ '+e.message);if(/โทเคน/.test(e.message)){ls.del('ss_owner_tok');$('setup').hidden=false;$('main').hidden=true}})}
 if(TOK)start();else $('setup').hidden=false;
 </script>
+<script src="shop/bgfx.js"></script>
 </body>
 </html>
