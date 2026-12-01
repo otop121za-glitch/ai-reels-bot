@@ -4,7 +4,7 @@ from pathlib import Path
 import requests
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from bot import config, facebook, alerts  # noqa: E402
+from bot import config, facebook, alerts, youtube  # noqa: E402
 
 G = f"https://graph.facebook.com/{config.FB_API_VERSION}"
 # ประมาณรายได้ Reels ต่อ 1,000 วิว (ครีเอเตอร์ใหม่ ผู้ชมไทย) — เป็นการประมาณคร่าวๆ เท่านั้น
@@ -18,6 +18,47 @@ def get(path, tok, **params):
     if "error" in j:
         raise RuntimeError(j["error"].get("message", "error")[:160])
     return j
+
+
+YT = {}
+
+
+def yt_get(path, **params):
+    if "tok" not in YT:
+        YT["tok"] = youtube._access("sara") if youtube.enabled("sara") else None
+        if YT["tok"]:
+            j = yt_get("channels", part="snippet,statistics", mine="true")
+            it = (j.get("items") or [{}])[0]
+            sn, st = it.get("snippet", {}), it.get("statistics", {})
+            YT["channel"] = {"title": sn.get("title"), "subs": int(st.get("subscriberCount", 0) or 0),
+                             "views": int(st.get("viewCount", 0) or 0), "videos": int(st.get("videoCount", 0) or 0),
+                             "url": f"https://www.youtube.com/{sn['customUrl']}" if sn.get("customUrl")
+                             else f"https://www.youtube.com/channel/{it.get('id', '')}"}
+    if not YT["tok"]:
+        return {}
+    r = requests.get(f"https://www.googleapis.com/youtube/v3/{path}", params=params, timeout=30,
+                     headers={"Authorization": f"Bearer {YT['tok']}"})
+    r.raise_for_status()
+    return r.json()
+
+
+def yt_page(p, info, notes):
+    """สถิติ YouTube ของคลิปเพจนี้ (นับรวมในยอดดู/การมีส่วนร่วมของเพจ)"""
+    try:
+        f = ROOT / ("history.json" if p["key"] == "sara" else f"history/{p['key']}.json")
+        h = json.load(open(f, encoding="utf-8")) if f.exists() else []
+        ids = [e["youtube"]["video_id"] for e in h if (e.get("youtube") or {}).get("video_id")][-50:]
+        if not ids or not yt_get("channels", part="id", mine="true"):
+            return
+        for v in yt_get("videos", part="statistics,status", id=",".join(ids)).get("items", []):
+            s = v.get("statistics", {})
+            info["reels"][v["id"]] = {"views": int(s.get("viewCount", 0)), "likes": int(s.get("likeCount", 0)),
+                                      "comments": int(s.get("commentCount", 0)), "shares": 0, "reach": 0,
+                                      "privacy": v.get("status", {}).get("privacyStatus"), "yt": True}
+        if info.get("followers") is None and YT.get("channel"):
+            info["followers"] = YT["channel"]["subs"]
+    except Exception as e:
+        notes.add(f"youtube: {str(e)[:120]}")
 
 
 def reel_stats(vid, tok, notes):
@@ -71,6 +112,7 @@ def main():
                 info["reels"][v["id"]] = reel_stats(v["id"], tok, notes)
         except Exception as e:
             notes.add(str(e)[:160])
+        yt_page(p, info, notes)
         tv = sum(r["views"] for r in info["reels"].values())
         info["total_views"] = tv
         info["engagement"] = sum(r["likes"] + r["comments"] + r["shares"] for r in info["reels"].values())
@@ -78,6 +120,9 @@ def main():
         info["notes"] = sorted(notes)
         out["pages"][p["key"]] = info
         print(f"{p['name']}: ผู้ติดตาม {info['followers']} · {len(info['reels'])} คลิป · วิว {tv} · {sorted(notes)}", flush=True)
+    out["fb_enabled"] = config.FB_ENABLED
+    if YT.get("channel"):
+        out["youtube"] = YT["channel"]
     watchdog(pages)
     (ROOT / "docs").mkdir(exist_ok=True)
     json.dump(out, open(ROOT / "docs" / "stats.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

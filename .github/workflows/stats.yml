@@ -14,11 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install requests python-dotenv
+      - run: pip install requests python-dotenv cryptography
       - run: python tools/stats.py
         env:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN || secrets.FBPAGETOKEN }}
           FB_ENABLED: ${{ vars.FB_ENABLED || 'false' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: |
           git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
