@@ -1,5 +1,5 @@
 {
- "updated": 1796134954.5259006,
+ "updated": 1796144615.472342,
  "rpm_usd": [
   0.02,
   0.05
@@ -11,8 +11,8 @@
    "followers": 0,
    "reels": {
     "i5fD2C0COa8": {
-     "views": 2,
-     "likes": 1,
+     "views": 375,
+     "likes": 8,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -28,11 +28,11 @@
     "id": "UC_O-cCauzyty32GypOQP6SQ",
     "url": "https://www.youtube.com/@samongsadung"
    },
-   "total_views": 2,
-   "engagement": 1,
+   "total_views": 375,
+   "engagement": 8,
    "est_thb": [
-    0.0,
-    0.0
+    0.26,
+    0.66
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -40,11 +40,11 @@
   },
   "adeet": {
    "name": "อดีตไม่ลับ",
-   "followers": 0,
+   "followers": 1,
    "reels": {
     "fVmddf4cW-k": {
-     "views": 0,
-     "likes": 0,
+     "views": 150,
+     "likes": 4,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -54,17 +54,17 @@
    },
    "youtube": {
     "title": "อดีตไม่ลับ",
-    "subs": 0,
+    "subs": 1,
     "views": 0,
     "videos": 2,
     "id": "UCN87WcL9GfxnNKdMlqU1iQw",
     "url": "https://www.youtube.com/@adeetmailabth"
    },
-   "total_views": 0,
-   "engagement": 0,
+   "total_views": 150,
+   "engagement": 4,
    "est_thb": [
-    0.0,
-    0.0
+    0.1,
+    0.26
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -73,20 +73,30 @@
   "kin": {
    "name": "จานนี้มีที่มา",
    "followers": 0,
-   "reels": {},
+   "reels": {
+    "B61hfZTtsxI": {
+     "views": 128,
+     "likes": 1,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    }
+   },
    "youtube": {
     "title": "จานนี้มีที่มา",
     "subs": 0,
     "views": 0,
-    "videos": 1,
+    "videos": 2,
     "id": "UCsVSBHGXa8RluKKTNoDgaoQ",
     "url": "https://www.youtube.com/@janneemeeteema-c5s"
    },
-   "total_views": 0,
-   "engagement": 0,
+   "total_views": 128,
+   "engagement": 1,
    "est_thb": [
-    0.0,
-    0.0
+    0.09,
+    0.22
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
