@@ -1,0 +1,58 @@
+name: รับคำสั่งจากหน้าลูกค้า
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: portal-poll
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - name: มีคำสั่งใหม่ไหม
+        id: chk
+        run: |
+          S=$(python3 -c "import json;print(json.load(open('customers/_state.json'))['since'])" 2>/dev/null || echo all)
+          N=$(curl -s "https://ntfy.sh/req-7f3c91b2e4d05a68/json?poll=1&since=$S" | grep -c '"event":"message"' || true)
+          echo "n=$N" >> "$GITHUB_OUTPUT"; echo "คำสั่งใหม่: $N"
+      - if: steps.chk.outputs.n != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.chk.outputs.n != '0'
+        name: ติดตั้ง
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-thai-tlwg
+          mkdir -p ~/.local/share/fonts
+          for w in Bold ExtraBold SemiBold; do
+            curl -fsSL -o ~/.local/share/fonts/Kanit-$w.ttf "https://github.com/google/fonts/raw/main/ofl/kanit/Kanit-$w.ttf" || true
+          done
+          fc-cache -f >/dev/null
+          pip install -r requirements.txt
+      - if: steps.chk.outputs.n != '0'
+        name: 🤖 ทำคลิปให้ลูกค้า
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELSAPIKEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FB_ENABLED: "false"
+          FONT_NAME: Loma
+          TZ: Asia/Bangkok
+          PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          python tools/portal_poll.py
+      - if: always() && steps.chk.outputs.n != '0'
+        run: |
+          git add customers 2>/dev/null; git commit -qm "portal: done" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

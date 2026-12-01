@@ -53,8 +53,6 @@ def _recent(n=6):
 
 
 def push(state: str, force: bool = False):
-    if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: ไม่โชว์ในห้องหุ่นยนต์สาธารณะ
-        return
     num = _issue()
     if not num:
         return
@@ -66,6 +64,9 @@ def push(state: str, force: bool = False):
             "log": _S["log"][-8:], "started": _S["started"], "updated": now, "schedule": SCHEDULE,
             "run": f"https://github.com/{REPO}/actions/runs/{os.getenv('GITHUB_RUN_ID', '')}",
             "recent": _recent(), "posted": _S["posted"], "page": os.getenv("PAGE_NAME", "สาระสะดุ้ง")}
+    if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: หุ่นยนต์ทำงานให้เห็น แต่ซ่อนหัวข้อ/รายละเอียดของลูกค้า
+        data.update(topic="งานลูกค้า", title="งานลูกค้า", recent=[], page="งานลูกค้า 🔒", client=True,
+                    log=[re.sub(r"\] (\S+).*", r"] \1 กำลังทำงานให้ลูกค้า", x) for x in _S["log"][-8:]])
     body = "สถานะนี้อัปเดตอัตโนมัติให้หน้า Robot Studio ห้ามแก้ไข\n\n```json\n" + \
            json.dumps(data, ensure_ascii=False) + "\n```"
     try:

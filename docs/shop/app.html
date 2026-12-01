@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ห้องทำงานของฉัน · สมองสะดุ้ง AI Studio</title>
+<link rel="icon" href="../brand/sara.png">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0f14;--ink2:#1a1d26;--yl:#ffd400;--paper:#f6f3ea;--mute:#6b6f7b;--line:#e4dfd2;--ok:#1f9d55;--warn:#b7791f;--bad:#c0392b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:Kanit,sans-serif;margin:0;line-height:1.2}
+nav{background:var(--ink);color:#fff}
+nav .w{display:flex;align-items:center;gap:10px;min-height:56px}
+nav img{width:32px;height:32px;border-radius:50%}
+nav b{font:700 17px Kanit;flex:1}
+nav button{all:unset;cursor:pointer;color:#c9cdd8;font:600 14px Kanit}
+.w{max-width:820px;margin:0 auto;padding:0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0}
+.card h2{font-size:22px;margin-bottom:8px}
+.login{max-width:440px;margin:40px auto}
+input,select,textarea{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #cfd3dc;border-radius:12px;background:#fff;width:100%;color:var(--ink)}
+input#code{font:700 22px Kanit;letter-spacing:2px;text-align:center;text-transform:uppercase}
+label{display:grid;gap:6px;font:600 15px Kanit;margin-bottom:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--yl);font:700 17px Kanit;cursor:pointer;color:var(--ink);text-decoration:none}
+.btn.d{background:var(--ink);color:var(--yl)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible{outline:3px solid #3a8bff;outline-offset:3px}
+.msg{min-height:1.4em;font-weight:600;margin-top:10px;text-align:center}
+.hello{padding:24px 0 4px}
+.hello h1{font-size:clamp(24px,5vw,34px)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.kpi b{display:block;font:800 26px Kanit}
+.kpi small{color:var(--mute)}
+.room{background:var(--ink);color:#fff;border-radius:22px;overflow:hidden;margin:16px 0}
+.room .t{display:flex;align-items:center;gap:10px;padding:14px 18px}
+.room .t b{font:700 18px Kanit;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#555}
+.dot.on{background:var(--yl);box-shadow:0 0 12px var(--yl);animation:b 1s infinite alternate}
+@keyframes b{to{opacity:.4}}
+.room iframe{width:100%;height:min(70vh,560px);border:0;display:block;background:#07080b}
+.room .s{padding:10px 18px 14px;color:#c9cdd8;font-size:14.5px}
+.q{list-style:none;padding:0;margin:0}
+.q li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.q li:last-child{border:0}
+.q p{margin:0;flex:1;font-size:15px}
+.q small{display:block;color:var(--mute)}
+.st{border-radius:999px;padding:2px 10px;font:600 13px Kanit;white-space:nowrap}
+.st.queued{background:#eef2ff;color:#3949ab}.st.working{background:#fff4d6;color:var(--warn)}.st.done{background:#dcf5e6;color:var(--ok)}.st.failed,.st.rejected{background:#fde4e1;color:var(--bad)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.clip{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.clip video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+.clip .b{padding:10px 12px}
+.clip h3{font-size:16px}
+.clip a{display:block;text-align:center;margin-top:8px;padding:10px;border-radius:999px;background:var(--yl);text-decoration:none;font:700 15px Kanit}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+.tip{color:var(--mute);font-size:14px;margin-top:6px}
+footer{color:var(--mute);font-size:14px;padding:20px 0 40px;text-align:center}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+</style>
+</head>
+<body>
+<nav><div class="w"><img src="../brand/sara.png" alt=""><b>ห้องทำงานของฉัน</b><button id="out" hidden>ออกจากระบบ</button></div></nav>
+<main class="w">
+  <section id="login" class="card login">
+    <h2>เข้าห้องทำงาน AI</h2>
+    <p style="margin:0 0 14px;color:#3d414c">ใส่รหัสเข้าใช้ที่ได้รับจากร้านหลังชำระเงิน</p>
+    <form id="lf"><label for="code">รหัสเข้าใช้</label><input id="code" placeholder="SS-XXXX-XXXX" autocomplete="off" required>
+    <button class="btn" style="margin-top:14px">เข้าใช้งาน</button><div class="msg" id="lmsg" role="status"></div></form>
+    <p class="tip">ยังไม่มีรหัส? <a href="./">ดูแพ็กเกจและสั่งซื้อ</a></p>
+  </section>
+  <section id="app" hidden>
+    <div class="hello"><small style="color:var(--mute);font:600 14px Kanit">สวัสดีครับ</small><h1 id="name"></h1>
+      <div class="kpi"><div><b id="cr">0</b><small>คลิปที่สั่งได้</small></div><div><b id="nc">0</b><small>คลิปของฉัน</small></div><div><b id="ex">-</b><small>ใช้ได้ถึง</small></div></div></div>
+    <form class="card" id="of"><h2>🎬 สั่งหุ่นยนต์ทำคลิป</h2>
+      <label>อยากได้คลิปเรื่องอะไร<textarea name="t" rows="4" maxlength="600" required placeholder="เช่น ร้านกาแฟบ้านสวน แนะนำเมนูใหม่ ลาเต้มะพร้าว หอมมัน เหมาะกับหน้าร้อน"></textarea></label>
+      <label>สไตล์<select name="s"><option value="sara">สาระ ความรู้ น่าทึ่ง</option><option value="adeet">เล่าเรื่อง ประวัติศาสตร์ ที่มา</option><option value="kin">อาหาร ของกิน</option></select></label>
+      <button class="btn d" id="ob">ส่งให้หุ่นยนต์ทำ (ใช้ 1 เครดิต)</button><div class="msg" id="omsg" role="status"></div>
+      <p class="tip">หุ่นยนต์จะเริ่มงานภายในประมาณ 10 นาที และใช้เวลาทำประมาณ 15–25 นาทีต่อคลิป ปิดหน้านี้ได้เลย กลับมาดูทีหลังได้</p></form>
+    <div class="room"><div class="t"><span class="dot" id="ld"></span><b>ห้องหุ่นยนต์ · ดูสด</b><a href="../" target="_blank" rel="noopener" style="color:var(--yl);font:600 14px Kanit">เต็มจอ ↗</a></div>
+      <iframe src="../" title="ห้องหุ่นยนต์ทำงานสด" loading="lazy"></iframe><div class="s" id="ls">กำลังเชื่อมต่อ…</div></div>
+    <div class="card"><h2>📋 คิวงาน</h2><ul class="q" id="q"></ul></div>
+    <div class="card"><h2>🎞️ คลิปของฉัน</h2><div class="clips" id="clips"></div></div>
+  </section>
+</main>
+<footer>ต้องการความช่วยเหลือ ติดต่อร้านได้ตลอด · <a href="./">สมองสะดุ้ง AI Studio</a></footer>
+<script>
+const REQ="req-7f3c91b2e4d05a68";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const norm=s=>s.trim().toUpperCase().replace(/\s+/g,'');
+let CODE=null,ID=null,C=null,pending=[];
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function fetchCust(){const r=await fetch(`../../customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
+async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);C=await fetchCust();store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;render();}
+const dd=t=>{const d=new Date(t*1000);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
+const SN={queued:'รอคิว',working:'หุ่นยนต์กำลังทำ',done:'เสร็จแล้ว',failed:'ไม่สำเร็จ',rejected:'ไม่รับงาน'};
+function render(){$('name').textContent=C.customer;$('cr').textContent=C.credits;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
+ const q=(C.queue||[]).slice().reverse(),seen=new Set(q.map(x=>x.topic));pending=pending.filter(p=>!seen.has(p.topic)&&Date.now()-p.time<3600e3);
+ const rows=[...pending.map(p=>({...p,status:'queued',time:p.time/1000})),...q];
+ $('q').innerHTML=rows.length?rows.slice(0,12).map(x=>`<li><p>${esc(x.topic)}<small>${dd(x.time)}${x.note?' · '+esc(x.note):''}</small></p><span class="st ${x.status}">${SN[x.status]||x.status}</span></li>`).join(''):'<li class="empty">ยังไม่มีงาน สั่งคลิปแรกได้เลย</li>';
+ $('clips').innerHTML=C.clips.length?C.clips.slice().reverse().map(c=>`<div class="clip"><video src="${esc(c.full||c.preview)}" poster="${esc(c.thumb)}" controls playsinline preload="none"></video><div class="b"><h3>${esc(c.title)}</h3>${c.full?`<a href="${esc(c.full)}" download>⬇️ ดาวน์โหลด</a>`:''}</div></div>`).join(''):'<p class="empty">คลิปที่หุ่นยนต์ทำเสร็จจะขึ้นที่นี่</p>';
+ const ob=$('ob');ob.disabled=C.credits<1||C.expires*1000<Date.now();ob.textContent=C.expires*1000<Date.now()?'แพ็กเกจหมดอายุแล้ว ติดต่อร้านเพื่อต่ออายุ':C.credits<1?'เครดิตหมดแล้ว ติดต่อร้านเพื่อเติม':'ส่งให้หุ่นยนต์ทำ (ใช้ 1 เครดิต)'}
+let PUB=null;
+async function enc(obj){PUB=PUB||await crypto.subtle.importKey('jwk',await (await fetch('req_pub.json',{cache:'no-store'})).json(),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+ const key=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ak=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt']);
+ const d=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,new TextEncoder().encode(JSON.stringify(obj)));
+ const k=await crypto.subtle.encrypt({name:'RSA-OAEP'},PUB,key);const b=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
+ return btoa(JSON.stringify({k:b(k),iv:b(iv),d:b(d)}))}
+$('lf').onsubmit=async e=>{e.preventDefault();$('lmsg').style.color='';$('lmsg').textContent='กำลังตรวจรหัส…';try{await login($('code').value)}catch(err){$('lmsg').style.color='var(--bad)';$('lmsg').textContent='รหัสไม่ถูกต้อง ตรวจอีกครั้ง หรือติดต่อร้าน'}};
+$('out').onclick=()=>{store.del('ss_code');location.reload()};
+$('of').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),m=$('omsg'),t=f.get('t').trim();if(!t)return;$('ob').disabled=true;m.style.color='';m.textContent='กำลังส่ง…';
+ try{const body=await enc({c:CODE,t,s:f.get('s'),ts:Date.now()});const r=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:REQ,message:body,priority:1})});if(!r.ok)throw 0;
+  pending.push({topic:t,time:Date.now()});e.target.reset();m.style.color='var(--ok)';m.textContent='✅ ส่งแล้ว หุ่นยนต์จะเริ่มงานภายในประมาณ 10 นาที';render()}
+ catch(err){m.style.color='var(--bad)';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ'}finally{setTimeout(()=>{if(C)render()},1500)}};
+async function live(){try{const r=await fetch('https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels=live-status&state=open&per_page=1',{cache:'no-store'});const j=await r.json();
+ const m=((j[0]&&j[0].body)||'').match(/```json\s*([\s\S]*?)```/);if(!m)return;const d=JSON.parse(m[1]),on=d.state==='running'&&Date.now()/1000-d.updated<1500;
+ $('ld').classList.toggle('on',on);const mine=(C.queue||[]).some(x=>x.status==='working');
+ $('ls').textContent=on?(d.client&&mine?'🤖 หุ่นยนต์กำลังทำคลิปของคุณอยู่ตอนนี้':d.client?'หุ่นยนต์กำลังทำงานให้ลูกค้าคนอื่นอยู่ งานของคุณจะต่อคิวถัดไป':'หุ่นยนต์กำลังทำคลิปของร้าน งานของคุณจะต่อคิวถัดไป'):(mine?'งานของคุณกำลังเตรียมเริ่ม':'หุ่นยนต์ว่างอยู่ พร้อมรับงาน')}catch(e){}}
+setInterval(async()=>{if(!ID)return;try{C=await fetchCust();render()}catch(e){}},60000);setInterval(()=>{if(C)live()},45000);
+(async()=>{const c=store.get('ss_code');if(c){try{await login(c);live()}catch(e){store.del('ss_code')}}})();
+$('lf').addEventListener('submit',()=>setTimeout(live,1500));
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+name: Portal setup (ครั้งเดียว)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests cryptography
+      - env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: python tools/portal_setup.py
+      - run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add keys docs/shop/req_pub.json && git commit -qm "portal keys" && git push -q

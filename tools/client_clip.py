@@ -22,6 +22,8 @@ BRIEF = os.getenv("BRIEF", "").strip()
 COUNT = max(1, min(5, int(os.getenv("COUNT", "1") or 1)))
 PRICE = float(os.getenv("PRICE", "0") or 0)
 DEPOSIT = float(os.getenv("DEPOSIT", "0") or 0)
+PAID = os.getenv("PAID") == "1"  # ลูกค้าแพ็กเกจ (จ่ายแล้ว): ส่งไฟล์เต็มทันที
+ODIR = os.getenv("ORDERS_DIR", "orders")
 
 from bot import agent, media, notify, youtube  # noqa: E402
 
@@ -46,7 +48,7 @@ def thumb(src: Path, dst: Path):
                     "-vf", "scale=360:-2", "-q:v", "4", str(dst)], check=True)
 
 
-f = ROOT / "orders" / f"{OID}.json"
+f = ROOT / ODIR / f"{OID}.json"
 order = json.loads(f.read_text("utf-8")) if f.exists() else {
     "id": OID, "customer": CUSTOMER, "created": time.time(), "price": PRICE, "deposit": DEPOSIT,
     "paid": False, "revisions": 2, "clips": []}
@@ -64,11 +66,18 @@ for i in range(COUNT):
     n = len(order["clips"]) + 1
     out = ROOT / "output"
     pv, th, enc = out / f"{OID}-{n}-preview.mp4", out / f"{OID}-{n}.jpg", out / f"{OID}-{n}-full.enc"
-    watermark(path, pv)
     thumb(path, th)
-    enc.write_bytes(youtube._fernet().encrypt(path.read_bytes()))
-    clip = {"n": n, "title": res.get("title") or f"คลิปที่ {n}", "duration": res.get("duration"),
-            "preview": media.upload(pv), "thumb": media.upload(th), "enc": media.upload(enc), "full": None}
+    if PAID:
+        full = out / f"{OID}-{n}-{os.urandom(4).hex()}.mp4"
+        full.write_bytes(path.read_bytes())
+        u = media.upload(full)
+        clip = {"n": n, "title": res.get("title") or f"คลิปที่ {n}", "duration": res.get("duration"), "time": time.time(),
+                "preview": u, "thumb": media.upload(th), "enc": None, "full": u}
+    else:
+        watermark(path, pv)
+        enc.write_bytes(youtube._fernet().encrypt(path.read_bytes()))
+        clip = {"n": n, "title": res.get("title") or f"คลิปที่ {n}", "duration": res.get("duration"), "time": time.time(),
+                "preview": media.upload(pv), "thumb": media.upload(th), "enc": media.upload(enc), "full": None}
     order["clips"].append(clip)
     done.append(clip["title"])
     print(f"✅ คลิปที่ {n}: {clip['title']}", flush=True)
@@ -79,8 +88,9 @@ print(f"\n🔗 หน้าส่งงาน: {url}", flush=True)
 gh = os.getenv("GITHUB_STEP_SUMMARY")
 if gh:
     open(gh, "a").write(f"## งานของ {CUSTOMER}\n\nหน้าส่งงาน: {url}\n\n" + "\n".join(f"- {t}" for t in done))
-notify.send(f"✅ คลิปลูกค้าเสร็จ · {CUSTOMER}" if done else f"❌ ทำคลิปลูกค้าไม่สำเร็จ · {CUSTOMER}",
-            (f"{len(done)} คลิป: " + ", ".join(done) + "\nแตะเพื่อเปิดหน้าส่งงาน แล้วแชร์ลิงก์ให้ลูกค้า") if done
-            else "ลองกดทำใหม่อีกครั้ง หรือส่งรายละเอียดให้ผู้ช่วย AI ดู",
-            url=url if done else "", priority=5, tags="white_check_mark" if done else "warning")
+if os.getenv("NOTIFY") != "0":
+    notify.send(f"✅ คลิปลูกค้าเสร็จ · {CUSTOMER}" if done else f"❌ ทำคลิปลูกค้าไม่สำเร็จ · {CUSTOMER}",
+    (f"{len(done)} คลิป: " + ", ".join(done) + "\nแตะเพื่อเปิดหน้าส่งงาน แล้วแชร์ลิงก์ให้ลูกค้า") if done
+    else "ลองกดทำใหม่อีกครั้ง หรือส่งรายละเอียดให้ผู้ช่วย AI ดู",
+    url=url if done else "", priority=5, tags="white_check_mark" if done else "warning")
 sys.exit(0 if done else 1)

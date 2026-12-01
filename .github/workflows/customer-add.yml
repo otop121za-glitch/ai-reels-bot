@@ -1,0 +1,32 @@
+name: เพิ่มลูกค้า (หลังเช็กเงินเข้าแล้ว)
+on:
+  workflow_dispatch:
+    inputs:
+      customer:
+        description: "ชื่อลูกค้า / ชื่อร้าน"
+        required: true
+      credits:
+        description: "จำนวนคลิปที่สั่งได้"
+        default: "3"
+      days:
+        description: "ใช้ได้กี่วัน"
+        default: "30"
+permissions:
+  contents: write
+concurrency: customers
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - env:
+          CUSTOMER: ${{ inputs.customer }}
+          CREDITS: ${{ inputs.credits }}
+          DAYS: ${{ inputs.days }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python tools/customer_add.py
+      - run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add customers && git commit -qm "customer: ${{ inputs.customer }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

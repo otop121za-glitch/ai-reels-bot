@@ -1,0 +1,93 @@
+"""อ่านคำสั่งจากหน้าลูกค้า (ntfy, เข้ารหัส) -> ทำคลิปให้ลูกค้าที่มีเครดิต -> อัปเดต customers/<id>.json"""
+import base64
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+import requests
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from bot import notify, youtube  # noqa: E402
+from tools.customer_add import cid  # noqa: E402
+
+REQ = os.getenv("REQ_TOPIC", "req-7f3c91b2e4d05a68")
+STATE = ROOT / "customers" / "_state.json"
+STYLES = {"sara": "sara", "adeet": "adeet", "kin": "kin"}
+MAX = int(os.getenv("MAX_JOBS", "3"))
+
+
+def git_save(msg):
+    subprocess.run(f'git add customers && git commit -qm "{msg}" && '
+                   'for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done', shell=True)
+
+
+def decrypt(priv, blob: str) -> dict:
+    j = json.loads(base64.b64decode(blob))
+    key = priv.decrypt(base64.b64decode(j["k"]), padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    return json.loads(AESGCM(key).decrypt(base64.b64decode(j["iv"]), base64.b64decode(j["d"]), None))
+
+
+priv = serialization.load_pem_private_key(youtube._fernet().decrypt((ROOT / "keys/req.pem.enc").read_bytes()), None)
+st = json.loads(STATE.read_text()) if STATE.exists() else {"since": "all", "seen": []}
+r = requests.get(f"https://ntfy.sh/{REQ}/json", params={"poll": "1", "since": st["since"]}, timeout=30)
+msgs = [json.loads(x) for x in r.text.splitlines() if x.strip()]
+msgs = [m for m in msgs if m.get("event") == "message" and m["id"] not in st["seen"]]
+print(f"📬 คำสั่งใหม่ {len(msgs)} รายการ", flush=True)
+jobs = 0
+for m in msgs:
+    if jobs >= MAX:  # ที่เหลือรอรอบหน้า
+        break
+    st["seen"] = (st["seen"] + [m["id"]])[-300:]
+    st["since"] = m["id"]
+    try:
+        req = decrypt(priv, m.get("message", ""))
+    except Exception:
+        print("⚠️ ข้ามคำสั่งที่อ่านไม่ได้", flush=True)
+        continue
+    i = cid(req.get("c", ""))
+    f = ROOT / "customers" / f"{i}.json"
+    if not f.exists():
+        print("⚠️ รหัสไม่ถูกต้อง", flush=True)
+        continue
+    c = json.loads(f.read_text("utf-8"))
+    topic = str(req.get("t", ""))[:600].strip()
+    style = STYLES.get(req.get("s"), "sara")
+    q = {"rid": m["id"], "topic": topic, "style": style, "time": time.time(), "status": "queued"}
+    if c.get("expires", 0) < time.time():
+        q["status"], q["note"] = "rejected", "แพ็กเกจหมดอายุแล้ว"
+    elif c.get("credits", 0) < 1:
+        q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว"
+    elif not topic:
+        q["status"], q["note"] = "rejected", "ไม่มีรายละเอียดงาน"
+    c["queue"] = [x for x in c.get("queue", []) if x["rid"] != q["rid"]] + [q]
+    if q["status"] == "rejected":
+        f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+        continue
+    q["status"] = "working"
+    c["credits"] -= 1
+    f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+    STATE.write_text(json.dumps(st))
+    git_save(f"portal: start {i}")
+    notify.send(f"🤖 ลูกค้าสั่งคลิป · {c['customer']}", f"{topic[:120]}\nเครดิตเหลือ {c['credits']}", priority=3, tags="robot")
+    page = json.load(open(ROOT / "pages.json", encoding="utf-8"))
+    niche = next((p["niche"] for p in page if p["key"] == style), "")
+    n0 = len(c.get("clips", []))
+    env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": topic,
+           "COUNT": "1", "PAGE_KEY": style, "NICHE": niche, "NOTIFY": "0"}
+    ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
+    c = json.loads(f.read_text("utf-8"))
+    for x in c["queue"]:
+        if x["rid"] == q["rid"]:
+            x["status"] = "done" if ok and len(c["clips"]) > n0 else "failed"
+            if x["status"] == "failed":
+                x["note"] = "ทำไม่สำเร็จ คืนเครดิตให้แล้ว ลองสั่งใหม่ได้"
+                c["credits"] += 1
+    f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+    jobs += 1
+STATE.write_text(json.dumps(st))
+print(f"✅ ทำไป {jobs} งาน", flush=True)
