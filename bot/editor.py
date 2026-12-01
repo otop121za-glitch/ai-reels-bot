@@ -443,6 +443,30 @@ def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
         raise RuntimeError(f"preview not written (rc={p.returncode}): {p.stderr[-600:]}")
 
 
+def _mascot_src(key: str):
+    """คืนฟังก์ชันโหลดชิ้นส่วนตัวละคร (ขนาด 512 ดั้งเดิม) หรือ None
+    key = "sara"/"adeet"/"kin" (assets/mascots2) หรือ "สี:เครื่องประดับ" เช่น "pink:bow" (assets/cast + หมวก/โบว์ทับหัว)"""
+    from PIL import Image
+    key = config.CHARACTER or key
+    if ":" in key:
+        pal, acc = (key.split(":", 1) + ["none"])[:2]
+        base = config.BASE_DIR / "assets" / "cast"
+        if not (base / f"{pal}_body.png").exists():
+            return None
+        accim = Image.open(base / f"acc_{acc}.png").convert("RGBA") if (base / f"acc_{acc}.png").exists() else None
+
+        def ld(name):
+            im = Image.open(base / f"{pal}_{name}.png").convert("RGBA")
+            if accim is not None and name.startswith("head_"):
+                im.alpha_composite(accim)
+            return im
+        return ld
+    base = config.BASE_DIR / "assets" / "mascots2"
+    if not (base / f"{key}_body.png").exists():
+        return None
+    return lambda name: Image.open(base / f"{key}_{name}.png").convert("RGBA")
+
+
 def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: int = 380) -> Path | None:
     """ตัวละครผู้เล่าเรื่องแบบมีแขน-มือ: ปากขยับตามเสียงจริง กะพริบตา ยกมือ/กางมือ/ชี้ ตามจังหวะพูด พักแขนตอนเงียบ
     ประกอบภาพทีละเฟรมจากชิ้นส่วน (หัว/ตัว/แขน) แล้วส่งเข้า ffmpeg เป็นวิดีโอโปร่งใส"""
@@ -450,8 +474,8 @@ def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: i
     import wave
     import numpy as np
     from PIL import Image
-    base = config.BASE_DIR / "assets" / "mascots2"
-    if not (base / f"{key}_body.png").exists():
+    src = _mascot_src(key)
+    if src is None:
         return None
     with wave.open(str(narration_wav)) as w:
         sr, ch = w.getframerate(), w.getnchannels()
@@ -471,7 +495,7 @@ def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: i
     S = size
 
     def load(name, scale):
-        im = Image.open(base / f"{key}_{name}.png").convert("RGBA")
+        im = src(name)
         return im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
 
     sc = size / 512 * 1.0
@@ -540,13 +564,13 @@ def mascot_track(narration_wav: Path, total: float, key: str, out: Path, size: i
 def mascot_pose(key: str, out: Path, arms=(158, -158), mouth: int = 2, size: int = 720) -> Path | None:
     """ภาพนิ่งตัวละครท่าเดียว (ค่าเริ่มต้น = ยกสองมือตกใจ อ้าปาก) สำหรับภาพปก"""
     from PIL import Image
-    base = config.BASE_DIR / "assets" / "mascots2"
-    if not (base / f"{key}_body.png").exists():
+    src = _mascot_src(key)
+    if src is None:
         return None
     sc = size / 512 * 0.8
 
     def load(name):
-        im = Image.open(base / f"{key}_{name}.png").convert("RGBA")
+        im = src(name)
         return im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
     head, body, arm = load(f"head_o{mouth}"), load("body"), load("arm")
     L = head.width

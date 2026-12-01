@@ -1,0 +1,86 @@
+[
+ {
+  "k": "sara",
+  "img": "chars/sara.png",
+  "name": "น้องสาระ",
+  "desc": "หุ่นยนต์ช่างรู้ สดใส เป็นกันเอง",
+  "voice": "th-TH-NiwatNeural"
+ },
+ {
+  "k": "adeet",
+  "img": "chars/adeet.png",
+  "name": "ลุงอดีต",
+  "desc": "นักสำรวจ เล่าเรื่องเก่งที่สุด",
+  "voice": "th-TH-NiwatNeural"
+ },
+ {
+  "k": "kin",
+  "img": "chars/kin.png",
+  "name": "เชฟกิน",
+  "desc": "เชฟหุ่นยนต์ ชวนหิวทุกเมนู",
+  "voice": "th-TH-NiwatNeural"
+ },
+ {
+  "k": "pink:bow",
+  "img": "chars/pink-bow.png",
+  "name": "น้องพิ้งกี้",
+  "desc": "สาวหวาน น่ารัก เหมาะกับร้านแฟชั่น ความงาม",
+  "voice": "th-TH-PremwadeeNeural"
+ },
+ {
+  "k": "blue:glasses",
+  "img": "chars/blue-glasses.png",
+  "name": "ดร.ฟ้า",
+  "desc": "ฉลาด น่าเชื่อถือ เหมาะกับสาระ เทคโนโลยี",
+  "voice": "th-TH-NiwatNeural"
+ },
+ {
+  "k": "gold:crown",
+  "img": "chars/gold-crown.png",
+  "name": "คิงโกลด์",
+  "desc": "หรูหรา พรีเมียม เหมาะกับสินค้าระดับบน",
+  "voice": "th-TH-NiwatNeural"
+ },
+ {
+  "k": "green:explorer",
+  "img": "chars/green-explorer.png",
+  "name": "น้องใบเตย",
+  "desc": "สายเที่ยว สายธรรมชาติ ร่าเริง",
+  "voice": "th-TH-PremwadeeNeural"
+ },
+ {
+  "k": "white:chef",
+  "img": "chars/white-chef.png",
+  "name": "เชฟหญิงขาว",
+  "desc": "แม่ครัวมือทอง เหมาะกับร้านอาหาร ขนม",
+  "voice": "th-TH-PremwadeeNeural"
+ },
+ {
+  "k": "dark:tophat",
+  "img": "chars/dark-tophat.png",
+  "name": "มิสเตอร์ไนท์",
+  "desc": "ลึกลับ เท่ ชวนติดตาม",
+  "voice": "th-TH-NiwatNeural"
+ },
+ {
+  "k": "blue:cap",
+  "img": "chars/blue-cap.png",
+  "name": "บลูแคป",
+  "desc": "วัยรุ่น สายสปอร์ต สนุกสนาน",
+  "voice": "th-TH-NiwatNeural"
+ },
+ {
+  "k": "pink:glasses",
+  "img": "chars/pink-glasses.png",
+  "name": "ครูพิงค์",
+  "desc": "คุณครูใจดี สอนเข้าใจง่าย",
+  "voice": "th-TH-PremwadeeNeural"
+ },
+ {
+  "k": "cream:crown",
+  "img": "chars/cream-crown.png",
+  "name": "เจ้าหญิงครีม",
+  "desc": "อ่อนหวาน เหมาะกับนิทาน ของขวัญ",
+  "voice": "th-TH-PremwadeeNeural"
+ }
+]
