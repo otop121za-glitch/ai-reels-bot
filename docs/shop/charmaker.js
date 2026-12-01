@@ -90,6 +90,7 @@ window.CharMaker = (() => {
   const CSS = `.cmk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
 .cmk-pv{text-align:center;background:radial-gradient(circle at 50% 60%,rgba(255,212,0,.18),transparent 65%),#0d0f14;border:2px solid #2a3142;border-radius:20px;padding:10px 10px 12px;width:200px}
 .cmk-pv canvas{width:180px;height:180px;display:block;margin:0 auto}
+.cmk-pv{cursor:pointer;position:relative}.cmk-pv::after{content:'🔊 แตะฟังเสียง';display:block;font:600 11px Prompt,sans-serif;color:#8a90a0;margin-top:4px}.cmk-pv.talk{border-color:#ffd400;box-shadow:0 0 0 4px rgba(255,212,0,.15)}
 .cmk-n{display:block;font:800 18px Prompt,sans-serif;color:#fff;margin-top:2px}
 .cmk-tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}.cmk-tags span{font:600 11.5px Prompt,sans-serif;background:#1d2232;color:#dfe3ec;border-radius:999px;padding:2px 8px}
 .cmk-in label{display:grid;gap:6px;font:600 15px Prompt,sans-serif;color:#fff;margin:0}
@@ -101,10 +102,22 @@ window.CharMaker = (() => {
 .cmk-hint{color:#8a90a0;font-size:12.5px;line-height:1.5;margin:10px 0 0}
 @media(max-width:620px){.cmk{grid-template-columns:minmax(0,1fr)}.cmk-pv{margin:0 auto}}`;
   function style() { if (!document.getElementById('cmk-css')) { const s = document.createElement('style'); s.id = 'cmk-css'; s.textContent = CSS; document.head.appendChild(s) } }
+  /* เสียงตัวละครแนะนำตัว (voice/chars.json) · ส่ง event ss-voice ให้เสียงอื่นในหน้าหยุดรอ */
+  let VO = null, cur = null;
+  async function say(key) {
+    try { VO = VO || await (await fetch('voice/chars.json', { cache: 'no-store' })).json() } catch (e) { return false }
+    const v = VO[key]; if (!v) return false;
+    if (cur) { cur.pause(); cur.onended = null; dispatchEvent(new Event('ss-voice-end')) }
+    const a = new Audio(v.f); cur = a; dispatchEvent(new Event('ss-voice-start'));
+    const end = () => { if (cur === a) { cur = null; dispatchEvent(new Event('ss-voice-end')) } };
+    a.onended = end; a.onerror = end;
+    try { await a.play() } catch (e) { end(); return false }
+    return new Promise(r => { const o = a.onended; a.onended = () => { o(); r(true) } });
+  }
   /* กล่องสร้างตัวละคร: el = ที่วาง, onChange({spec,name,...}) */
   function mount(el, opt = {}) {
     style(); el.classList.add('cmk');
-    el.innerHTML = `<div class="cmk-pv"><canvas width="220" height="220" aria-label="ตัวอย่างตัวละคร"></canvas><b class="cmk-n"></b><div class="cmk-tags"></div></div>
+    el.innerHTML = `<div class="cmk-pv" role="button" tabindex="0" title="แตะเพื่อฟังเสียง"><canvas width="220" height="220" aria-label="ตัวอย่างตัวละคร แตะเพื่อฟังเสียง"></canvas><b class="cmk-n"></b><div class="cmk-tags"></div></div>
      <div class="cmk-in"><label>พิมพ์ลักษณะตัวละครที่อยากได้<textarea rows="3" maxlength="160" placeholder="เช่น หุ่นยนต์สีม่วง ใส่มงกุฎ ผู้หญิง ชื่อม่วงมณี"></textarea></label>
      <div class="cmk-ex"></div><button type="button" class="cmk-rand">🎲 สุ่มให้หน่อย</button>
      <p class="cmk-hint">บอกได้: สี (แดง ส้ม เหลือง เขียว มิ้นต์ ฟ้า น้ำเงิน ม่วง ชมพู น้ำตาล ครีม ทอง ดำ ขาว) · สีตา · หมวก (เชฟ มงกุฎ ทรงสูง นักสำรวจ แก๊ป หมวกเหล็ก) · โบว์ · แว่น · ผู้ชาย/ผู้หญิง · ชื่อ</p></div>`;
@@ -119,9 +132,10 @@ window.CharMaker = (() => {
     el.querySelector('.cmk-rand').onclick = () => { const c = COLORS[Math.floor(Math.random() * 11)], c2 = COLORS[Math.floor(Math.random() * 11)];
       const h = ACCS[Math.floor(Math.random() * ACCS.length)], g = Math.random() < .5 ? 'ผู้หญิง' : 'ผู้ชาย';
       ta.value = `สี${c[2]} ตาสี${c2[2]} ${h[2]} ${g}`; upd() };
+    const pv=el.querySelector('.cmk-pv'),hear=()=>{const r=parse(ta.value);pv.classList.add('talk');say(r.g==='f'?'cm_f':'cm_m').then(()=>pv.classList.remove('talk'))};pv.onclick=hear;pv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hear()}};
     let tm; ta.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(upd, 250) });
     if (opt.value) ta.value = opt.value; upd();
     return { get: () => parse(ta.value), set(v) { ta.value = v; upd() } };
   }
-  return { parse, decode, live, mount };
+  return { parse, decode, live, mount, say };
 })();

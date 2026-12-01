@@ -175,7 +175,7 @@ $('lf').addEventListener('submit',()=>setTimeout(live,1500));
 
 /* สร้างตัวละครเอง */
 let CM=null;
-document.addEventListener('change',e=>{if(e.target.name!=='m')return;const on=e.target.value==='custom';$('cmk').hidden=!on;
+document.addEventListener('change',e=>{if(e.target.name!=='m')return;if(e.target.value&&e.target.value!=='custom')CharMaker.say(e.target.value);const on=e.target.value==='custom';$('cmk').hidden=!on;
  if(on&&!CM){let v='';try{v=localStorage.getItem('ss_char_text')||''}catch(_){}
   CM=CharMaker.mount($('cmk'),{value:v,onChange:r=>{try{localStorage.setItem('ss_char_text',r.text)}catch(_){}}})}});
 try{if(localStorage.getItem('ss_char_text')){const r=document.querySelector('input[name=m][value=custom]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}}catch(_){}

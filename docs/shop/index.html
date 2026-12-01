@@ -187,6 +187,11 @@ h1,h2,h3{font-family:Prompt,sans-serif;letter-spacing:-.2px}
 .refbox .ri{flex:none;width:50px;height:50px;border-radius:16px;background:var(--yl);display:grid;place-items:center;font-size:26px}
 .refbox h3{font:800 19px Prompt,sans-serif}.refbox p{margin:4px 0 0;color:#c9cdd8;font-size:14.5px}
 .topbar{position:relative;z-index:21;background:linear-gradient(90deg,#ffd400,#ffb300);color:var(--ink);text-align:center;font:700 14px Prompt,sans-serif;padding:7px 12px}.topbar a{color:var(--ink)}
+.cha{cursor:pointer;position:relative}.cha:focus-visible{outline:3px solid var(--yl);outline-offset:3px}
+.cha::after{content:"🔊";position:absolute;top:10px;right:12px;font-size:15px;opacity:.55}
+.cha.talk{border-color:var(--yl);background:rgba(255,212,0,.08)}.cha.talk::after{opacity:1;animation:pulse .6s ease-in-out infinite}
+.cha.talk img{animation:chatalk .32s ease-in-out infinite}
+@keyframes chatalk{50%{transform:translateY(-6px) rotate(-3deg) scale(1.04)}}@keyframes pulse{50%{transform:scale(1.3)}}
 #bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(700px 420px at 10% 20%,rgba(255,212,0,.07),transparent 70%),radial-gradient(800px 500px at 90% 80%,rgba(63,211,255,.06),transparent 70%)}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:50;padding:16px}
@@ -321,20 +326,20 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </div></section>
 
 <section id="chars" style="padding-top:0"><div class="w">
-  <div class="sh"><small>ตัวละคร</small><h2>เลือกหรือสร้างตัวละครประจำร้านคุณ</h2><p>12 ตัวละครหุ่นยนต์ ขยับปาก ทำท่าทางตามเสียงพากย์ อยู่ในคลิปของคุณตลอดเรื่อง</p></div>
+  <div class="sh"><small>ตัวละคร</small><h2>เลือกหรือสร้างตัวละครประจำร้านคุณ</h2><p>12 ตัวละครหุ่นยนต์ ขยับปาก ทำท่าทางตามเสียงพากย์ อยู่ในคลิปของคุณตลอดเรื่อง<br><b style="color:var(--yl)">👆 แตะที่ตัวละครเพื่อฟังเสียง</b></p></div>
   <div class="chas">
-    <div class="cha" style="--d:0.00s"><img src="chars/sara.png" alt="" loading="lazy"><b>น้องสาระ</b><p>หุ่นยนต์ช่างรู้ สดใส เป็นกันเอง</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
-    <div class="cha" style="--d:0.23s"><img src="chars/adeet.png" alt="" loading="lazy"><b>ลุงอดีต</b><p>นักสำรวจ เล่าเรื่องเก่งที่สุด</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
-    <div class="cha" style="--d:0.46s"><img src="chars/kin.png" alt="" loading="lazy"><b>เชฟกิน</b><p>เชฟหุ่นยนต์ ชวนหิวทุกเมนู</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
-    <div class="cha" style="--d:0.69s"><img src="chars/pink-bow.png" alt="" loading="lazy"><b>น้องพิ้งกี้</b><p>สาวหวาน น่ารัก เหมาะกับร้านแฟชั่น ความงาม</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
-    <div class="cha" style="--d:0.92s"><img src="chars/blue-glasses.png" alt="" loading="lazy"><b>ดร.ฟ้า</b><p>ฉลาด น่าเชื่อถือ เหมาะกับสาระ เทคโนโลยี</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
-    <div class="cha" style="--d:1.15s"><img src="chars/gold-crown.png" alt="" loading="lazy"><b>คิงโกลด์</b><p>หรูหรา พรีเมียม เหมาะกับสินค้าระดับบน</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
-    <div class="cha" style="--d:1.38s"><img src="chars/green-explorer.png" alt="" loading="lazy"><b>น้องใบเตย</b><p>สายเที่ยว สายธรรมชาติ ร่าเริง</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
-    <div class="cha" style="--d:1.61s"><img src="chars/white-chef.png" alt="" loading="lazy"><b>เชฟหญิงขาว</b><p>แม่ครัวมือทอง เหมาะกับร้านอาหาร ขนม</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
-    <div class="cha" style="--d:1.84s"><img src="chars/dark-tophat.png" alt="" loading="lazy"><b>มิสเตอร์ไนท์</b><p>ลึกลับ เท่ ชวนติดตาม</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
-    <div class="cha" style="--d:2.07s"><img src="chars/blue-cap.png" alt="" loading="lazy"><b>บลูแคป</b><p>วัยรุ่น สายสปอร์ต สนุกสนาน</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
-    <div class="cha" style="--d:2.30s"><img src="chars/pink-glasses.png" alt="" loading="lazy"><b>ครูพิงค์</b><p>คุณครูใจดี สอนเข้าใจง่าย</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
-    <div class="cha" style="--d:2.53s"><img src="chars/cream-crown.png" alt="" loading="lazy"><b>เจ้าหญิงครีม</b><p>อ่อนหวาน เหมาะกับนิทาน ของขวัญ</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="sara" aria-label="ฟังเสียง น้องสาระ" style="--d:0.00s"><img src="chars/sara.png" alt="" loading="lazy"><b>น้องสาระ</b><p>หุ่นยนต์ช่างรู้ สดใส เป็นกันเอง</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="adeet" aria-label="ฟังเสียง ลุงอดีต" style="--d:0.23s"><img src="chars/adeet.png" alt="" loading="lazy"><b>ลุงอดีต</b><p>นักสำรวจ เล่าเรื่องเก่งที่สุด</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="kin" aria-label="ฟังเสียง เชฟกิน" style="--d:0.46s"><img src="chars/kin.png" alt="" loading="lazy"><b>เชฟกิน</b><p>เชฟหุ่นยนต์ ชวนหิวทุกเมนู</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="pink:bow" aria-label="ฟังเสียง น้องพิ้งกี้" style="--d:0.69s"><img src="chars/pink-bow.png" alt="" loading="lazy"><b>น้องพิ้งกี้</b><p>สาวหวาน น่ารัก เหมาะกับร้านแฟชั่น ความงาม</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="blue:glasses" aria-label="ฟังเสียง ดร.ฟ้า" style="--d:0.92s"><img src="chars/blue-glasses.png" alt="" loading="lazy"><b>ดร.ฟ้า</b><p>ฉลาด น่าเชื่อถือ เหมาะกับสาระ เทคโนโลยี</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="gold:crown" aria-label="ฟังเสียง คิงโกลด์" style="--d:1.15s"><img src="chars/gold-crown.png" alt="" loading="lazy"><b>คิงโกลด์</b><p>หรูหรา พรีเมียม เหมาะกับสินค้าระดับบน</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="green:explorer" aria-label="ฟังเสียง น้องใบเตย" style="--d:1.38s"><img src="chars/green-explorer.png" alt="" loading="lazy"><b>น้องใบเตย</b><p>สายเที่ยว สายธรรมชาติ ร่าเริง</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="white:chef" aria-label="ฟังเสียง เชฟหญิงขาว" style="--d:1.61s"><img src="chars/white-chef.png" alt="" loading="lazy"><b>เชฟหญิงขาว</b><p>แม่ครัวมือทอง เหมาะกับร้านอาหาร ขนม</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="dark:tophat" aria-label="ฟังเสียง มิสเตอร์ไนท์" style="--d:1.84s"><img src="chars/dark-tophat.png" alt="" loading="lazy"><b>มิสเตอร์ไนท์</b><p>ลึกลับ เท่ ชวนติดตาม</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="blue:cap" aria-label="ฟังเสียง บลูแคป" style="--d:2.07s"><img src="chars/blue-cap.png" alt="" loading="lazy"><b>บลูแคป</b><p>วัยรุ่น สายสปอร์ต สนุกสนาน</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="pink:glasses" aria-label="ฟังเสียง ครูพิงค์" style="--d:2.30s"><img src="chars/pink-glasses.png" alt="" loading="lazy"><b>ครูพิงค์</b><p>คุณครูใจดี สอนเข้าใจง่าย</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
+    <div class="cha" role="button" tabindex="0" data-k="cream:crown" aria-label="ฟังเสียง เจ้าหญิงครีม" style="--d:2.53s"><img src="chars/cream-crown.png" alt="" loading="lazy"><b>เจ้าหญิงครีม</b><p>อ่อนหวาน เหมาะกับนิทาน ของขวัญ</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
   </div>
   <div class="mkbox">
     <div class="mkh"><span>✨ ใหม่</span><h3>หรือสร้างตัวละครของคุณเอง แค่พิมพ์</h3><p>บอกสี หมวก แว่น เพศ หรือชื่อ หุ่นยนต์จะประกอบร่างให้ทันที แล้วใช้ในคลิปของคุณได้เลย</p></div>
@@ -392,6 +397,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
  function release(){if(!held)return;held=false;G.classList.remove('held');start()}
  if(!off())fetch('voice/lines.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(j=>{L=j;total=L.reduce((a,x)=>a+x.dur,0);if(!L.length)return;setTimeout(()=>{G.hidden=false;start()},1200)}).catch(()=>{});
  addEventListener('pointerdown',()=>{setTimeout(()=>{if(crewOn())crewGo();else if(!playing)start()},50)},true);
+ addEventListener('ss-voice-start',()=>{if(!held)hold()});addEventListener('ss-voice-end',()=>{if(!crun)release()});
  $('gbot').onclick=e=>{e.stopPropagation();if(held)return;if(playing){au.pause();playing=false;G.classList.remove('talk');show('หยุดไว้ก่อน แตะอีกครั้งเพื่อฟังต่อ')}else start()};
  $('gx').onclick=e=>{e.stopPropagation();clearTimeout(loopT);if(au)au.pause();playing=false;G.hidden=true;ss.set('ss_guide','off');crewStop()};
 
@@ -450,6 +456,10 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
  try{if(localStorage.getItem('ss_code')||localStorage.getItem('ss_trial')){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}}catch(_){}}
 
 {try{if(localStorage.getItem('ss_code')){const a=document.getElementById('navLogin');a.textContent='👤 ห้องของฉัน'}}catch(_){}}
+
+/* แตะการ์ดตัวละคร -> ตัวละครพูดแนะนำตัว */
+{const box=document.querySelector('.chas');const hear=async el=>{document.querySelectorAll('.cha.talk').forEach(x=>x.classList.remove('talk'));el.classList.add('talk');await CharMaker.say(el.dataset.k);el.classList.remove('talk')};
+ if(box){box.addEventListener('click',e=>{const c=e.target.closest('.cha');if(c)hear(c)});box.addEventListener('keydown',e=>{const c=e.target.closest('.cha');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hear(c)}})}}
 </script>
 </body>
 </html>
