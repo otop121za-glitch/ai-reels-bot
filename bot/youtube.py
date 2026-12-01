@@ -17,6 +17,7 @@ CID = "".join(os.getenv("YT_CLIENT_ID", "").split())
 CSEC = "".join(os.getenv("YT_CLIENT_SECRET", "").split())
 DIR = Path(__file__).resolve().parent.parent / "youtube"
 PRIVACY = os.getenv("YT_PRIVACY", "public")
+SHOP = os.getenv("SHOP_URL", "https://otop121za-glitch.github.io/ai-reels-bot/shop/")
 
 
 def _fernet():
@@ -53,7 +54,7 @@ def upload(page_key: str, path: Path, title: str, caption: str) -> dict:
     tags = [w.lstrip("#") for w in caption.split() if w.startswith("#")][:12]
     t = (title or "คลิปสาระ").strip()
     t = (t[:90] + " #Shorts") if "#shorts" not in t.lower() else t[:100]
-    body = {"snippet": {"title": t, "description": (caption + "\n\n#Shorts")[:4900], "tags": tags + ["Shorts"],
+    body = {"snippet": {"title": t, "description": (caption[:4500] + (f"\n\n🎬 รับทำคลิปแบบนี้ให้ธุรกิจคุณ 👉 {SHOP}" if SHOP else "") + "\n\n#Shorts")[:4900], "tags": tags + ["Shorts"],
                         "categoryId": "27", "defaultLanguage": "th", "defaultAudioLanguage": "th"},
             "status": {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": False}}
     size = path.stat().st_size
