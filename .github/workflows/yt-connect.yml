@@ -22,7 +22,7 @@ jobs:
       - run: pip install -q requests cryptography
       - name: 🔑 รหัสเชื่อมช่อง YouTube (กดเพื่อดูรหัส)
         env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || secrets.YTCLIENTID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YTCLIENTSECRET }}
           PAGE: ${{ inputs.page }}
           PYTHONUNBUFFERED: "1"
@@ -35,7 +35,7 @@ jobs:
       - name: ทดสอบอัปโหลด (ส่วนตัว)
         if: inputs.test
         env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || secrets.YTCLIENTID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YTCLIENTSECRET }}
           YT_PRIVACY: private
           PAGE: ${{ inputs.page }}
