@@ -153,7 +153,7 @@ $('kick').onclick=async()=>{try{const r=await gh('/actions/workflows/portal-poll
 $('logout').onclick=()=>{ls.del('ss_owner_tok');location.reload()};
 $('sf').onsubmit=async e=>{e.preventDefault();TOK=$('tok').value.trim();$('smsg').textContent='กำลังตรวจ…';try{const r=await gh('');if(!r.ok)throw new Error('เข้าถึง repo ไม่ได้ ('+r.status+') ตรวจว่าเลือก repo ai-reels-bot แล้ว');
  ls.set('ss_owner_tok',TOK);$('tok').value='';start()}catch(err){$('smsg').textContent='⚠️ '+err.message;TOK=''}};
-function start(){$('setup').hidden=true;$('main').hidden=false;load().catch(e=>{toast('⚠️ '+e.message);if(/โทเคน/.test(e.message)){ls.del('ss_owner_tok');$('setup').hidden=false;$('main').hidden=true}})}
+function start(){$('setup').hidden=true;$('main').hidden=false;if(new URLSearchParams(location.search).get('kick')==='1'){history.replaceState(null,'',location.pathname);$('kick').click()}load().catch(e=>{toast('⚠️ '+e.message);if(/โทเคน/.test(e.message)){ls.del('ss_owner_tok');$('setup').hidden=false;$('main').hidden=true}})}
 if(TOK)start();else $('setup').hidden=false;
 </script>
 <script src="shop/bgfx.js"></script>

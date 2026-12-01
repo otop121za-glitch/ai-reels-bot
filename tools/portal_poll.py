@@ -161,9 +161,9 @@ for m in msgs:
         ch = ""
     q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "time": time.time(), "status": "queued"}
     if c.get("expires", 0) < time.time():
-        q["status"], q["note"] = "rejected", "เครดิตหมดอายุแล้ว เติมเครดิตเพื่อใช้ต่อ"
+        q["status"], q["note"] = "rejected", "เครดิตหมดอายุแล้ว เพิ่มเครดิตเพื่อใช้ต่อ"
     elif c.get("credits", 0) < 1:
-        q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว เติมเครดิตได้เลย (เริ่ม 19 บาท)"
+        q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว เพิ่มเครดิตได้เลย (เริ่ม 19 บาท)"
     elif c.get("revoked"):
         q["status"], q["note"] = "rejected", "บัญชีถูกระงับ กรุณาติดต่อร้าน"
     elif sum(1 for x in c.get("queue", []) if x.get("status") in ("done", "working")
