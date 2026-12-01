@@ -336,7 +336,7 @@ function apply(d){if(!CLIENT||d.client_id!==CLIENT)d={state:'stale',updated:d.up
  for(const line of d.log||[]){if(seen.has(line))continue;seen.add(line);if(st==='running'||now-d.updated<600)log(botOf(line),line.split('] ').pop())}
  if(st==='running'){if(mode!=='live'){mode='live';go(0)}want=Math.max(0,Math.min(7,d.stage))}
  else if(st==='done'&&now-d.updated<300){if(mode!=='live'){mode='live';go(0)}want=7}
- else{want=-1;rest(CLIENT?'หุ่นยนต์ว่าง พร้อมรับงานของคุณ':st==='error'?'รอบล่าสุดสะดุด หุ่นยนต์พักรอรอบถัดไป':'หุ่นยนต์พักผ่อน รอรอบถัดไป')}}
+ else{want=-1;rest('หุ่นยนต์ว่าง พร้อมรับงานของคุณ')}}
 $('demo').onclick=()=>{demo=!demo;$('demo').textContent=demo?'■ กลับไปดูสด':'▶ ดูตัวอย่าง';if(demo){mode='live';go(0)}else{L.innerHTML='';seen.clear();rest('กำลังโหลดสถานะสด…');if(LS)apply(LS)}};
 /* ---- pages + their posted clips (same-origin files in the repo) ---- */
 let PAGES=[];
@@ -391,7 +391,7 @@ async function loadHealth(){if(!OWNER)return;try{
  $('health').innerHTML=items.map(i=>`<div class="alert" role="alert"><b>${esc(i.title)}</b><p>${esc(pick(i.body,'รายละเอียด'))}</p><p>🛠️ <strong>วิธีแก้:</strong> ${esc(pick(i.body,'วิธีแก้'))}</p><small>${ago(Date.parse(i.updated_at)/1000)} · <a href="${esc(i.html_url)}" target="_blank" rel="noopener">ดูรายละเอียด</a></small></div>`).join('')
 }catch(e){}}
 
-rest('กำลังเชื่อมต่อ AI…');poll();
+rest('หุ่นยนต์ว่าง พร้อมรับงานของคุณ');poll();
 let mx=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5});
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
 function frame(){const now=performance.now()/1000,e=now-t0;life(now);
