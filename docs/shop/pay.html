@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ชำระเงิน · สมองสะดุ้ง AI Studio</title>
+<link rel="icon" href="../brand/sara.png">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0f14;--yl:#ffd400;--paper:#f6f3ea;--mute:#6b6f7b;--line:#e4dfd2;--ok:#1f9d55;--pp:#113566}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2{font-family:Kanit,sans-serif;margin:0;line-height:1.2}
+nav{background:var(--ink);color:#fff}
+nav .w{display:flex;align-items:center;gap:10px;min-height:56px}
+nav img{width:32px;height:32px;border-radius:50%}
+nav a{color:#fff;text-decoration:none;font:700 17px Kanit}
+.w{max-width:560px;margin:0 auto;padding:0 18px}
+.test{background:#ffe9e9;color:#9b1c1c;border:2px dashed #e25555;border-radius:14px;padding:10px 14px;margin:16px 0 0;font:600 15px Kanit}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0}
+label{display:grid;gap:6px;font:600 15px Kanit;margin-bottom:12px}
+select,input{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #cfd3dc;border-radius:12px;background:#fff;width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.seg button{all:unset;text-align:center;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:10px;font:600 15px Kanit}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--yl)}
+.seg button:focus-visible{outline:3px solid #3a8bff}
+.qr{background:var(--pp);color:#fff;border-radius:22px;padding:18px;text-align:center}
+.qr .pp{font:800 20px Kanit;letter-spacing:.5px}
+.qr .box{background:#fff;border-radius:14px;padding:14px;margin:12px auto;width:min(280px,80%)}
+.qr img{width:100%;display:block;aspect-ratio:1}
+.amt{font:800 40px Kanit;color:var(--yl)}
+.qr small{color:#c7d3ea}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--yl);font:700 17px Kanit;cursor:pointer;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible{outline:3px solid #3a8bff;outline-offset:3px}
+.file{border:2px dashed #cfd3dc;border-radius:14px;padding:16px;text-align:center;cursor:pointer;display:block;font:500 15px "IBM Plex Sans Thai"}
+.file img{max-width:160px;border-radius:10px;margin-top:10px}
+#msg{min-height:1.5em;font-weight:600;margin-top:10px;text-align:center}
+.steps{color:var(--mute);font-size:14.5px;padding-left:20px;margin:6px 0 0}
+.ref{font:600 14px Kanit;color:var(--mute)}
+</style>
+</head>
+<body>
+<nav><div class="w"><img src="../brand/sara.png" alt=""><a href="./">สมองสะดุ้ง AI Studio</a></div></nav>
+<main class="w">
+  <div class="test" id="testBar" hidden>🧪 โหมดทดสอบ — QR นี้เป็นเบอร์ตัวอย่าง ห้ามโอนเงินจริง</div>
+  <div class="card">
+    <h2>ชำระเงิน</h2>
+    <div class="ref">เลขที่ออเดอร์ <b id="ref"></b></div>
+    <label style="margin-top:14px">รายการ<select id="item"></select></label>
+    <div class="seg" role="group" aria-label="จำนวนที่ชำระ"><button type="button" id="dep" aria-pressed="true">มัดจำ 50%</button><button type="button" id="full" aria-pressed="false">จ่ายเต็มจำนวน</button></div>
+  </div>
+  <div class="qr" aria-live="polite">
+    <div class="pp">PromptPay · พร้อมเพย์</div>
+    <div class="box"><img id="qr" alt="QR พร้อมเพย์สำหรับชำระเงิน"></div>
+    <div class="amt" id="amt">฿0</div>
+    <small id="who"></small>
+  </div>
+  <ol class="steps"><li>เปิดแอปธนาคาร แล้วสแกน QR (หรือบันทึกรูป QR แล้วเลือกจากอัลบั้ม)</li><li>ยอดเงินจะขึ้นให้อัตโนมัติ ตรวจชื่อผู้รับแล้วกดโอน</li><li>แนบสลิปด้านล่าง แล้วกดแจ้งชำระเงิน</li></ol>
+  <form class="card" id="f">
+    <label>ชื่อผู้โอน *<input name="name" required autocomplete="name"></label>
+    <label>เบอร์โทร หรือ LINE ID *<input name="contact" required></label>
+    <label class="file" for="slip">📎 แตะเพื่อแนบสลิป<div id="prev"></div></label>
+    <input id="slip" name="slip" type="file" accept="image/*" hidden required>
+    <button class="btn" type="submit" id="send">แจ้งชำระเงิน</button>
+    <div id="msg" role="status"></div>
+  </form>
+</main>
+<script>
+/* ตั้งค่า: ใส่เบอร์ PromptPay (มือถือ 10 หลัก หรือเลขบัตร 13 หลัก) และชื่อบัญชี แล้วโหมดทดสอบจะปิดเอง */
+const PROMPTPAY = "";
+const ACCOUNT_NAME = "";
+const ORDERS = "orders-05a7e2c0476859d0";
+const TEST_ID = "0000000000000";   // เลขไม่มีอยู่จริง สแกนแล้วธนาคารจะไม่ให้โอน
+const ITEMS=[["แพ็กเกจ ทดลอง",990],["แพ็กเกจ ร้านค้าออนไลน์ (1 เดือน)",2990],["แพ็กเกจ ช่องอัตโนมัติ (1 เดือน)",5900],["คลิปเล่าเรื่อง / ประวัติศาสตร์",390],["คลิปของกิน ASMR",590],["คลิปสัตว์พูดได้",590],["คลิปคน AI พูด / รีวิว",790],["คลิปแฟนตาซี เหนือจริง",490],["รูปเก่าขยับได้",290],["โลโก้ / ภาพ",490],["แชทบอท AI (ติดตั้ง)",3900],["เว็บไซต์หน้าเดียว",2490]];
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+if(q.get('item')&&q.get('amt'))ITEMS.unshift([q.get('item'),+q.get('amt')||0]);
+$('item').innerHTML=ITEMS.map(([n,p],i)=>`<option value="${i}">${n.replace(/[<&]/g,'')} — ${p.toLocaleString()} บาท</option>`).join('');
+const ref='SS'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();$('ref').textContent=ref;
+let deposit=true;
+/* --- PromptPay EMV QR payload (มาตรฐาน ธปท.) --- */
+const f2=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function payload(id,amount){id=id.replace(/\D/g,'');const acc=id.length>=13?f2('02',id):f2('01',('0000000000000'+id.replace(/^0/,'66')).slice(-13));
+ let p=f2('00','01')+f2('01',amount?'12':'11')+f2('29',f2('00','A000000677010111')+acc)+f2('58','TH')+f2('53','764')+(amount?f2('54',amount.toFixed(2)):'')+'6304';return p+crc16(p)}
+const test=!PROMPTPAY;$('testBar').hidden=!test;
+function render(){const [n,p]=ITEMS[+$('item').value],a=deposit?Math.ceil(p/2):p;
+ $('amt').textContent='฿'+a.toLocaleString();$('who').textContent=(test?'บัญชีตัวอย่าง (ทดสอบ)':(ACCOUNT_NAME||'')) +' · '+(deposit?'มัดจำ 50%':'ชำระเต็มจำนวน');
+ const pl=payload(test?TEST_ID:PROMPTPAY,a);$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=0&ecc=M&data='+encodeURIComponent(pl);return {n,a}}
+$('item').onchange=render;
+$('dep').onclick=()=>{deposit=true;$('dep').setAttribute('aria-pressed',true);$('full').setAttribute('aria-pressed',false);render()};
+$('full').onclick=()=>{deposit=false;$('full').setAttribute('aria-pressed',true);$('dep').setAttribute('aria-pressed',false);render()};
+render();
+/* --- แนบสลิป: ย่อรูปให้เล็ก แล้วส่งเข้ามือถือร้านผ่าน ntfy --- */
+let slipBlob=null;
+$('slip').onchange=async e=>{const file=e.target.files[0];if(!file)return;const img=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ slipBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));$('prev').innerHTML=`<img src="${URL.createObjectURL(slipBlob)}" alt="สลิปที่แนบ">`};
+$('f').onsubmit=async e=>{e.preventDefault();const m=$('msg'),fd=new FormData(e.target),{n,a}=render();
+ if(!slipBlob){m.style.color='#c0392b';m.textContent='กรุณาแนบสลิปก่อนครับ';return}
+ $('send').disabled=true;m.style.color='';m.textContent='กำลังส่ง…';
+ try{
+  const r1=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:ORDERS,priority:5,tags:['moneybag'],
+   title:(test?'🧪 [ทดสอบ] ':'')+`💰 แจ้งชำระเงิน ฿${a.toLocaleString()}`,
+   message:`ออเดอร์: ${ref}\nรายการ: ${n}\nยอด: ${a.toLocaleString()} บาท (${deposit?'มัดจำ 50%':'เต็มจำนวน'})\nผู้โอน: ${fd.get('name')}\nติดต่อ: ${fd.get('contact')}\n⚠️ ตรวจยอดเข้าในแอปธนาคารก่อนเริ่มงาน`})});
+  if(!r1.ok)throw 0;
+  await fetch(`https://ntfy.sh/${ORDERS}`,{method:'PUT',body:slipBlob,headers:{'Filename':`slip-${ref}.jpg`,'Title':`Slip ${ref}`,'Priority':'4'}});
+  m.style.color='#1f9d55';m.textContent=`✅ แจ้งชำระเงินแล้ว (ออเดอร์ ${ref}) ร้านจะตรวจยอดและติดต่อกลับเร็วที่สุดครับ`;e.target.reset();$('prev').innerHTML='';slipBlob=null}
+ catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ';$('send').disabled=false}};
+</script>
+</body>
+</html>
