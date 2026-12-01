@@ -117,6 +117,12 @@ footer a{color:#c9cdd8}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:50;padding:16px}
 #ov video{max-height:86vh;max-width:100%;border-radius:18px;background:#000}
 #ov button{position:absolute;top:14px;right:14px}
+.tv{border-radius:26px;overflow:hidden;border:2px solid #2a3142;box-shadow:0 30px 80px rgba(0,0,0,.45);background:#0a0d14;aspect-ratio:16/10;max-height:620px}
+.tv iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:640px){.tv{aspect-ratio:4/5}}
+.roles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.roles span{display:inline-flex;align-items:center;gap:7px;background:#1b2030;border-radius:999px;padding:5px 13px;font:500 15px Kanit;color:#dfe3ec}
+.roles i{width:10px;height:10px;border-radius:50%}
 .guide{position:fixed;left:14px;bottom:14px;z-index:40;display:flex;align-items:flex-end;gap:8px;max-width:min(420px,calc(100vw - 28px));pointer-events:none}
 .guide>*{pointer-events:auto}
 .guide .gbot{all:unset;cursor:pointer;flex:none;width:74px;height:74px;border-radius:50%;background:var(--yl);box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;place-items:center;position:relative}
@@ -166,6 +172,16 @@ footer a{color:#c9cdd8}
   <div class="time">⏱️ ได้คลิปภายใน <b>ประมาณ 20–30 นาที</b> ต่อคลิป</div>
 </div></section>
 
+<section id="team" class="dark"><div class="w">
+  <div class="sh"><small>ทีมหุ่นยนต์</small><h2>ดูหุ่นยนต์ทำงานให้คุณ</h2><p>8 หุ่นยนต์ส่งงานต่อกันเป็นทอดๆ ตั้งแต่หาเรื่อง เขียนบท พากย์ เลือกภาพ จนตัดต่อเสร็จ</p></div>
+  <div class="tv"><iframe id="teamf" title="ทีมหุ่นยนต์กำลังทำงาน (ตัวอย่าง)" loading="lazy" data-src="room.html?show=1"></iframe></div>
+  <div class="roles">
+    <span><i style="background:#ff6b6b"></i>หาเทรนด์</span><span><i style="background:#3fd3ff"></i>เช็กข้อมูล</span><span><i style="background:#b18cff"></i>เขียนบท</span><span><i style="background:#7ee787"></i>ตรวจคำผิด</span>
+    <span><i style="background:#ffa657"></i>พากย์เสียง</span><span><i style="background:#ff7ad9"></i>เลือกภาพ</span><span><i style="background:#ffd400"></i>ตัดต่อ</span><span><i style="background:#4c8dff"></i>ส่งงาน</span>
+  </div>
+  <p class="hint">ซื้อแพ็กเกจแล้ว คุณได้ห้องหุ่นยนต์ส่วนตัว ดูหุ่นยนต์ทำคลิปของคุณสดๆ แบบนี้เลย</p>
+</div></section>
+
 <section id="work" class="dark"><div class="w">
   <div class="sh"><small>ผลงานจริง</small><h2>ทุกคลิปนี้ หุ่นยนต์ทำเองทั้งหมด</h2><p>ตั้งแต่เขียนบท พากย์เสียง หาภาพ จนถึงตัดต่อ ไม่มีคนแตะเลย</p></div>
   <div class="reel" id="reel"></div>
@@ -195,7 +211,6 @@ footer a{color:#c9cdd8}
     <div class="sty"><div class="ic">📜</div><div><h3>เล่าเรื่อง ที่มา</h3><p>เล่าที่มาร้าน เรื่องราวแบรนด์ ประวัติศาสตร์ เรื่องลึกลับ</p></div></div>
     <div class="sty"><div class="ic">🍜</div><div><h3>อาหาร ของกิน</h3><p>แนะนำเมนู ที่มาของอาหาร เหมาะกับร้านอาหารและคาเฟ่</p></div></div>
   </div>
-  <div class="more"><div><h3>อยากได้แบบพิเศษ? สั่งทำได้</h3><div class="chips"><span>🍔 ของกิน ASMR</span><span>🐶 สัตว์พูดได้</span><span>🧑‍💼 คน AI พูดรีวิว</span><span>🪐 แฟนตาซี</span><span>🖼️ รูปเก่าขยับ</span><span>🎨 โลโก้</span><span>💬 แชทบอท</span><span>🌐 เว็บไซต์</span></div></div><a class="btn k" href="#contact">สอบถามราคา</a></div>
 </div></section>
 
 <section style="padding-top:0"><div class="w">
@@ -209,14 +224,14 @@ footer a{color:#c9cdd8}
 
 <section id="contact" class="dark"><div class="w contact">
   <div>
-    <div class="sh" style="text-align:left;margin:0 0 14px"><small>ติดต่อร้าน</small><h2>สั่งทำพิเศษ หรือมีคำถาม</h2><p>กรอกฟอร์ม แล้วร้านจะติดต่อกลับภายในวันเดียวกัน (09:00–21:00 น.)</p></div>
-    <ul><li>ปรึกษาฟรี ไม่มีค่าใช้จ่าย</li><li>ได้ใบเสนอราคาก่อนเริ่มงานทุกครั้ง</li><li>ชำระผ่านพร้อมเพย์</li></ul>
+    <div class="sh" style="text-align:left;margin:0 0 14px"><small>ติดต่อร้าน</small><h2>มีคำถาม ทักมาได้เลย</h2><p>กรอกฟอร์ม แล้วร้านจะติดต่อกลับภายในวันเดียวกัน (09:00–21:00 น.)</p></div>
+    <ul><li>ถามได้ฟรี ไม่มีค่าใช้จ่าย</li><li>ช่วยเลือกแพ็กเกจที่เหมาะกับร้าน</li><li>ชำระผ่านพร้อมเพย์</li></ul>
     <a class="btn y" id="lineBtn" href="#" target="_blank" rel="noopener" hidden>💬 ทัก LINE</a>
   </div>
   <form id="f">
     <div class="row2"><label>ชื่อ *<input name="name" required autocomplete="name"></label><label>เบอร์โทร หรือ LINE ID *<input name="contact" required></label></div>
-    <label>สนใจ<select name="service"><option>ยังไม่แน่ใจ อยากปรึกษา</option><option>คลิปของกิน ASMR</option><option>คลิปสัตว์พูดได้</option><option>คลิปคน AI พูดรีวิว</option><option>คลิปแฟนตาซี</option><option>รูปเก่าขยับได้</option><option>โลโก้ / ภาพ</option><option>แชทบอท AI ตอบลูกค้า</option><option>ระบบลงคลิปช่อง YouTube อัตโนมัติ</option><option>เว็บไซต์หน้าเดียว</option></select></label>
-    <label>รายละเอียด<textarea name="detail" rows="4" placeholder="เช่น ร้านขายเสื้อผ้า อยากได้คลิปแนะนำสินค้า 10 คลิป/เดือน"></textarea></label>
+    <label>เรื่องที่อยากถาม<select name="service"><option>ช่วยเลือกแพ็กเกจ</option><option>วิธีสั่งคลิป</option><option>การชำระเงิน</option><option>อื่นๆ</option></select></label>
+    <label>รายละเอียด<textarea name="detail" rows="4" placeholder="เช่น ร้านขายเสื้อผ้า ควรเลือกแพ็กเกจไหนดี"></textarea></label>
     <button class="btn y" type="submit">ส่งข้อมูล</button>
     <div id="msg" role="status" aria-live="polite"></div>
   </form>
@@ -247,6 +262,7 @@ const hv=$('hv');if(CLIPS.length){const c=CLIPS[CLIPS.length-1];hv.poster='../'+
 $('reel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=$('ovv');v.src=CLIPS[+b.dataset.i].m;$('ov').hidden=false;$('ovx').focus();v.play().catch(()=>{})});
 function closeOv(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();$('ov').hidden=true}
 $('ovx').onclick=closeOv;$('ov').onclick=e=>{if(e.target.id==='ov')closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
+{const f=$('teamf');const go=()=>{if(!f.src)f.src=f.dataset.src};if('IntersectionObserver' in window){new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){go();o.disconnect()}},{rootMargin:'300px'}).observe(f)}else go()}
 if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
 /* ---- หุ่นยนต์แนะนำร้านด้วยเสียง (เบราว์เซอร์ให้เล่นเสียงหลังผู้ใช้แตะหน้าจอ 1 ครั้ง) ---- */
 (()=>{const G=$('guide'),ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -254,20 +270,21 @@ if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
  let L=[],i=0,au=null,playing=false,total=0,done=0;
  fetch('voice/lines.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(j=>{L=j;total=L.reduce((a,x)=>a+x.dur,0);if(!L.length)return;setTimeout(()=>{G.hidden=false;tryAuto()},1200)}).catch(()=>{});
  function show(t){$('gtx').textContent=t}
- function next(){if(i>=L.length){G.classList.remove('talk');G.classList.add('done');playing=false;show('สนใจแพ็กเกจไหน กด "ซื้อเลย" ได้ทันทีครับ 😊');$('gpr').style.width='100%';ss.set('ss_guide','played');setTimeout(()=>{if(!playing)G.hidden=true},9000);return}
+ let loopT=0;
+ function next(){if(i>=L.length){playing=false;G.classList.remove('talk');show('สนใจแพ็กเกจไหน กด "ซื้อเลย" ได้ทันทีครับ 😊');$('gpr').style.width='100%';i=0;done=0;loopT=setTimeout(()=>{if(!G.hidden&&ss.get('ss_guide')!=='off')next()},5000);return}
   const l=L[i];show(l.text);au=new Audio(l.f);au.onended=()=>{done+=l.dur;i++;next()};au.ontimeupdate=()=>{$('gpr').style.width=((done+au.currentTime)/total*100)+'%'};
   au.play().then(()=>{playing=true;G.classList.add('talk')}).catch(()=>{playing=false;G.classList.remove('talk');show('แตะที่ฉัน แล้วฟังแนะนำร้านสั้นๆ ได้เลย 🔊')})}
- function start(){if(playing)return;if(i>=L.length){i=0;done=0;G.classList.remove('done')}next()}
- function tryAuto(){if(ss.get('ss_guide')==='played')return;start();const once=()=>{removeEventListener('pointerdown',once,true);if(!playing&&ss.get('ss_guide')!=='off')start()};addEventListener('pointerdown',once,true)}
+ function start(){if(playing)return;clearTimeout(loopT);next()}
+ function tryAuto(){start();const once=()=>{removeEventListener('pointerdown',once,true);if(!playing&&ss.get('ss_guide')!=='off')start()};addEventListener('pointerdown',once,true)}
  $('gbot').onclick=e=>{e.stopPropagation();if(playing){au.pause();playing=false;G.classList.remove('talk');show('หยุดไว้ก่อน แตะอีกครั้งเพื่อฟังต่อ')}else if(au&&i<L.length&&au.currentTime>0&&!au.ended){au.play().then(()=>{playing=true;G.classList.add('talk')})}else start()};
- $('gx').onclick=e=>{e.stopPropagation();if(au)au.pause();playing=false;G.hidden=true;ss.set('ss_guide','off')};
+ $('gx').onclick=e=>{e.stopPropagation();clearTimeout(loopT);if(au)au.pause();playing=false;G.hidden=true;ss.set('ss_guide','off')};
 })();
 let sent=0;
 $('f').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('msg');
  if(Date.now()-sent<60000){m.textContent='ส่งไปแล้วครับ รอสักครู่นะครับ';return}
  m.style.color='';m.textContent='กำลังส่ง…';
- const body={topic:ORDERS,title:'🛒 ลูกค้าสนใจ: '+f.get('service'),priority:5,tags:['moneybag'],
-  message:`ชื่อ: ${f.get('name')}\nติดต่อ: ${f.get('contact')}\nสนใจ: ${f.get('service')}\nรายละเอียด: ${f.get('detail')||'-'}`};
+ const body={topic:ORDERS,title:'💬 ลูกค้าถาม: '+f.get('service'),priority:5,tags:['moneybag'],
+  message:`ชื่อ: ${f.get('name')}\nติดต่อ: ${f.get('contact')}\nเรื่อง: ${f.get('service')}\nรายละเอียด: ${f.get('detail')||'-'}`};
  try{const r=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw 0;
   sent=Date.now();e.target.reset();m.style.color='#1f9d55';m.textContent='✅ ได้รับข้อมูลแล้ว ร้านจะติดต่อกลับโดยเร็วที่สุดครับ'}
  catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ'}});

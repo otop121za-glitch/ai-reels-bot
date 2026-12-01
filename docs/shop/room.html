@@ -391,7 +391,15 @@ async function loadHealth(){if(!OWNER)return;try{
  $('health').innerHTML=items.map(i=>`<div class="alert" role="alert"><b>${esc(i.title)}</b><p>${esc(pick(i.body,'รายละเอียด'))}</p><p>🛠️ <strong>วิธีแก้:</strong> ${esc(pick(i.body,'วิธีแก้'))}</p><small>${ago(Date.parse(i.updated_at)/1000)} · <a href="${esc(i.html_url)}" target="_blank" rel="noopener">ดูรายละเอียด</a></small></div>`).join('')
 }catch(e){}}
 
-rest('หุ่นยนต์ว่าง พร้อมรับงานของคุณ');poll();
+const SHOW=QS.get('show')==='1';
+if(SHOW){/* โหมดโชว์บนหน้าร้าน: เล่นตัวอย่างวนไปเรื่อยๆ ไม่ต่อข้อมูลสด */
+ const T=['ร้านกาแฟ · แนะนำลาเต้มะพร้าว','ร้านเสื้อผ้า · คอลเลกชันหน้าหนาว','ร้านหมูกระทะ · โปรมา 4 จ่าย 3','คลินิกความงาม · ดูแลผิวหน้าหนาว','ร้านต้นไม้ · ไม้ฟอกอากาศเลี้ยงง่าย'];
+ CLIPS.length=0;T.forEach(t=>CLIPS.push([t,55,0]));
+ Object.assign(BOTS[7],{n:'ผู้ส่งงาน',j:'ส่งคลิปให้ลูกค้า',say:'คลิปเสร็จแล้ว ส่งให้ลูกค้ากดดาวน์โหลดได้เลย เยี่ยมมากทุกคน'});Object.assign(bots[7],{n:BOTS[7].n,j:BOTS[7].j,say:BOTS[7].say});
+ $('bots').innerHTML=BOTS.map(b=>`<li><i style="background:${b.c}"></i><div><strong>${esc(b.n)}</strong><small>${esc(b.j)}</small></div></li>`).join('');
+ const h=document.querySelector('.top h1');if(h)h.innerHTML='ทีมหุ่นยนต์ สมองสะดุ้ง<span>ตัวอย่างการทำงาน · 8 หุ่นยนต์ช่วยกันทำ 1 คลิป</span>';
+ $('demo').style.display='none';$('snd').style.display='none';demo=true;mode='live';topic=-1;go(0);
+}else{rest('หุ่นยนต์ว่าง พร้อมรับงานของคุณ');poll()}
 let mx=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5});
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
 function frame(){const now=performance.now()/1000,e=now-t0;life(now);
