@@ -249,21 +249,6 @@ footer a{color:#c9cdd8}
   <details><summary>เครดิตเหลือ ใช้ต่อเดือนหน้าได้ไหม</summary><p>เครดิตใช้ได้ 30 วันนับจากวันซื้อ ซื้อแพ็กเกจใหม่เมื่อไหร่ ได้เครดิตเพิ่มทันที</p></details>
 </div></section>
 
-<section id="contact" class="dark"><div class="w contact">
-  <div>
-    <div class="sh" style="text-align:left;margin:0 0 14px"><small>ติดต่อร้าน</small><h2>มีคำถาม ทักมาได้เลย</h2><p>กรอกฟอร์ม แล้วร้านจะติดต่อกลับภายในวันเดียวกัน (09:00–21:00 น.)</p></div>
-    <ul><li>ถามได้ฟรี ไม่มีค่าใช้จ่าย</li><li>ช่วยเลือกแพ็กเกจที่เหมาะกับร้าน</li><li>ชำระผ่านพร้อมเพย์</li></ul>
-    <a class="btn y" id="lineBtn" href="#" target="_blank" rel="noopener" hidden>💬 ทัก LINE</a>
-  </div>
-  <form id="f">
-    <div class="row2"><label>ชื่อ *<input name="name" required autocomplete="name"></label><label>เบอร์โทร หรือ LINE ID *<input name="contact" required></label></div>
-    <label>เรื่องที่อยากถาม<select name="service"><option>ช่วยเลือกแพ็กเกจ</option><option>วิธีสั่งคลิป</option><option>การชำระเงิน</option><option>อื่นๆ</option></select></label>
-    <label>รายละเอียด<textarea name="detail" rows="4" placeholder="เช่น ร้านขายเสื้อผ้า ควรเลือกแพ็กเกจไหนดี"></textarea></label>
-    <button class="btn y" type="submit">ส่งข้อมูล</button>
-    <div id="msg" role="status" aria-live="polite"></div>
-  </form>
-</div></section>
-
 <section class="final"><div class="w">
   <h2>พร้อมให้หุ่นยนต์ทำคลิปให้หรือยัง?</h2>
   <p>เริ่มแค่ 990 บาท ได้ 3 คลิป ใช้ได้ทันทีหลังจ่าย</p>
@@ -279,8 +264,6 @@ footer a{color:#c9cdd8}
 <div id="ov" hidden><video id="ovv" controls playsinline></video><button class="btn y" id="ovx">ปิด</button></div>
 
 <script>
-const LINE_URL = "";            // ใส่ลิงก์ LINE เช่น https://line.me/ti/p/~yourid แล้วปุ่ม "ทัก LINE" จะขึ้นเอง
-const ORDERS = "orders-05a7e2c0476859d0";
 const CLIPS = [{"k": "sara", "t": "มนุษย์เรากำลังเย็นลง", "th": "thumbs/sara-20261130-210557-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261130-210557-v1.mp4", "d": 52}, {"k": "sara", "t": "กบแข็งเป็นน้ำแข็งฟื้นได้", "th": "thumbs/sara-20261201-073341-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261201-073341-v1.mp4", "d": 53}, {"k": "sara", "t": "ดวงจันทร์กำลังหนีโลก", "th": "thumbs/sara-20261201-134943-v3.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261201-134943-v3.mp4", "d": 58}, {"k": "adeet", "t": "หอไอเฟลเกือบโดนรื้อทิ้ง?", "th": "thumbs/adeet-20261130-213040-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261130-213040-v1.mp4", "d": 61}, {"k": "adeet", "t": "ความลับกำแพงเมืองจีน", "th": "thumbs/adeet-20261201-075534-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261201-075534-v1.mp4", "d": 47}, {"k": "adeet", "t": "ประวัติวันคริสต์มาส", "th": "thumbs/adeet-20261201-141117-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261201-141117-v1.mp4", "d": 57}, {"k": "kin", "t": "ที่มาข้าวผัดอเมริกัน", "th": "thumbs/kin-20261130-202619-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-202619-v1.mp4", "d": 65}, {"k": "kin", "t": "ส้มตำ ไม่ใช่ของไทย?", "th": "thumbs/kin-20261130-215351-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-215351-v1.mp4", "d": 53}, {"k": "kin", "t": "ที่มา ชานมไข่มุก", "th": "thumbs/kin-20261201-081238-v2.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261201-081238-v2.mp4", "d": 55}];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -291,7 +274,6 @@ function closeOv(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();
 $('ovx').onclick=closeOv;$('ov').onclick=e=>{if(e.target.id==='ov')closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
 {const f=$('teamf');const go=()=>{if(!f.src)f.src=f.dataset.src};if('IntersectionObserver' in window){new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){go();o.disconnect()}},{rootMargin:'300px'}).observe(f)}else go()}
 addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!==$('teamf').contentWindow)return;document.querySelectorAll('#crew li').forEach((li,k)=>li.classList.toggle('on',k===d.i))});
-if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
 /* ---- หุ่นยนต์แนะนำร้านด้วยเสียง + หุ่นยนต์ในทีมพูดอธิบายหน้าที่ตัวเอง (เบราว์เซอร์ให้เล่นเสียงหลังแตะหน้าจอ 1 ครั้ง) ---- */
 (()=>{const G=$('guide'),ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
  const off=()=>ss.get('ss_guide')==='off';
@@ -322,15 +304,6 @@ if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
   if(mute)crewStop();else{if(off()){ss.set('ss_guide','');}crewGo()}};
  if('IntersectionObserver' in window)new IntersectionObserver(e=>{vis=e[e.length-1].intersectionRatio>=.35;if(vis)crewGo();else crewStop()},{threshold:[0,.35,.6]}).observe(T.querySelector('.tv'));
 })();
-let sent=0;
-$('f').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('msg');
- if(Date.now()-sent<60000){m.textContent='ส่งไปแล้วครับ รอสักครู่นะครับ';return}
- m.style.color='';m.textContent='กำลังส่ง…';
- const body={topic:ORDERS,title:'💬 ลูกค้าถาม: '+f.get('service'),priority:5,tags:['moneybag'],
-  message:`ชื่อ: ${f.get('name')}\nติดต่อ: ${f.get('contact')}\nเรื่อง: ${f.get('service')}\nรายละเอียด: ${f.get('detail')||'-'}`};
- try{const r=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw 0;
-  sent=Date.now();e.target.reset();m.style.color='#1f9d55';m.textContent='✅ ได้รับข้อมูลแล้ว ร้านจะติดต่อกลับโดยเร็วที่สุดครับ'}
- catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ'}});
 </script>
 </body>
 </html>
