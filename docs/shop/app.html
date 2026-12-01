@@ -81,7 +81,7 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;text-align:center}
       <label>สไตล์<select name="s"><option value="sara">สาระ ความรู้ น่าทึ่ง</option><option value="adeet">เล่าเรื่อง ประวัติศาสตร์ ที่มา</option><option value="kin">อาหาร ของกิน</option></select></label>
       <button class="btn d" id="ob">ส่งให้หุ่นยนต์ทำ (ใช้ 1 เครดิต)</button><div class="msg" id="omsg" role="status"></div>
       <p class="tip">หุ่นยนต์จะเริ่มงานภายในประมาณ 10 นาที และใช้เวลาทำประมาณ 15–25 นาทีต่อคลิป ปิดหน้านี้ได้เลย กลับมาดูทีหลังได้</p></form>
-    <div class="room"><div class="t"><span class="dot" id="ld"></span><b>หุ่นยนต์ของฉัน · ดูสด</b><a id="roomFull" href="../" target="_blank" rel="noopener" style="color:var(--yl);font:600 14px Kanit">เต็มจอ ↗</a></div>
+    <div class="room"><div class="t"><span class="dot" id="ld"></span><b>หุ่นยนต์ของฉัน · ดูสด</b><a id="roomFull" href="room.html" target="_blank" rel="noopener" style="color:var(--yl);font:600 14px Kanit">เต็มจอ ↗</a></div>
       <iframe id="room" title="ห้องหุ่นยนต์ส่วนตัวของคุณ"></iframe><div class="s" id="ls">กำลังเชื่อมต่อ…</div></div>
     <div class="card"><h2>📋 คิวงาน</h2><ul class="q" id="q"></ul></div>
     <div class="card"><h2>🎞️ คลิปของฉัน</h2><div class="clips" id="clips"></div></div>
@@ -97,7 +97,7 @@ const norm=s=>s.trim().toUpperCase().replace(/\s+/g,'');
 let CODE=null,ID=null,C=null,pending=[];
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function fetchCust(){const r=await fetch(`../../customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
-async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);C=await fetchCust();store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;const u=`../?client=${ID}&name=${encodeURIComponent(C.customer)}`;if(!$('room').src)$('room').src=u;$('roomFull').href=u;render();}
+async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);C=await fetchCust();store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;const u=`room.html?client=${ID}&name=${encodeURIComponent(C.customer)}`;if(!$('room').src)$('room').src=u;$('roomFull').href=u;render();}
 const dd=t=>{const d=new Date(t*1000);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
 const SN={queued:'รอคิว',working:'หุ่นยนต์กำลังทำ',done:'เสร็จแล้ว',failed:'ไม่สำเร็จ',rejected:'ไม่รับงาน'};
 function render(){$('name').textContent=C.customer;$('cr').textContent=C.credits;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
