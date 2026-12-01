@@ -2,12 +2,14 @@
  "id": "035a11b9744da3fb",
  "customer": "030 ธนาวุฒ",
  "plan": "pro",
- "credits": 30,
+ "credits": 0,
  "expires": 1798726540.7260659,
  "created": 1796134540.7260673,
  "paid": true,
  "verified": false,
  "test": true,
  "clips": [],
- "queue": []
+ "queue": [],
+ "revoked": true,
+ "_credits_before": 30
 }
