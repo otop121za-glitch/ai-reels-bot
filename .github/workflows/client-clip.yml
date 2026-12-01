@@ -1,0 +1,88 @@
+name: ทำคลิปให้ลูกค้า
+on:
+  workflow_dispatch:
+    inputs:
+      customer:
+        description: "ชื่อลูกค้า / ชื่อร้าน"
+        required: true
+      brief:
+        description: "หัวข้อหรือรายละเอียดงาน (เช่น ร้านกาแฟ xxx แนะนำเมนูใหม่ ลาเต้มะพร้าว โทนอบอุ่น)"
+        required: true
+      style:
+        description: "สไตล์คลิป"
+        type: choice
+        options: [สาระ ความรู้, ประวัติศาสตร์ เล่าเรื่อง, อาหาร ของกิน]
+        default: สาระ ความรู้
+      count:
+        description: "จำนวนคลิป"
+        type: choice
+        options: ["1", "2", "3", "4", "5"]
+        default: "1"
+      price:
+        description: "ราคารวม (บาท)"
+        default: "0"
+      deposit:
+        description: "มัดจำที่รับแล้ว (บาท)"
+        default: "0"
+      order_id:
+        description: "เลขออเดอร์เดิม (เว้นว่าง = สร้างใหม่ · ใส่เลขเดิม = เพิ่มคลิปในออเดอร์นั้น)"
+        default: ""
+permissions:
+  contents: write
+concurrency: client-clip
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: ติดตั้ง ffmpeg + ฟอนต์ไทย
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-thai-tlwg
+          mkdir -p ~/.local/share/fonts
+          for w in Bold ExtraBold SemiBold; do
+            curl -fsSL -o ~/.local/share/fonts/Kanit-$w.ttf "https://github.com/google/fonts/raw/main/ofl/kanit/Kanit-$w.ttf" || true
+          done
+          fc-cache -f >/dev/null
+      - run: pip install -r requirements.txt
+      - name: เลือกสไตล์
+        id: s
+        run: |
+          case "${{ inputs.style }}" in
+            ประวัติศาสตร์*) K=adeet;; อาหาร*) K=kin;; *) K=sara;;
+          esac
+          echo "key=$K" >> "$GITHUB_OUTPUT"
+          python3 -c "import json;p=[x for x in json.load(open('pages.json')) if x['key']=='$K'][0];print('niche='+p['niche'].replace(chr(10),' '))" >> "$GITHUB_OUTPUT"
+      - name: 🎬 ทำคลิป
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELSAPIKEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FB_ENABLED: "false"
+          PAGE_KEY: ${{ steps.s.outputs.key }}
+          NICHE: ${{ steps.s.outputs.niche }}
+          CUSTOMER: ${{ inputs.customer }}
+          BRIEF: ${{ inputs.brief }}
+          COUNT: ${{ inputs.count }}
+          PRICE: ${{ inputs.price }}
+          DEPOSIT: ${{ inputs.deposit }}
+          ORDER_ID: ${{ inputs.order_id }}
+          FONT_NAME: Loma
+          TZ: Asia/Bangkok
+          PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/client_clip.py
+      - name: บันทึกหน้าส่งงาน
+        if: always()
+        run: |
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add orders 2>/dev/null || true
+          git commit -qm "order: ${{ inputs.customer }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

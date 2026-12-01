@@ -53,6 +53,8 @@ def _recent(n=6):
 
 
 def push(state: str, force: bool = False):
+    if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: ไม่โชว์ในห้องหุ่นยนต์สาธารณะ
+        return
     num = _issue()
     if not num:
         return

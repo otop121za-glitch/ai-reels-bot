@@ -303,6 +303,10 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 alerts.raise_alert("youtube", config.PAGE_NAME, str(e), RUN_URL)
         result = {**state["video"], "time": datetime.now().timestamp()}
         from . import media
+        if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: ไม่เก็บลงคลังคลิป/ประวัติของเพจเรา
+            result["client_path"] = str(state["video"]["path"])
+            job.update(status="done", result=result)
+            return job
         url = media.upload(state["video"]["path"], f"{config.PAGE_KEY}-{state['video']['video']}")
         if url:
             result["media"] = url

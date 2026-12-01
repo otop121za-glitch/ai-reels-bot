@@ -5,7 +5,7 @@ import requests
 
 REPO = os.getenv("GITHUB_REPOSITORY", "")
 TOKEN = os.getenv("GITHUB_TOKEN", "")
-TAG = "clips"
+TAG = os.getenv("MEDIA_TAG", "clips")
 API = "https://api.github.com"
 
 

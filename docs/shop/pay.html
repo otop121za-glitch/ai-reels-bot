@@ -9,6 +9,7 @@
 <style>
 :root{--ink:#0d0f14;--yl:#ffd400;--paper:#f6f3ea;--mute:#6b6f7b;--line:#e4dfd2;--ok:#1f9d55;--pp:#113566}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
 h1,h2{font-family:Kanit,sans-serif;margin:0;line-height:1.2}
 nav{background:var(--ink);color:#fff}
@@ -78,7 +79,7 @@ const q=new URLSearchParams(location.search);
 if(q.get('item')&&q.get('amt'))ITEMS.unshift([q.get('item'),+q.get('amt')||0]);
 $('item').innerHTML=ITEMS.map(([n,p],i)=>`<option value="${i}">${n.replace(/[<&]/g,'')} — ${p.toLocaleString()} บาท</option>`).join('');
 const ref='SS'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();$('ref').textContent=ref;
-let deposit=true;
+let deposit=!q.get('full');if(!deposit){document.querySelector('.seg').hidden=true}
 /* --- PromptPay EMV QR payload (มาตรฐาน ธปท.) --- */
 const f2=(id,v)=>id+String(v.length).padStart(2,'0')+v;
 function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}

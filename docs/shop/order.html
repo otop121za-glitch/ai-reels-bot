@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ส่งงาน · สมองสะดุ้ง AI Studio</title>
+<link rel="icon" href="../brand/sara.png">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0f14;--yl:#ffd400;--paper:#f6f3ea;--mute:#6b6f7b;--line:#e4dfd2;--ok:#1f9d55;--warn:#b7791f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:Kanit,sans-serif;margin:0;line-height:1.2}
+nav{background:var(--ink);color:#fff}
+nav .w{display:flex;align-items:center;gap:10px;min-height:56px}
+nav img{width:32px;height:32px;border-radius:50%}
+nav a{color:#fff;text-decoration:none;font:700 17px Kanit}
+.w{max-width:760px;margin:0 auto;padding:0 18px}
+.head{padding:26px 0 8px}
+.head small{color:var(--mute);font:600 14px Kanit}
+.head h1{font-size:clamp(26px,5vw,36px);margin:4px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 14px;font:600 15px Kanit}
+.chip.wait{background:#fff4d6;color:var(--warn)}
+.chip.ok{background:#dcf5e6;color:var(--ok)}
+.sum{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--mute);font-size:15px}
+.sum b{color:var(--ink);font:700 18px Kanit;display:block}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:22px 0}
+.clip{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.clip video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+.clip .b{padding:12px 14px}
+.clip h3{font-size:17px}
+.clip small{color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:999px;border:0;background:var(--yl);font:700 16px Kanit;cursor:pointer;color:var(--ink);text-decoration:none;margin-top:10px}
+.btn.o{background:#fff;border:2px solid var(--ink)}
+.btn.lock{background:#eceae3;color:var(--mute);cursor:default}
+.btn:focus-visible{outline:3px solid #3a8bff;outline-offset:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0}
+.card h2{font-size:22px;margin-bottom:6px}
+.card p{margin:0 0 12px;color:#3d414c}
+textarea{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #cfd3dc;border-radius:12px;width:100%}
+.stars{display:flex;gap:6px;margin:6px 0 12px}
+.stars button{all:unset;cursor:pointer;font-size:34px;line-height:1;filter:grayscale(1);opacity:.4}
+.stars button[aria-pressed=true]{filter:none;opacity:1}
+.stars button:focus-visible{outline:3px solid #3a8bff;border-radius:6px}
+.msg{min-height:1.4em;font-weight:600;margin-top:8px}
+.empty{text-align:center;padding:60px 0;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+footer{color:var(--mute);font-size:14px;padding:20px 0 40px;text-align:center}
+</style>
+</head>
+<body>
+<nav><div class="w"><img src="../brand/sara.png" alt=""><a href="./">สมองสะดุ้ง AI Studio</a></div></nav>
+<main class="w" id="app"><p class="empty">กำลังโหลดงานของคุณ…</p></main>
+<footer>มีคำถาม ติดต่อร้านได้ตลอด · <a href="./">สมองสะดุ้ง AI Studio</a></footer>
+<script>
+const ORDERS="orders-05a7e2c0476859d0";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=(new URLSearchParams(location.search).get('id')||'').replace(/[^A-Za-z0-9-]/g,'');
+const ntfy=(title,message,tags)=>fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:ORDERS,title,message,priority:4,tags})});
+async function load(){
+ if(!id){$('app').innerHTML='<p class="empty">ไม่พบเลขออเดอร์ในลิงก์</p>';return}
+ let o;try{const r=await fetch(`../../orders/${id}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;o=await r.json()}
+ catch(e){$('app').innerHTML='<p class="empty">ยังไม่พบงานของออเดอร์นี้ ถ้าเพิ่งได้ลิงก์ ลองรีเฟรชอีกครั้งใน 1–2 นาทีนะครับ</p>';return}
+ const left=Math.max(0,(o.price||0)-(o.deposit||0)),paid=o.paid;
+ const clips=o.clips.map(c=>`<div class="clip"><video src="${esc(paid&&c.full?c.full:c.preview)}" poster="${esc(c.thumb)}" controls playsinline preload="none"></video>
+  <div class="b"><h3>${esc(c.title)}</h3><small>${c.duration?Math.round(c.duration)+' วินาที · ':''}${paid?'ไฟล์เต็ม ไม่มีลายน้ำ':'ตัวอย่าง (มีลายน้ำ)'}</small>
+  ${paid&&c.full?`<a class="btn" href="${esc(c.full)}" download>⬇️ ดาวน์โหลดไฟล์เต็ม</a>`:`<span class="btn lock">🔒 ดาวน์โหลดได้หลังชำระครบ</span>`}</div></div>`).join('');
+ $('app').innerHTML=`<div class="head"><small>ออเดอร์ ${esc(o.id)}</small><h1>งานของคุณ ${esc(o.customer)}</h1>
+  <span class="chip ${paid?'ok':'wait'}">${paid?'✅ ชำระครบแล้ว · ดาวน์โหลดได้เลย':'⏳ ตรวจงานตัวอย่าง แล้วชำระส่วนที่เหลือ'}</span>
+  <div class="sum"><div><b>${o.clips.length} คลิป</b>ในออเดอร์นี้</div>${o.price?`<div><b>${(o.price).toLocaleString()} บาท</b>ราคารวม</div>`:''}${!paid&&left?`<div><b>${left.toLocaleString()} บาท</b>ค้างชำระ</div>`:''}<div><b>${o.revisions??2} ครั้ง</b>แก้ไขได้</div></div></div>
+  <div class="clips">${clips||'<p class="empty">กำลังทำคลิป…</p>'}</div>
+  ${!paid&&left?`<a class="btn" href="pay.html?item=${encodeURIComponent('ออเดอร์ '+o.id+' (ส่วนที่เหลือ)')}&amt=${left}&full=1">💳 ชำระส่วนที่เหลือ ${left.toLocaleString()} บาท</a>`:''}
+  <div class="grid2">
+   <form class="card" id="fx"><h2>✏️ ขอแก้ไขงาน</h2><p>บอกว่าอยากแก้คลิปไหน ตรงไหน</p><textarea name="t" rows="4" required placeholder="เช่น คลิปที่ 1 อยากให้ตัวหนังสือใหญ่ขึ้น และเปลี่ยนเพลงให้สนุกขึ้น"></textarea><button class="btn o" type="submit">ส่งคำขอแก้ไข</button><div class="msg" role="status"></div></form>
+   <form class="card" id="fr"><h2>⭐ รีวิวร้าน</h2><p>ความเห็นของคุณช่วยร้านเล็กๆ ได้มากเลยครับ</p><div class="stars" role="group" aria-label="ให้คะแนน">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n<=5}" aria-label="${n} ดาว">⭐</button>`).join('')}</div><textarea name="t" rows="3" placeholder="เช่น งานไว ภาพสวย คนดูเพิ่มขึ้นเยอะ"></textarea><button class="btn o" type="submit">ส่งรีวิว</button><div class="msg" role="status"></div></form>
+  </div>`;
+ let stars=5;document.querySelectorAll('.stars button').forEach(b=>b.onclick=()=>{stars=+b.dataset.n;document.querySelectorAll('.stars button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n<=stars))});
+ const send=(fid,title,body,tags)=>{const f=$(fid),m=f.querySelector('.msg');f.onsubmit=async e=>{e.preventDefault();m.style.color='';m.textContent='กำลังส่ง…';
+  try{const r=await ntfy(title(),body(new FormData(f)),tags);if(!r.ok)throw 0;m.style.color='#1f9d55';m.textContent='✅ ส่งแล้ว ขอบคุณครับ';f.querySelector('textarea').value=''}catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ'}}};
+ send('fx',()=>`✏️ ขอแก้งาน · ${o.customer}`,fd=>`ออเดอร์: ${o.id}\n${fd.get('t')}`,['pencil2']);
+ send('fr',()=>`⭐ รีวิว ${stars}/5 · ${o.customer}`,fd=>`ออเดอร์: ${o.id}\n${'⭐'.repeat(stars)}\n${fd.get('t')||'-'}`,['star']);
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+"""ทำคลิปให้ลูกค้า -> หน้าส่งงาน docs/shop/order.html?id=...
+ไฟล์ตัวอย่าง (ติดลายน้ำ) เปิดดูได้ทันที · ไฟล์เต็มเก็บแบบเข้ารหัส ปลดล็อกด้วย tools/order_unlock.py เมื่อลูกค้าจ่ายครบ"""
+import json
+import os
+import random
+import string
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+OID = os.getenv("ORDER_ID", "").strip() or ("SS" + datetime.now().strftime("%y%m%d") + "-" +
+                                            "".join(random.choices(string.ascii_uppercase + string.digits, k=4)))
+os.environ["CLIENT_ORDER"] = OID
+os.environ["MEDIA_TAG"] = "orders"
+CUSTOMER = os.getenv("CUSTOMER", "ลูกค้า").strip()
+os.environ["PAGE_NAME"] = CUSTOMER
+BRIEF = os.getenv("BRIEF", "").strip()
+COUNT = max(1, min(5, int(os.getenv("COUNT", "1") or 1)))
+PRICE = float(os.getenv("PRICE", "0") or 0)
+DEPOSIT = float(os.getenv("DEPOSIT", "0") or 0)
+
+from bot import agent, media, notify, youtube  # noqa: E402
+
+FONT = "/usr/share/fonts/opentype/tlwg/Loma-Bold.otf"
+SITE = "https://otop121za-glitch.github.io/ai-reels-bot"
+
+
+def watermark(src: Path, dst: Path):
+    t1, t2 = "ตัวอย่าง · PREVIEW", "สมองสะดุ้ง AI Studio"
+    vf = (f"scale=540:-2,drawtext=fontfile={FONT}:text='{t1}':fontsize=46:fontcolor=white@0.42:"
+          f"borderw=2:bordercolor=black@0.35:x=(w-tw)/2:y=h*0.30,"
+          f"drawtext=fontfile={FONT}:text='{t2}':fontsize=30:fontcolor=white@0.42:"
+          f"borderw=2:bordercolor=black@0.35:x=(w-tw)/2:y=h*0.30+60,"
+          f"drawtext=fontfile={FONT}:text='{t1}':fontsize=46:fontcolor=white@0.35:x=(w-tw)/2:y=h*0.68")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vf", vf, "-c:v", "libx264",
+                    "-preset", "veryfast", "-crf", "30", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
+                    str(dst)], check=True)
+
+
+def thumb(src: Path, dst: Path):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.5", "-i", str(src), "-frames:v", "1",
+                    "-vf", "scale=360:-2", "-q:v", "4", str(dst)], check=True)
+
+
+f = ROOT / "orders" / f"{OID}.json"
+order = json.loads(f.read_text("utf-8")) if f.exists() else {
+    "id": OID, "customer": CUSTOMER, "created": time.time(), "price": PRICE, "deposit": DEPOSIT,
+    "paid": False, "revisions": 2, "clips": []}
+if PRICE:
+    order["price"], order["deposit"] = PRICE, DEPOSIT
+done = []
+for i in range(COUNT):
+    topic = BRIEF + (f" (คลิปที่ {len(order['clips']) + 1}: เล่ามุมใหม่ ไม่ซ้ำคลิปก่อน)" if i or order["clips"] else "")
+    job = agent.run_agent(f"{OID}-{i}", topic=topic, publish=False)
+    res = (job or {}).get("result") or {}
+    path = Path(res.get("client_path", ""))
+    if not path.exists():
+        print(f"❌ คลิปที่ {i + 1} ทำไม่สำเร็จ", flush=True)
+        continue
+    n = len(order["clips"]) + 1
+    out = ROOT / "output"
+    pv, th, enc = out / f"{OID}-{n}-preview.mp4", out / f"{OID}-{n}.jpg", out / f"{OID}-{n}-full.enc"
+    watermark(path, pv)
+    thumb(path, th)
+    enc.write_bytes(youtube._fernet().encrypt(path.read_bytes()))
+    clip = {"n": n, "title": res.get("title") or f"คลิปที่ {n}", "duration": res.get("duration"),
+            "preview": media.upload(pv), "thumb": media.upload(th), "enc": media.upload(enc), "full": None}
+    order["clips"].append(clip)
+    done.append(clip["title"])
+    print(f"✅ คลิปที่ {n}: {clip['title']}", flush=True)
+f.parent.mkdir(exist_ok=True)
+f.write_text(json.dumps(order, ensure_ascii=False, indent=1), "utf-8")
+url = f"{SITE}/docs/shop/order.html?id={OID}"
+print(f"\n🔗 หน้าส่งงาน: {url}", flush=True)
+gh = os.getenv("GITHUB_STEP_SUMMARY")
+if gh:
+    open(gh, "a").write(f"## งานของ {CUSTOMER}\n\nหน้าส่งงาน: {url}\n\n" + "\n".join(f"- {t}" for t in done))
+notify.send(f"✅ คลิปลูกค้าเสร็จ · {CUSTOMER}" if done else f"❌ ทำคลิปลูกค้าไม่สำเร็จ · {CUSTOMER}",
+            (f"{len(done)} คลิป: " + ", ".join(done) + "\nแตะเพื่อเปิดหน้าส่งงาน แล้วแชร์ลิงก์ให้ลูกค้า") if done
+            else "ลองกดทำใหม่อีกครั้ง หรือส่งรายละเอียดให้ผู้ช่วย AI ดู",
+            url=url if done else "", priority=5, tags="white_check_mark" if done else "warning")
+sys.exit(0 if done else 1)
