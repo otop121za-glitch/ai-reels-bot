@@ -2,14 +2,23 @@
  "id": "546596f3a729d728",
  "customer": "030 ธนาวุฒ",
  "plan": "shop",
- "credits": 13,
+ "credits": 12,
  "expires": 1803913036.573735,
  "created": 1796137035.1483305,
  "paid": true,
  "verified": false,
  "test": true,
  "clips": [],
- "queue": [],
+ "queue": [
+  {
+   "rid": "MZ8KwMFIeJuh",
+   "topic": "ทะเลดอง",
+   "style": "myth",
+   "char": "blue:glasses",
+   "time": 1796137037.831362,
+   "status": "working"
+  }
+ ],
  "topups": [
   {
    "plan": "c1",
