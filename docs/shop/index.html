@@ -132,6 +132,7 @@ footer a{color:#c9cdd8}
 .roles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
 .roles span{display:inline-flex;align-items:center;gap:7px;background:#1b2030;border-radius:999px;padding:5px 13px;font:500 15px Kanit;color:#dfe3ec}
 .roles i{width:10px;height:10px;border-radius:50%}
+.guide.held .gb{display:none}
 .guide{position:fixed;left:14px;bottom:14px;z-index:40;display:flex;align-items:flex-end;gap:8px;max-width:min(420px,calc(100vw - 28px));pointer-events:none}
 .guide>*{pointer-events:auto}
 .guide .gbot{all:unset;cursor:pointer;flex:none;width:74px;height:74px;border-radius:50%;background:var(--yl);box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;place-items:center;position:relative}
@@ -290,8 +291,8 @@ if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
   const l=L[i];show(l.text);au=new Audio(l.f);au.onended=()=>{done+=l.dur;i++;next()};au.ontimeupdate=()=>{$('gpr').style.width=((done+au.currentTime)/total*100)+'%'};
   au.play().then(()=>{playing=true;G.classList.add('talk')}).catch(()=>{playing=false;G.classList.remove('talk');show('แตะที่ฉัน แล้วฟังแนะนำร้านสั้นๆ ได้เลย 🔊')})}
  function start(){if(playing||held||off())return;clearTimeout(loopT);if(au&&i<L.length&&au.currentTime>0&&!au.ended){au.play().then(()=>{playing=true;G.classList.add('talk')}).catch(()=>{})}else next()}
- function hold(){held=true;clearTimeout(loopT);if(au&&playing)au.pause();playing=false;G.classList.remove('talk');show('ฟังทีมหุ่นยนต์แนะนำตัวกันก่อนนะครับ 👀')}
- function release(){if(!held)return;held=false;start()}
+ function hold(){held=true;G.classList.add('held');clearTimeout(loopT);if(au&&playing)au.pause();playing=false;G.classList.remove('talk');show('ฟังทีมหุ่นยนต์แนะนำตัวกันก่อนนะครับ 👀')}
+ function release(){if(!held)return;held=false;G.classList.remove('held');start()}
  if(!off())fetch('voice/lines.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(j=>{L=j;total=L.reduce((a,x)=>a+x.dur,0);if(!L.length)return;setTimeout(()=>{G.hidden=false;start()},1200)}).catch(()=>{});
  addEventListener('pointerdown',()=>{setTimeout(()=>{if(crewOn())crewGo();else if(!playing)start()},50)},true);
  $('gbot').onclick=e=>{e.stopPropagation();if(held)return;if(playing){au.pause();playing=false;G.classList.remove('talk');show('หยุดไว้ก่อน แตะอีกครั้งเพื่อฟังต่อ')}else start()};
