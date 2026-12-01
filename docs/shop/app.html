@@ -84,17 +84,24 @@ nav{border-bottom:1px solid #1d2230}
 @keyframes hop{40%{transform:translateY(-8px) rotate(-4deg)}}
 .topup{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-height:48px;border-radius:999px;border:2px solid var(--yl);color:var(--yl);text-decoration:none;font:700 16px Prompt,sans-serif}.topup small{font:500 13px Prompt,sans-serif;color:var(--mute)}.topup.empty0{background:var(--yl);color:var(--ink);box-shadow:0 5px 0 #b38f00}.topup.empty0 small{color:#5a4a00}
 .rl{display:flex;gap:8px}.rl input{flex:1;font-size:13.5px}
+.login{text-align:center}.login form{text-align:left}.login #code{font:700 22px Prompt,sans-serif;letter-spacing:2px;text-align:center;text-transform:uppercase}
+.forgot{margin-top:14px;text-align:left}.forgot summary{cursor:pointer;color:var(--yl);font:600 14px Prompt,sans-serif}.forgot ul{margin:8px 0 0;padding-left:20px;color:#c9cdd8;font-size:14px}
 </style>
 </head>
 <body>
 <nav><div class="w"><img src="../brand/sara.png" alt=""><b>ห้องทำงานของฉัน</b><button id="out" hidden>ออกจากระบบ</button></div></nav>
 <main class="w">
   <section id="login" class="card login">
-    <h2>เข้าห้องทำงาน AI</h2>
-    <p style="margin:0 0 14px;color:#c9cdd8">ใส่รหัสเข้าใช้ที่ได้รับจากร้านหลังชำระเงิน</p>
-    <form id="lf"><label for="code">รหัสเข้าใช้</label><input id="code" placeholder="SS-XXXX-XXXX" autocomplete="off" required>
-    <button class="btn" style="margin-top:14px">เข้าใช้งาน</button><div class="msg" id="lmsg" role="status"></div></form>
-    <p class="tip">ยังไม่มีรหัส? <a href="./">ดูแพ็กเกจและสั่งซื้อ</a></p>
+    <div style="font-size:42px;line-height:1">🔐</div>
+    <h2>เข้าสู่ระบบ</h2>
+    <p style="margin:0 0 14px;color:#c9cdd8">ใส่รหัสเข้าใช้ที่ได้หลังเติมเครดิต (ขึ้นต้นด้วย SS-)</p>
+    <form id="lf"><label for="code">รหัสเข้าใช้</label><input id="code" placeholder="SS-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="14" required>
+    <button class="btn" style="margin-top:14px">เข้าสู่ระบบ</button><div class="msg" id="lmsg" role="status"></div></form>
+    <details class="forgot"><summary>ลืมรหัส?</summary><ul>
+      <li>ดูภาพหน้าจอที่แคปไว้ตอนจ่ายเงิน (หน้า "ชำระเงินเรียบร้อย")</li>
+      <li>ถ้าเคยเข้าจากมือถือเครื่องนี้ ระบบจะจำไว้ให้ เข้าได้เลยไม่ต้องใส่รหัส</li>
+      <li>ยังหาไม่เจอ แจ้งร้านพร้อมชื่อผู้โอนและสลิป ร้านจะออกรหัสใหม่ให้ (เครดิตเดิมอยู่ครบ)</li></ul></details>
+    <p class="tip">ยังไม่มีบัญชี? <a href="./#plans">เติมเครดิตครั้งแรก เริ่ม 19 บาท</a> แล้วได้รหัสทันที</p>
   </section>
   <section id="app" hidden>
     <div class="pend" id="pend" hidden>⚡ กำลังเปิดใช้งานบัญชี (ไม่เกิน 10 นาที) — สั่งงานได้เลย หุ่นยนต์จะเริ่มทำทันทีที่บัญชีพร้อม</div>
@@ -116,7 +123,7 @@ nav{border-bottom:1px solid #1d2230}
     <div class="card"><h2>🎞️ คลิปของฉัน</h2><div class="clips" id="clips"></div></div>
   </section>
 </main>
-<footer>ต้องการความช่วยเหลือ ติดต่อร้านได้ตลอด · <a href="./">สมองสะดุ้ง AI Studio</a></footer>
+<footer><a href="./" style="color:var(--yl)">← กลับหน้าร้าน สมองสะดุ้ง AI Studio</a></footer>
 <script src="charmaker.js"></script>
 <script>
 const REQ="req-7f3c91b2e4d05a68";
@@ -126,7 +133,7 @@ const kick=()=>{if(KICK)fetch(KICK,{method:"POST",mode:"no-cors",body:"go"}).cat
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const norm=s=>s.trim().toUpperCase().replace(/\s+/g,'');
+const norm=s=>{let v=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length===10&&v.startsWith('SS'))v=v.slice(2);return v.length===8?'SS-'+v.slice(0,4)+'-'+v.slice(4):String(s).trim().toUpperCase().replace(/\s+/g,'')};
 let CODE=null,ID=null,C=null,pending=[];
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function fetchCust(){const r=await fetch(`../../customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
@@ -172,6 +179,9 @@ document.addEventListener('change',e=>{if(e.target.name!=='m')return;const on=e.
  if(on&&!CM){let v='';try{v=localStorage.getItem('ss_char_text')||''}catch(_){}
   CM=CharMaker.mount($('cmk'),{value:v,onChange:r=>{try{localStorage.setItem('ss_char_text',r.text)}catch(_){}}})}});
 try{if(localStorage.getItem('ss_char_text')){const r=document.querySelector('input[name=m][value=custom]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}}catch(_){}
+
+$('code').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase();try{e.target.setSelectionRange(p,p)}catch(_){}});
+$('code').addEventListener('blur',e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length===10&&v.startsWith('SS'))v=v.slice(2);if(v.length===8)e.target.value='SS-'+v.slice(0,4)+'-'+v.slice(4)});
 </script>
 </body>
 </html>

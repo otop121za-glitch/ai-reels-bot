@@ -31,6 +31,7 @@ nav b{font:700 18px Prompt,sans-serif;flex:1}
 .k{background:var(--ink);color:var(--yl)}
 .ghost{border:2px solid currentColor;background:transparent}
 nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media(max-width:430px){nav b{font-size:14.5px;line-height:1.15}nav .btn{padding:0 11px;font-size:13.5px;min-height:36px}nav .w{gap:7px}nav img{width:30px;height:30px}}
 .hero{background:radial-gradient(1000px 500px at 80% 10%,rgba(35,48,74,.75) 0,transparent 60%);color:#fff;padding:48px 0 70px;overflow:hidden}
 .hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center}
 .pill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,212,0,.14);color:var(--yl);border-radius:999px;padding:5px 14px;font:600 15px Prompt,sans-serif}
@@ -230,7 +231,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <body>
 <canvas id="bgfx" aria-hidden="true"></canvas>
 <div class="topbar" data-promo>🎁 โปรเปิดร้าน: เติมเครดิตรับฟรีเพิ่มสูงสุด +15 · ลองแค่ 19 บาท · ถึง 31 ธ.ค. 2569 <a href="#plans">ดูโปร →</a></div>
-<nav><div class="w"><img src="../brand/sara.png" alt=""><b>สมองสะดุ้ง AI Studio</b><a class="btn ghost hide" href="app.html" style="color:#fff">เข้าห้องทำงาน</a><a class="btn y" href="#plans">เริ่มใช้งาน</a></div></nav>
+<nav><div class="w"><img src="../brand/sara.png" alt=""><b>สมองสะดุ้ง AI Studio</b><a class="btn ghost" id="navLogin" href="app.html" style="color:#fff">เข้าสู่ระบบ</a><a class="btn y" href="#plans">เริ่มใช้งาน</a></div></nav>
 
 <header class="hero"><div class="w">
   <div>
@@ -447,6 +448,8 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
 {const UNTIL=1798736399;if(Date.now()/1000>UNTIL){document.querySelectorAll('[data-promo]').forEach(e=>e.remove());document.querySelectorAll('[data-per]').forEach(e=>e.textContent=e.dataset.per)}
  const r=new URLSearchParams(location.search).get('ref');if(r&&/^[0-9a-f]{8}$/i.test(r)){try{localStorage.setItem('ss_ref',r.toLowerCase())}catch(_){}}
  try{if(localStorage.getItem('ss_code')||localStorage.getItem('ss_trial')){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}}catch(_){}}
+
+{try{if(localStorage.getItem('ss_code')){const a=document.getElementById('navLogin');a.textContent='👤 ห้องของฉัน'}}catch(_){}}
 </script>
 </body>
 </html>

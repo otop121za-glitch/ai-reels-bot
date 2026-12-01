@@ -48,6 +48,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
 .edit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;background:#0f131c;border-radius:14px;padding:12px}
 .edit .full{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:600px){.kpis,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.edit{grid-template-columns:minmax(0,1fr)}}
+.nc{margin-top:10px;background:#0f131c;border:1.5px solid var(--yl);border-radius:14px;padding:12px;font:600 14px Prompt,sans-serif}.nc b{display:block;font:800 24px Prompt,sans-serif;color:var(--yl);letter-spacing:2px;margin:4px 0}
 </style>
 </head>
 <body>
@@ -114,7 +115,7 @@ function render(){const q=$('find').value.trim().toLowerCase();
 function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue||[]).slice().reverse();
  return `<article class="cust ${s}" data-id="${esc(c.id)}"><div class="top"><h3>${esc(c.customer)}</h3><div>${c.test?'<span class="tag test">🧪 ทดสอบ</span>':''}<span class="tag ${s}">${s==='rev'?'⛔ ระงับ':s==='ok'?'✅ เงินเข้าแล้ว':'⏳ รอเช็กเงิน'}</span></div></div>
  <div class="stats"><div><b>${c.credits??0}</b><small>เครดิตคงเหลือ</small></div><div><b>${(c.clips||[]).length}</b><small>คลิปที่ได้</small></div><div><b>฿${money(c).toLocaleString()}</b><small>จ่ายแล้วทั้งหมด</small></div><div><b>${dt(c.expires)}</b><small>ใช้ได้ถึง</small></div></div>
- <div class="acts">${s!=='ok'&&!c.revoked?`<button class="btn g" data-a="verify">✅ เงินเข้าแล้ว</button>`:''}${c.revoked?`<button class="btn g" data-a="unrevoke">♻️ เปิดใช้คืน</button>`:`<button class="btn r" data-a="revoke">⛔ ระงับ</button>`}<button class="btn" data-a="edit">✏️ แก้ไข</button><button class="btn r" data-a="del">🗑️ ลบบัญชี</button></div>
+ <div class="acts">${s!=='ok'&&!c.revoked?`<button class="btn g" data-a="verify">✅ เงินเข้าแล้ว</button>`:''}${c.revoked?`<button class="btn g" data-a="unrevoke">♻️ เปิดใช้คืน</button>`:`<button class="btn r" data-a="revoke">⛔ ระงับ</button>`}<button class="btn" data-a="edit">✏️ แก้ไข</button><button class="btn" data-a="newcode">🔑 ออกรหัสใหม่</button><button class="btn r" data-a="del">🗑️ ลบบัญชี</button></div><div class="nc" hidden></div>
  <div class="edit" hidden><label>ชื่อลูกค้า<input name="customer" value="${esc(c.customer)}"></label><label>เครดิต<input name="credits" type="number" min="0" max="999" value="${+c.credits||0}"></label><label>ใช้ได้ถึง<input name="expires" type="date" value="${new Date((c.expires||Date.now()/1000)*1000).toISOString().slice(0,10)}"></label>
   <div class="full"><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn y" data-a="save">💾 บันทึก</button></div></div>
  <details><summary>ประวัติการจ่าย ${tops.length} ครั้ง · งาน ${q.length} รายการ · สมัคร ${dt(c.created)}</summary>
@@ -129,6 +130,14 @@ $('list').addEventListener('click',async e=>{const b=e.target.closest('button[da
  if(a==='del'){if(!confirm(`ลบบัญชี "${c.customer}" ถาวร?\n\n• รหัสของลูกค้าคนนี้จะใช้เข้าห้องทำงานไม่ได้อีก\n• เครดิตที่เหลือ ${c.credits??0} เครดิตจะหายไป\n• คลิปที่ทำไปแล้วจะไม่แสดงในห้องทำงาน\n\n(ถ้าแค่สลิปปลอม แนะนำกด "ระงับ" แทน เปิดคืนได้)`))return;
   b.disabled=true;try{const {sha}=await getFile(id);const r=await gh(`/contents/customers/${id}.json`,{method:'DELETE',body:JSON.stringify({message:`owner: delete ${id}`,sha})});
    if(!r.ok)throw new Error('ลบไม่สำเร็จ ('+r.status+')');CUST=CUST.filter(x=>x.id!==id);render();toast('🗑️ ลบบัญชีแล้ว')}catch(err){toast('⚠️ '+err.message);b.disabled=false}return}
+ if(a==='newcode'){if(!confirm(`ออกรหัสใหม่ให้ "${c.customer}"?\n\nรหัสเดิมจะใช้ไม่ได้ทันที เครดิต คลิป และประวัติอยู่ครบ`))return;
+  b.disabled=true;try{const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8)),k=[...r].map(x=>AL[x%AL.length]).join(''),code='SS-'+k.slice(0,4)+'-'+k.slice(4),nid=await sha16(code);
+   const {c:cur,sha}=await getFile(id);cur.id=nid;cur.reissued=(cur.reissued||0)+1;
+   let r1=await gh(`/contents/customers/${nid}.json`,{method:'PUT',body:JSON.stringify({message:`owner: new code ${id}`,content:b64e(JSON.stringify(cur,null,1))})});if(!r1.ok)throw new Error('สร้างรหัสใหม่ไม่สำเร็จ ('+r1.status+')');
+   let r2=await gh(`/contents/customers/${id}.json`,{method:'DELETE',body:JSON.stringify({message:`owner: retire old code ${id}`,sha})});if(!r2.ok)throw new Error('ปิดรหัสเดิมไม่สำเร็จ ('+r2.status+') ลองโหลดใหม่');
+   const i=CUST.findIndex(x=>x.id===id);if(i>=0)CUST[i]=cur;render();const box=document.querySelector(`.cust[data-id="${nid}"] .nc`);
+   if(box){box.hidden=false;box.innerHTML=`รหัสใหม่ของ ${esc(cur.customer)} (ส่งให้ลูกค้า)<b>${code}</b><button class="btn" type="button" onclick="navigator.clipboard.writeText('${code}').then(()=>this.textContent='คัดลอกแล้ว ✓')">คัดลอกรหัส</button>`}
+   toast('🔑 ออกรหัสใหม่แล้ว')}catch(err){toast('⚠️ '+err.message);b.disabled=false}return}
  if(a==='revoke'&&!confirm(`ระงับ "${c.customer}"? ลูกค้าจะสั่งงานไม่ได้ และเครดิตจะเป็น 0 (เปิดคืนได้ภายหลัง)`))return;
  b.disabled=true;try{
   if(a==='verify')await update(id,x=>{x.verified=true;x.revoked=false},'verify');
