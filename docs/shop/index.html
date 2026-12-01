@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สมองสะดุ้ง AI Studio · รับทำคอนเทนต์ด้วย AI</title>
+<meta name="description" content="รับทำคลิปสั้น AI, ระบบลงคลิปอัตโนมัติ, โลโก้และภาพด้วย AI, แชทบอทตอบลูกค้า สำหรับร้านค้าและธุรกิจไทย">
+<link rel="icon" href="../brand/sara.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly Thai studio that actually runs robots 24/7 — confident, plain, no hype
+   COLOUR: ink #0d0f14, robot yellow #ffd400, paper #f6f3ea; Kanit for display, IBM Plex Sans Thai for text */
+:root{--ink:#0d0f14;--ink2:#1a1d26;--yl:#ffd400;--paper:#f6f3ea;--mute:#6b6f7b;--line:#e4dfd2;--ok:#1f9d55}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:Kanit,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(13,15,20,.92);backdrop-filter:blur(10px);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+nav img{width:34px;height:34px;border-radius:50%}
+nav b{font:700 18px Kanit;flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px Kanit;text-decoration:none;border:0;cursor:pointer}
+.btn.y{background:var(--yl);color:var(--ink)}
+.btn.o{border:2px solid currentColor;background:transparent}
+.btn:focus-visible{outline:3px solid #3a8bff;outline-offset:3px}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+.hero{background:var(--ink);color:#fff;padding:56px 0 64px;overflow:hidden;position:relative}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:center}
+.kick{display:inline-block;background:rgba(255,212,0,.14);color:var(--yl);border-radius:999px;padding:4px 14px;font:600 14px Kanit;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,6vw,62px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--yl)}
+.hero p{color:#c9cdd8;font-size:18px;margin:18px 0 26px;max-width:34em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.proof{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;color:#aab0bd;font-size:14px}
+.proof b{display:block;color:#fff;font:800 26px Kanit}
+.phone{justify-self:center;width:min(270px,70vw);aspect-ratio:9/16;border-radius:30px;background:#000;border:8px solid #22262f;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px #333;overflow:hidden;position:relative;transform:rotate(3deg)}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.phone span{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 10px;font:600 12px Kanit}
+section{padding:64px 0}
+.sh{margin-bottom:28px}
+.sh h2{font-size:clamp(28px,4vw,40px)}
+.sh p{color:var(--mute);margin:8px 0 0}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.card .ic{width:46px;height:46px;border-radius:14px;background:var(--ink);color:var(--yl);display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.card h3{font-size:21px;margin-bottom:6px}
+.card p{margin:0;color:#3d414c;font-size:15.5px}
+.card .from{margin-top:12px;font:600 15px Kanit;color:var(--ink)}
+.card .from s{color:var(--mute);font-weight:400}
+.card.new{border-style:dashed}
+.tag{display:inline-block;background:var(--yl);border-radius:6px;padding:0 8px;font:600 12px Kanit;margin-left:6px;vertical-align:middle}
+.dark{background:var(--ink);color:#fff}
+.dark .sh p{color:#aab0bd}
+.reel{display:grid;grid-auto-flow:column;grid-auto-columns:min(200px,44vw);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.reel button{all:unset;cursor:pointer;scroll-snap-align:start;border-radius:16px;overflow:hidden;background:#000;position:relative;aspect-ratio:9/16}
+.reel button:focus-visible{outline:3px solid var(--yl)}
+.reel img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.reel button:hover img{transform:scale(1.04)}
+.reel b{position:absolute;left:0;right:0;bottom:0;padding:30px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));font:600 14px/1.3 Kanit;color:#fff}
+.reel i{position:absolute;top:8px;left:8px;background:var(--yl);color:var(--ink);border-radius:999px;padding:0 8px;font:600 11px Kanit;font-style:normal}
+.live{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:24px;background:var(--ink2);border-radius:18px;padding:18px}
+.live p{margin:0;flex:1 1 280px;color:#c9cdd8}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:stretch}
+.plan{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column}
+.plan.hot{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 20px 50px rgba(13,15,20,.25)}
+.plan h3{font-size:22px}
+.price{font:800 38px Kanit;margin:10px 0 2px}
+.price small{font:500 15px "IBM Plex Sans Thai";color:var(--mute)}
+.plan.hot .price small{color:#aab0bd}
+.plan ul{list-style:none;padding:0;margin:14px 0 20px;flex:1}
+.plan li{padding:6px 0 6px 26px;position:relative;font-size:15.5px}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+.plan.hot li::before{color:var(--yl)}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:s}
+.step{counter-increment:s;padding:20px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.step::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--yl);font:800 18px Kanit;margin-bottom:10px}
+.step h3{font-size:19px}.step p{margin:4px 0 0;color:#3d414c;font-size:15px}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font:600 17px Kanit;padding:16px 0;list-style:none}
+summary::after{content:"+";float:right;font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:#3d414c}
+form{display:grid;gap:14px;background:#fff;border-radius:22px;padding:24px;color:var(--ink)}
+label{display:grid;gap:6px;font:600 15px Kanit}
+input,select,textarea{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #cfd3dc;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(255,212,0,.6);border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#msg{min-height:1.5em;font-weight:600}
+.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.contact ul{padding-left:20px;color:#c9cdd8}
+footer{background:#07080b;color:#8a90a0;padding:28px 0;font-size:14px}
+footer a{color:#c9cdd8}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;z-index:50;padding:16px}
+#ov[hidden]{display:none}
+#ov video{max-height:86vh;max-width:100%;border-radius:16px;background:#000}
+#ov button{position:absolute;top:14px;right:14px}
+@media(max-width:820px){.hero .wrap,.contact{grid-template-columns:minmax(0,1fr)}.phone{transform:none;margin-top:10px}.row2{grid-template-columns:1fr}nav .hide{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reel img{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><img src="../brand/sara.png" alt=""><b>สมองสะดุ้ง AI Studio</b><a class="btn o hide" href="#plans" style="color:#fff">ดูราคา</a><a class="btn y" href="#contact">ปรึกษาฟรี</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="kick">รับทำคอนเทนต์ด้วย AI สำหรับร้านค้าและธุรกิจ</span>
+    <h1>ให้ทีม AI <span style="white-space:nowrap">ทำคอนเทนต์</span> <em>ทุกวัน</em> แทนคุณ</h1>
+    <p>คลิปสั้น โลโก้ ภาพโปรโมต แชทบอทตอบลูกค้า ไปจนถึงระบบที่ทำคลิปและลงช่องให้เองอัตโนมัติ เราใช้ระบบเดียวกันนี้ทำช่องของเราเองทุกวัน</p>
+    <div class="cta"><a class="btn y" href="#contact">ปรึกษาฟรี ไม่มีค่าใช้จ่าย</a><a class="btn o" href="#work">ดูผลงานจริง</a></div>
+    <div class="proof"><div><b>8 คลิป/วัน</b>ที่ระบบเราทำเองทุกวัน</div><div><b>3 ช่อง</b>YouTube ที่รันอัตโนมัติ</div><div><b>24 ชม.</b>บอททำงานไม่มีวันหยุด</div></div>
+  </div>
+  <div class="phone"><video id="hv" muted playsinline loop autoplay preload="metadata"></video><span>▶ ตัวอย่างคลิปจริง</span></div>
+</div></header>
+
+<section id="services"><div class="wrap">
+  <div class="sh"><h2>บริการของเรา</h2><p>เลือกบริการเดียวหรือรวมเป็นแพ็กเกจก็ได้ ทุกงานคุยรายละเอียดก่อนเริ่ม</p></div>
+  <div class="svc">
+    <div class="card"><div class="ic">🎬</div><h3>คลิปสั้น AI</h3><p>คลิป Reels / Shorts / TikTok ยาว 30–60 วินาที มีบท เสียงพากย์ไทย ซับ เพลง และภาพปก ส่งเป็นไฟล์พร้อมโพสต์</p><div class="from">เริ่ม 390 บาท/คลิป</div></div>
+    <div class="card"><div class="ic">🤖</div><h3>ระบบลงคลิปอัตโนมัติ</h3><p>ตั้งบอทให้ช่องของคุณ หาเรื่อง เขียนบท ทำคลิป และลง YouTube ให้เองทุกวัน พร้อมหน้าเว็บดูสถิติและแจ้งเตือนเข้ามือถือ</p><div class="from">เริ่ม 2,990 บาท/เดือน</div></div>
+    <div class="card"><div class="ic">🎨</div><h3>โลโก้ ภาพ และปกคลิป</h3><p>โลโก้ร้าน มาสคอต ภาพโปรโมต ปกคลิป และภาพโพสต์ ปรับแก้ได้ ส่งไฟล์ความละเอียดสูง</p><div class="from">เริ่ม 490 บาท/ชิ้น</div></div>
+    <div class="card"><div class="ic">💬</div><h3>แชทบอท AI ตอบลูกค้า</h3><p>บอทตอบคำถามลูกค้าใน LINE OA หรือเว็บไซต์ ตอบราคา เวลาเปิดปิด และรับออเดอร์เบื้องต้น ตลอด 24 ชั่วโมง</p><div class="from">เริ่ม 3,900 บาท + 490 บาท/เดือน</div></div>
+    <div class="card new"><div class="ic">🎙️</div><h3>พากย์เสียงและซับไทย <span class="tag">ใหม่</span></h3><p>แปลงบทเป็นเสียงพากย์ไทยหลายแบบ ทำซับไทยให้คลิปเดิม หรือแปลคลิปต่างประเทศเป็นไทย</p><div class="from">เริ่ม 190 บาท/นาที</div></div>
+    <div class="card new"><div class="ic">✍️</div><h3>แคปชันและโพสต์รายเดือน <span class="tag">ใหม่</span></h3><p>วางแผนคอนเทนต์ 30 วัน เขียนแคปชันขายของ พร้อมแฮชแท็ก ตามสไตล์แบรนด์คุณ</p><div class="from">เริ่ม 1,490 บาท/เดือน</div></div>
+    <div class="card new"><div class="ic">🌐</div><h3>เว็บไซต์หน้าเดียว <span class="tag">ใหม่</span></h3><p>หน้าเว็บขายสินค้าหรือบริการแบบหน้านี้ ดูดีบนมือถือ มีปุ่มทัก LINE และฟอร์มสั่งซื้อที่แจ้งเตือนเข้ามือถือ</p><div class="from">เริ่ม 2,490 บาท</div></div>
+  </div>
+</div></section>
+
+<section id="work" class="dark"><div class="wrap">
+  <div class="sh"><h2>ผลงานจริง จากระบบของเราเอง</h2><p>คลิปทั้งหมดนี้ AI ของเราทำเองตั้งแต่หาเรื่อง เขียนบท พากย์ จนถึงตัดต่อ แตะเพื่อดูคลิป</p></div>
+  <div class="reel" id="reel"></div>
+  <div class="live"><p>อยากเห็นบอททำงานจริงไหม เปิดดูห้องทำงานหุ่นยนต์ที่ต่อสดกับระบบจริงของเราได้เลย</p><a class="btn y" href="../">ดูระบบทำงานสด →</a></div>
+</div></section>
+
+<section id="plans"><div class="wrap">
+  <div class="sh"><h2>แพ็กเกจยอดนิยม</h2><p>ราคาเริ่มต้น งานจริงคุยรายละเอียดแล้วออกใบเสนอราคาให้ก่อนทุกครั้ง</p></div>
+  <div class="plans">
+    <div class="plan"><h3>ทดลอง</h3><div class="price">990 <small>บาท</small></div><div class="note" style="margin:0">เหมาะกับร้านที่อยากลองก่อน</div>
+      <ul><li>คลิปสั้น AI 3 คลิป</li><li>เสียงพากย์ไทย + ซับ</li><li>ภาพปกทุกคลิป</li><li>แก้ไขได้ 1 ครั้ง/คลิป</li><li>ส่งงานใน 3 วัน</li></ul>
+      <a class="btn o" href="#contact" data-plan="ทดลอง 990">เลือกแพ็กเกจนี้</a></div>
+    <div class="plan hot"><h3>ร้านค้าออนไลน์ <span class="tag">ขายดี</span></h3><div class="price">2,990 <small>บาท/เดือน</small></div><div class="note" style="margin:0;color:#aab0bd">คอนเทนต์ทั้งเดือนจบในที่เดียว</div>
+      <ul><li>คลิปสั้น AI 12 คลิป/เดือน</li><li>ภาพโพสต์ 8 ชิ้น/เดือน</li><li>แคปชันพร้อมแฮชแท็กทุกโพสต์</li><li>ปรับสไตล์ตามแบรนด์</li><li>สรุปผลรายเดือน</li></ul>
+      <a class="btn y" href="#contact" data-plan="ร้านค้าออนไลน์ 2,990/เดือน">เลือกแพ็กเกจนี้</a></div>
+    <div class="plan"><h3>ช่องอัตโนมัติ</h3><div class="price">5,900 <small>บาท/เดือน</small></div><div class="note" style="margin:0">ให้บอทดูแลช่อง YouTube ให้ทั้งเดือน</div>
+      <ul><li>ตั้งระบบลงคลิปอัตโนมัติ 1 ช่อง</li><li>คลิปใหม่ทุกวัน (สูงสุด 3 คลิป/วัน)</li><li>หน้าเว็บดูสถิติของช่องคุณ</li><li>แจ้งเตือนเข้ามือถือทุกคลิป</li><li>ดูแลและแก้ปัญหาให้ตลอด</li></ul>
+      <a class="btn o" href="#contact" data-plan="ช่องอัตโนมัติ 5,900/เดือน">เลือกแพ็กเกจนี้</a></div>
+  </div>
+  <p class="note">* งานที่ใช้ AI รุ่นเสียเงิน หรือภาพ/วิดีโอแบบพิเศษ อาจมีค่าใช้จ่ายเพิ่ม แจ้งก่อนเริ่มงานทุกครั้ง · ราคายังไม่รวมค่าโฆษณา</p>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sh"><h2>ขั้นตอนการทำงาน</h2></div>
+  <div class="steps">
+    <div class="step"><h3>ทักมาคุย</h3><p>บอกว่าธุรกิจอะไร อยากได้งานแบบไหน ปรึกษาฟรี</p></div>
+    <div class="step"><h3>ใบเสนอราคา</h3><p>สรุปงาน ราคา และวันส่งงานให้ชัดก่อนเริ่ม</p></div>
+    <div class="step"><h3>มัดจำ 50%</h3><p>โอนผ่าน PromptPay แล้วเริ่มงานทันที</p></div>
+    <div class="step"><h3>ส่งงาน + แก้ไข</h3><p>ตรวจงาน แก้ได้ตามแพ็กเกจ แล้วชำระส่วนที่เหลือ</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sh"><h2>คำถามที่พบบ่อย</h2></div>
+  <details><summary>คลิปที่ทำด้วย AI เอาไปใช้เชิงพาณิชย์ได้ไหม</summary><p>ได้ครับ เราใช้ภาพ วิดีโอ และเพลงจากแหล่งที่อนุญาตให้ใช้ฟรีหรือที่สร้างใหม่ด้วย AI และแจ้งแหล่งที่มาให้ทุกงาน</p></details>
+  <details><summary>ใช้เวลากี่วัน</summary><p>คลิปเดี่ยวและภาพ 1–3 วัน แชทบอทและระบบอัตโนมัติ 5–10 วัน ขึ้นกับรายละเอียดงาน</p></details>
+  <details><summary>ต้องเตรียมอะไรบ้าง</summary><p>แค่บอกชื่อร้าน สินค้า และสไตล์ที่ชอบ ถ้ามีโลโก้หรือรูปสินค้า ส่งมาด้วยจะช่วยให้งานตรงใจขึ้น</p></details>
+  <details><summary>ระบบลงคลิปอัตโนมัติ ต้องให้รหัสผ่านช่องไหม</summary><p>ไม่ต้องครับ คุณกดอนุญาตผ่านหน้าของ Google เองทางมือถือ เราไม่เคยขอรหัสผ่าน และคุณยกเลิกสิทธิ์ได้ทุกเมื่อ</p></details>
+  <details><summary>ถ้าไม่พอใจงาน ทำอย่างไร</summary><p>แก้ไขได้ตามจำนวนครั้งในแพ็กเกจ ถ้ายังไม่ได้ตามที่ตกลงกันไว้ในใบเสนอราคา คืนเงินมัดจำให้ตามเงื่อนไขที่ตกลงกัน</p></details>
+</div></section>
+
+<section id="contact" class="dark"><div class="wrap contact">
+  <div>
+    <div class="sh"><h2>ปรึกษาฟรี</h2><p>กรอกฟอร์ม แล้วเราจะติดต่อกลับภายในวันเดียวกัน (เวลา 09:00–21:00 น.)</p></div>
+    <ul><li>ไม่มีค่าใช้จ่ายในการปรึกษา</li><li>ได้ใบเสนอราคาก่อนเริ่มงานทุกครั้ง</li><li>ชำระผ่าน PromptPay</li></ul>
+    <a class="btn y" id="lineBtn" href="#" target="_blank" rel="noopener" hidden>💬 ทัก LINE</a>
+  </div>
+  <form id="f">
+    <div class="row2"><label>ชื่อ *<input name="name" required autocomplete="name"></label><label>เบอร์โทร หรือ LINE ID *<input name="contact" required></label></div>
+    <label>สนใจบริการ<select name="service"><option>ยังไม่แน่ใจ อยากปรึกษา</option><option>คลิปสั้น AI</option><option>ระบบลงคลิปอัตโนมัติ</option><option>โลโก้ / ภาพ / ปกคลิป</option><option>แชทบอท AI ตอบลูกค้า</option><option>พากย์เสียงและซับไทย</option><option>แคปชันและโพสต์รายเดือน</option><option>เว็บไซต์หน้าเดียว</option><option>แพ็กเกจ ทดลอง 990</option><option>แพ็กเกจ ร้านค้าออนไลน์ 2,990/เดือน</option><option>แพ็กเกจ ช่องอัตโนมัติ 5,900/เดือน</option></select></label>
+    <label>รายละเอียดงาน<textarea name="detail" rows="4" placeholder="เช่น ร้านขายเสื้อผ้า อยากได้คลิปแนะนำสินค้า 10 คลิป/เดือน"></textarea></label>
+    <button class="btn y" type="submit">ส่งข้อมูล</button>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <small style="color:var(--mute)">ข้อมูลใช้ติดต่อกลับเรื่องงานนี้เท่านั้น · <a href="../privacy.html">นโยบายความเป็นส่วนตัว</a></small>
+  </form>
+</div></section>
+
+<footer><div class="wrap">© 2026 สมองสะดุ้ง AI Studio · <a href="https://www.youtube.com/@samongsadung" target="_blank" rel="noopener">YouTube</a> · <a href="../">ระบบทำงานสด</a> · <a href="../privacy.html">ความเป็นส่วนตัว</a> · <a href="../terms.html">ข้อกำหนด</a></div></footer>
+
+<div id="ov" hidden><video id="ovv" controls playsinline></video><button class="btn y" id="ovx">ปิด</button></div>
+
+<script>
+const LINE_URL = "";            // ใส่ลิงก์ LINE เช่น https://line.me/ti/p/~yourid แล้วปุ่ม "ทัก LINE" จะขึ้นเอง
+const ORDERS = "orders-05a7e2c0476859d0";   // ห้องแจ้งเตือนออเดอร์ในแอป ntfy
+const CLIPS = [{"k": "sara", "t": "มนุษย์เรากำลังเย็นลง", "th": "thumbs/sara-20261130-210557-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261130-210557-v1.mp4", "d": 52}, {"k": "sara", "t": "กบแข็งเป็นน้ำแข็งฟื้นได้", "th": "thumbs/sara-20261201-073341-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261201-073341-v1.mp4", "d": 53}, {"k": "sara", "t": "ดวงจันทร์กำลังหนีโลก", "th": "thumbs/sara-20261201-134943-v3.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261201-134943-v3.mp4", "d": 58}, {"k": "adeet", "t": "หอไอเฟลเกือบโดนรื้อทิ้ง?", "th": "thumbs/adeet-20261130-213040-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261130-213040-v1.mp4", "d": 61}, {"k": "adeet", "t": "ความลับกำแพงเมืองจีน", "th": "thumbs/adeet-20261201-075534-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261201-075534-v1.mp4", "d": 47}, {"k": "adeet", "t": "ประวัติวันคริสต์มาส", "th": "thumbs/adeet-20261201-141117-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261201-141117-v1.mp4", "d": 57}, {"k": "kin", "t": "ที่มาข้าวผัดอเมริกัน", "th": "thumbs/kin-20261130-202619-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-202619-v1.mp4", "d": 65}, {"k": "kin", "t": "ส้มตำ ไม่ใช่ของไทย?", "th": "thumbs/kin-20261130-215351-v1.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261130-215351-v1.mp4", "d": 53}, {"k": "kin", "t": "ที่มา ชานมไข่มุก", "th": "thumbs/kin-20261201-081238-v2.jpg", "m": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261201-081238-v2.mp4", "d": 55}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KN={sara:'สาระ',adeet:'ประวัติศาสตร์',kin:'อาหาร'};
+$('reel').innerHTML=CLIPS.map((c,i)=>`<button data-i="${i}" aria-label="ดูคลิป ${esc(c.t)}"><img src="../${esc(c.th)}" alt="" loading="lazy"><i>${KN[c.k]||''} · ${c.d} วิ</i><b>${esc(c.t)}</b></button>`).join('');
+const hv=$('hv');if(CLIPS.length){const c=CLIPS[CLIPS.length-1];hv.poster='../'+c.th;hv.src=c.m}
+$('reel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=$('ovv');v.src=CLIPS[+b.dataset.i].m;$('ov').hidden=false;v.play().catch(()=>{})});
+function closeOv(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();$('ov').hidden=true}
+$('ovx').onclick=closeOv;$('ov').onclick=e=>{if(e.target.id==='ov')closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
+if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
+document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',()=>{const s=document.querySelector('select[name=service]');[...s.options].forEach(o=>{if(o.text.includes(a.dataset.plan.split(' ')[0]))s.value=o.text})}));
+let sent=0;
+$('f').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('msg');
+ if(Date.now()-sent<60000){m.textContent='ส่งไปแล้วครับ รอสักครู่นะครับ';return}
+ m.style.color='';m.textContent='กำลังส่ง…';
+ const body={topic:ORDERS,title:'🛒 ลูกค้าใหม่: '+f.get('service'),priority:5,tags:['moneybag'],
+  message:`ชื่อ: ${f.get('name')}\nติดต่อ: ${f.get('contact')}\nบริการ: ${f.get('service')}\nรายละเอียด: ${f.get('detail')||'-'}`};
+ try{const r=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw 0;
+  sent=Date.now();e.target.reset();m.style.color='#1f9d55';m.textContent='✅ ได้รับข้อมูลแล้ว เราจะติดต่อกลับโดยเร็วที่สุดครับ'}
+ catch(err){m.style.color='#c0392b';m.textContent=LINE_URL?'ส่งไม่สำเร็จ กรุณาทัก LINE แทนนะครับ':'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ'}});
+</script>
+</body>
+</html>
