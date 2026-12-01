@@ -20,43 +20,50 @@ def get(path, tok, **params):
     return j
 
 
-YT = {}
+YT = {}  # page_key -> {"tok":..., "channel":{...}}
 
 
-def yt_get(path, **params):
-    if "tok" not in YT:
-        YT["tok"] = youtube._access("sara") if youtube.enabled("sara") else None
-        if YT["tok"]:
-            j = yt_get("channels", part="snippet,statistics", mine="true")
+def yt_get(key, path, **params):
+    c = YT.setdefault(key, {})
+    if "tok" not in c:
+        c["tok"] = youtube._access(key) if youtube.enabled(key) else None
+        if c["tok"]:
+            j = yt_get(key, "channels", part="snippet,statistics", mine="true")
             it = (j.get("items") or [{}])[0]
             sn, st = it.get("snippet", {}), it.get("statistics", {})
-            YT["channel"] = {"title": sn.get("title"), "subs": int(st.get("subscriberCount", 0) or 0),
-                             "views": int(st.get("viewCount", 0) or 0), "videos": int(st.get("videoCount", 0) or 0),
-                             "url": f"https://www.youtube.com/{sn['customUrl']}" if sn.get("customUrl")
-                             else f"https://www.youtube.com/channel/{it.get('id', '')}"}
-    if not YT["tok"]:
+            c["channel"] = {"title": sn.get("title"), "subs": int(st.get("subscriberCount", 0) or 0),
+                            "views": int(st.get("viewCount", 0) or 0), "videos": int(st.get("videoCount", 0) or 0),
+                            "id": it.get("id"),
+                            "url": f"https://www.youtube.com/{sn['customUrl']}" if sn.get("customUrl")
+                            else f"https://www.youtube.com/channel/{it.get('id', '')}"}
+    if not c["tok"]:
         return {}
     r = requests.get(f"https://www.googleapis.com/youtube/v3/{path}", params=params, timeout=30,
-                     headers={"Authorization": f"Bearer {YT['tok']}"})
+                     headers={"Authorization": f"Bearer {c['tok']}"})
     r.raise_for_status()
     return r.json()
 
 
 def yt_page(p, info, notes):
-    """สถิติ YouTube ของคลิปเพจนี้ (นับรวมในยอดดู/การมีส่วนร่วมของเพจ)"""
+    """ช่อง YouTube ของเพจนี้ + สถิติคลิป (นับรวมในยอดดู/การมีส่วนร่วม)"""
     try:
+        yt_get(p["key"], "channels", part="id", mine="true")
+        ch = YT.get(p["key"], {}).get("channel")
+        if not ch:
+            return
+        info["youtube"] = ch
+        if info.get("followers") is None:
+            info["followers"] = ch["subs"]
         f = ROOT / ("history.json" if p["key"] == "sara" else f"history/{p['key']}.json")
         h = json.load(open(f, encoding="utf-8")) if f.exists() else []
         ids = [e["youtube"]["video_id"] for e in h if (e.get("youtube") or {}).get("video_id")][-50:]
-        if not ids or not yt_get("channels", part="id", mine="true"):
+        if not ids:
             return
-        for v in yt_get("videos", part="statistics,status", id=",".join(ids)).get("items", []):
+        for v in yt_get(p["key"], "videos", part="statistics,status", id=",".join(ids)).get("items", []):
             s = v.get("statistics", {})
             info["reels"][v["id"]] = {"views": int(s.get("viewCount", 0)), "likes": int(s.get("likeCount", 0)),
                                       "comments": int(s.get("commentCount", 0)), "shares": 0, "reach": 0,
                                       "privacy": v.get("status", {}).get("privacyStatus"), "yt": True}
-        if info.get("followers") is None and YT.get("channel"):
-            info["followers"] = YT["channel"]["subs"]
     except Exception as e:
         notes.add(f"youtube: {str(e)[:120]}")
 
@@ -121,12 +128,6 @@ def main():
         out["pages"][p["key"]] = info
         print(f"{p['name']}: ผู้ติดตาม {info['followers']} · {len(info['reels'])} คลิป · วิว {tv} · {sorted(notes)}", flush=True)
     out["fb_enabled"] = config.FB_ENABLED
-    try:
-        yt_get("channels", part="id", mine="true")
-    except Exception as e:
-        print(f"[youtube] {e}")
-    if YT.get("channel"):
-        out["youtube"] = YT["channel"]
     watchdog(pages)
     (ROOT / "docs").mkdir(exist_ok=True)
     json.dump(out, open(ROOT / "docs" / "stats.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
