@@ -2,8 +2,8 @@
  "id": "3465e3efe1d5ce58",
  "customer": "030 ธนาวุฒ",
  "plan": "c1",
- "credits": 4,
- "expires": 1803919678.1847453,
+ "credits": 11,
+ "expires": 1803919679.7609048,
  "created": 1796143676.3722064,
  "paid": true,
  "verified": false,
@@ -25,6 +25,14 @@
    "amt": 49,
    "ref": "SS261201-MCML",
    "time": 1796143678.1847482,
+   "test": true
+  },
+  {
+   "plan": "c7",
+   "credits": 7,
+   "amt": 99,
+   "ref": "SS261201-T2MT",
+   "time": 1796143679.7609088,
    "test": true
   }
  ]
