@@ -1,0 +1,11 @@
+name: Site check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://otop121za-glitch.github.io/ai-reels-bot
+          for u in "" docs/ shop/ docs/shop/ docs/shop/pay.html "docs/shop/order.html?id=SS-DEMO" orders/SS-DEMO.json privacy.html docs/privacy.html; do
+            echo "$(curl -s -o /dev/null -w '%{http_code}' "$B/$u") $B/$u"
+          done
