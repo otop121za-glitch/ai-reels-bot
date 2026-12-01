@@ -39,6 +39,8 @@ h1 span{display:block;font-size:.42em;font-weight:400;color:#9fb3d6;margin-top:8
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.chat:empty{display:none}
+@media(max-width:520px){.top{top:10px;gap:8px}.top h1{font-size:21px!important}.top h1 span{font-size:11px!important}.ctl{gap:6px}.chip,.snd{min-height:34px;padding:0 11px;font-size:12.5px;gap:6px}}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.chat{left:14px;right:14px;width:auto;max-height:34%;font-size:13px}}
 h2{font-size:26px;line-height:1.15;margin:0 0 14px}
 .bots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
