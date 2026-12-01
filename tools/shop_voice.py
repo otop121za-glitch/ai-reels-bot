@@ -68,10 +68,44 @@ async def crew():
     (OUT / "crew.json").write_text(json.dumps(meta, ensure_ascii=False))
 
 
+# ตัวละครแนะนำตัวเอง (กดที่การ์ดตัวละครแล้วพูด) · key ตรงกับ docs/shop/characters.json · cm_m/cm_f = ตัวละครที่ลูกค้าสร้างเอง
+N, P, A = "th-TH-NiwatNeural", "th-TH-PremwadeeNeural", "th-TH-AcharaNeural"
+CHAR_LINES = {
+    "sara": ("สวัสดีครับ ผมน้องสาระ หุ่นยนต์ช่างรู้ จะเล่าเรื่องร้านของคุณให้คนดูว้าว", N, "+18Hz", "+8%"),
+    "adeet": ("สวัสดีครับ ลุงอดีตเอง เล่าเรื่องเก่งที่สุด ให้ลุงเล่าเรื่องร้านคุณนะ", N, "-14Hz", "-4%"),
+    "kin": ("สวัสดีครับ เชฟกินมาแล้ว เมนูไหนก็ทำให้คนดูหิวได้", N, "+6Hz", "+6%"),
+    "pink:bow": ("สวัสดีค่ะ น้องพิ้งกี้เองค่ะ ร้านแฟชั่น ร้านความงาม ให้หนูช่วยนะคะ", P, "+22Hz", "+8%"),
+    "blue:glasses": ("สวัสดีครับ ผมดอกเตอร์ฟ้า อธิบายเรื่องยากให้เข้าใจง่าย และน่าเชื่อถือ", N, "-4Hz", "-2%"),
+    "gold:crown": ("ข้าคือคิงโกลด์ สินค้าพรีเมียม ต้องคู่กับข้าเท่านั้น", N, "-20Hz", "-8%"),
+    "green:explorer": ("สวัสดีค่ะ น้องใบเตยค่ะ สายเที่ยว สายธรรมชาติ ไปลุยกันเลย", A, "+10Hz", "+8%"),
+    "white:chef": ("สวัสดีค่ะ เชฟหญิงขาวค่ะ ร้านอาหาร ร้านขนม ไว้ใจได้เลยค่ะ", P, "-4Hz", "+0%"),
+    "dark:tophat": ("สวัสดีครับ มิสเตอร์ไนท์ ทุกเรื่องที่ผมเล่า จะทำให้คุณหยุดดูไม่ได้", N, "-24Hz", "-10%"),
+    "blue:cap": ("เฮ้ บลูแคปมาแล้ว สายสปอร์ต สายสนุก ลุยกันเลย", N, "+26Hz", "+14%"),
+    "pink:glasses": ("สวัสดีค่ะ ครูพิงค์ค่ะ สอนอะไรก็เข้าใจง่าย ไม่น่าเบื่อ", A, "+0Hz", "-2%"),
+    "cream:crown": ("สวัสดีค่ะ เจ้าหญิงครีมค่ะ นิทานและของขวัญ ให้เจ้าหญิงเล่านะคะ", P, "+16Hz", "+0%"),
+    "cm_m": ("สวัสดีครับ ผมคือตัวละครของคุณ พร้อมทำคลิปให้ร้านแล้วครับ", N, "+10Hz", "+4%"),
+    "cm_f": ("สวัสดีค่ะ หนูคือตัวละครของคุณ พร้อมทำคลิปให้ร้านแล้วค่ะ", P, "+12Hz", "+4%"),
+}
+
+
+async def chars():
+    meta = {}
+    for k, (t, v, p, r) in CHAR_LINES.items():
+        fn = "ch_" + k.replace(":", "-")
+        raw, out = OUT / f"{fn}.raw.mp3", OUT / f"{fn}.mp3"
+        await tts(t, raw, (v, P, N), p, r)
+        d = fin(raw, out)
+        meta[k] = {"f": f"voice/{fn}.mp3", "text": t, "dur": round(d, 2)}
+        print("🗣️", k, d)
+    (OUT / "chars.json").write_text(json.dumps(meta, ensure_ascii=False))
+
+
 async def main():
     import sys
     if "crew" in sys.argv:
         return await crew()
+    if "chars" in sys.argv:
+        return await chars()
     meta = []
     for i, (t, s) in enumerate(zip(LINES, SHOW)):
         raw, out = OUT / f"intro{i}.raw.mp3", OUT / f"intro{i}.mp3"
