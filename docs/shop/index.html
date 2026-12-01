@@ -117,6 +117,22 @@ footer a{color:#c9cdd8}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:50;padding:16px}
 #ov video{max-height:86vh;max-width:100%;border-radius:18px;background:#000}
 #ov button{position:absolute;top:14px;right:14px}
+.guide{position:fixed;left:14px;bottom:14px;z-index:40;display:flex;align-items:flex-end;gap:8px;max-width:min(420px,calc(100vw - 28px));pointer-events:none}
+.guide>*{pointer-events:auto}
+.guide .gbot{all:unset;cursor:pointer;flex:none;width:74px;height:74px;border-radius:50%;background:var(--yl);box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;place-items:center;position:relative}
+.guide .gbot img{width:66px;height:66px;margin-top:6px}
+.guide .gbot:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.guide .gbot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--yl);opacity:0;animation:ring 1.6s infinite}
+.guide.talk .gbot img{animation:talk .28s ease-in-out infinite alternate}
+.guide.talk .gbot::after,.guide.done .gbot::after{animation:none}
+@keyframes ring{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+@keyframes talk{to{transform:translateY(-3px) scale(1.04)}}
+.gb{background:#fff;color:var(--ink);border-radius:18px 18px 18px 4px;padding:12px 14px 12px 16px;box-shadow:0 12px 30px rgba(0,0,0,.25);font:500 16px/1.45 "IBM Plex Sans Thai";margin-bottom:22px;position:relative}
+.gb b{display:block;font:700 13px Kanit;color:#9a7700;margin-bottom:2px}
+.gb .x{all:unset;cursor:pointer;position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.gb .x:focus-visible{outline:3px solid var(--cy)}
+.gbar{height:4px;background:#eee;border-radius:4px;margin-top:8px;overflow:hidden}.gbar i{display:block;height:100%;width:0;background:var(--yl);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.guide .gbot::after,.guide.talk .gbot img{animation:none}}
 @media(max-width:860px){.hero .w,.contact{grid-template-columns:minmax(0,1fr)}.steps,.plans,.styles{grid-template-columns:minmax(0,1fr)}.plan.hot{transform:none}.more{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:1fr}nav .hide{display:none}.hero{padding-top:34px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bot{animation:none}.btn,.reel img{transition:none}}
 </style>
@@ -214,6 +230,10 @@ footer a{color:#c9cdd8}
 
 <footer><div class="w">© 2026 สมองสะดุ้ง AI Studio · <a href="app.html">เข้าห้องทำงาน</a> · <a href="room.html">ห้องหุ่นยนต์</a> · <a href="pay.html">ชำระเงิน</a> · <a href="../privacy.html">ความเป็นส่วนตัว</a> · <a href="../terms.html">ข้อกำหนด</a></div></footer>
 
+<div class="guide" id="guide" hidden>
+  <button class="gbot" id="gbot" aria-label="ฟังหุ่นยนต์แนะนำร้าน"><img src="../../assets/mascots/sara_o0.png" alt=""></button>
+  <div class="gb" id="gb" aria-live="polite"><b>น้องสมอง · ผู้ช่วยร้าน</b><span id="gtx">แตะที่ฉัน แล้วฟังแนะนำร้านสั้นๆ ได้เลย 🔊</span><div class="gbar"><i id="gpr"></i></div><button class="x" id="gx" aria-label="ปิดเสียงแนะนำ">✕</button></div>
+</div>
 <div id="ov" hidden><video id="ovv" controls playsinline></video><button class="btn y" id="ovx">ปิด</button></div>
 
 <script>
@@ -228,6 +248,20 @@ $('reel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function closeOv(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();$('ov').hidden=true}
 $('ovx').onclick=closeOv;$('ov').onclick=e=>{if(e.target.id==='ov')closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
 if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
+/* ---- หุ่นยนต์แนะนำร้านด้วยเสียง (เบราว์เซอร์ให้เล่นเสียงหลังผู้ใช้แตะหน้าจอ 1 ครั้ง) ---- */
+(()=>{const G=$('guide'),ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+ if(ss.get('ss_guide')==='off')return;
+ let L=[],i=0,au=null,playing=false,total=0,done=0;
+ fetch('voice/lines.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(j=>{L=j;total=L.reduce((a,x)=>a+x.dur,0);if(!L.length)return;setTimeout(()=>{G.hidden=false;tryAuto()},1200)}).catch(()=>{});
+ function show(t){$('gtx').textContent=t}
+ function next(){if(i>=L.length){G.classList.remove('talk');G.classList.add('done');playing=false;show('สนใจแพ็กเกจไหน กด "ซื้อเลย" ได้ทันทีครับ 😊');$('gpr').style.width='100%';ss.set('ss_guide','played');setTimeout(()=>{if(!playing)G.hidden=true},9000);return}
+  const l=L[i];show(l.text);au=new Audio(l.f);au.onended=()=>{done+=l.dur;i++;next()};au.ontimeupdate=()=>{$('gpr').style.width=((done+au.currentTime)/total*100)+'%'};
+  au.play().then(()=>{playing=true;G.classList.add('talk')}).catch(()=>{playing=false;G.classList.remove('talk');show('แตะที่ฉัน แล้วฟังแนะนำร้านสั้นๆ ได้เลย 🔊')})}
+ function start(){if(playing)return;if(i>=L.length){i=0;done=0;G.classList.remove('done')}next()}
+ function tryAuto(){if(ss.get('ss_guide')==='played')return;start();const once=()=>{removeEventListener('pointerdown',once,true);if(!playing&&ss.get('ss_guide')!=='off')start()};addEventListener('pointerdown',once,true)}
+ $('gbot').onclick=e=>{e.stopPropagation();if(playing){au.pause();playing=false;G.classList.remove('talk');show('หยุดไว้ก่อน แตะอีกครั้งเพื่อฟังต่อ')}else if(au&&i<L.length&&au.currentTime>0&&!au.ended){au.play().then(()=>{playing=true;G.classList.add('talk')})}else start()};
+ $('gx').onclick=e=>{e.stopPropagation();if(au)au.pause();playing=false;G.hidden=true;ss.set('ss_guide','off')};
+})();
 let sent=0;
 $('f').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('msg');
  if(Date.now()-sent<60000){m.textContent='ส่งไปแล้วครับ รอสักครู่นะครับ';return}
