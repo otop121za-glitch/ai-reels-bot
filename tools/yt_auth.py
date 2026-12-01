@@ -24,6 +24,26 @@ d = r.json()
 bar = "=" * 46
 print(f"\n{bar}\n📱 เปิดลิงก์นี้ในมือถือ:  {d['verification_url']}\n\n🔑 ใส่รหัส:  {d['user_code']}\n\n"
       f"แล้วเลือกบัญชี/ช่อง YouTube ของเพจ '{page}' กดอนุญาต\n(มีเวลา {d['expires_in'] // 60} นาที)\n{bar}\n", flush=True)
+REPO, GT = os.getenv("GITHUB_REPOSITORY"), os.getenv("GITHUB_TOKEN")
+issue = None
+if REPO and GT:  # ส่งรหัสไปที่ Issue ด้วย (log ของ Actions ดูสดบนมือถือยาก) — รหัสใช้ได้ครั้งเดียว/หมดอายุ 30 นาที
+    try:
+        issue = requests.post(f"https://api.github.com/repos/{REPO}/issues", timeout=30,
+                              headers={"Authorization": f"Bearer {GT}"},
+                              json={"title": f"🔑 รหัสเชื่อม YouTube: {d['user_code']}",
+                                    "body": f"เปิด {d['verification_url']} แล้วใส่รหัส **{d['user_code']}** (หมดอายุใน 30 นาที)"}).json().get("number")
+    except Exception:
+        pass
+
+
+def close_issue():
+    if issue:
+        requests.patch(f"https://api.github.com/repos/{REPO}/issues/{issue}", timeout=30,
+                       headers={"Authorization": f"Bearer {GT}"}, json={"state": "closed", "title": "🔑 รหัสเชื่อม YouTube (ใช้แล้ว/หมดอายุ)"})
+
+
+import atexit  # noqa: E402
+atexit.register(close_issue)
 end = time.time() + d["expires_in"]
 wait = d.get("interval", 5)
 while time.time() < end:

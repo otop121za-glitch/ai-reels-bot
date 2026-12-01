@@ -12,6 +12,7 @@ on:
         default: false
 permissions:
   contents: write
+  issues: write
 concurrency: yt-connect
 jobs:
   connect:
@@ -25,6 +26,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YTCLIENTSECRET }}
           PAGE: ${{ inputs.page }}
+          GITHUB_TOKEN: ${{ github.token }}
           PYTHONUNBUFFERED: "1"
         run: python tools/yt_auth.py
       - name: บันทึก
