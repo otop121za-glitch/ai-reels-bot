@@ -8,9 +8,9 @@
 <link rel="icon" href="../brand/sara.png">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0d0f14;--yl:#ffd400;--paper:#f6f3ea;--mute:#6b6f7b;--line:#e4dfd2;--ok:#1f9d55;--warn:#b7791f}
+:root{--ink:#0d0f14;--yl:#ffd400;--paper:#0d0f14;--mute:#aab0bd;--line:#2a3142;--ok:#1f9d55;--warn:#b7791f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+body{margin:0;font:17px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;background:var(--paper)}
 h1,h2,h3{font-family:Kanit,sans-serif;margin:0;line-height:1.2}
 nav{background:var(--ink);color:#fff}
 nav .w{display:flex;align-items:center;gap:10px;min-height:56px}
@@ -24,20 +24,20 @@ nav a{color:#fff;text-decoration:none;font:700 17px Kanit}
 .chip.wait{background:#fff4d6;color:var(--warn)}
 .chip.ok{background:#dcf5e6;color:var(--ok)}
 .sum{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--mute);font-size:15px}
-.sum b{color:var(--ink);font:700 18px Kanit;display:block}
+.sum b{color:#fff;font:700 18px Kanit;display:block}
 .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:22px 0}
-.clip{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.clip{background:#171b26;border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .clip video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
 .clip .b{padding:12px 14px}
 .clip h3{font-size:17px}
 .clip small{color:var(--mute)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:999px;border:0;background:var(--yl);font:700 16px Kanit;cursor:pointer;color:var(--ink);text-decoration:none;margin-top:10px}
-.btn.o{background:#fff;border:2px solid var(--ink)}
+.btn.o{background:transparent;color:#fff;border:2px solid var(--yl)}
 .btn.lock{background:#eceae3;color:var(--mute);cursor:default}
 .btn:focus-visible{outline:3px solid #3a8bff;outline-offset:3px}
-.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0}
+.card{background:#171b26;border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0}
 .card h2{font-size:22px;margin-bottom:6px}
-.card p{margin:0 0 12px;color:#3d414c}
+.card p{margin:0 0 12px;color:#c9cdd8}
 textarea{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #cfd3dc;border-radius:12px;width:100%}
 .stars{display:flex;gap:6px;margin:6px 0 12px}
 .stars button{all:unset;cursor:pointer;font-size:34px;line-height:1;filter:grayscale(1);opacity:.4}
@@ -48,6 +48,12 @@ textarea{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #cf
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 footer{color:var(--mute);font-size:14px;padding:20px 0 40px;text-align:center}
+
+.k{box-shadow:inset 0 0 0 2px var(--yl)}
+main a:not(.btn),p a:not(.btn),.card a:not(.btn){color:var(--yl)}
+input::placeholder,textarea::placeholder{color:#6f768a}
+input:focus,select:focus,textarea:focus{border-color:var(--yl)}
+nav{border-bottom:1px solid #1d2230}
 </style>
 </head>
 <body>
