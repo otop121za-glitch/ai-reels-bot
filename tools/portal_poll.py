@@ -118,7 +118,7 @@ for m in msgs:
                 f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
                 notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"💳 {c['customer']} เติม {pl[0]}" + (f" +โบนัส {bn}" if bn else "") + " แล้ว",
                             ("⚠️ ซื้อแพ็กทดลอง 19 บาทซ้ำ\n" if again else "") + f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}\n"
-                            "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า ให้กดยกเลิกรหัสนี้ (Actions → ยกเลิกลูกค้า)", priority=5, tags="credit_card")
+                            "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า กด ⛔ ระงับ ในหน้าหลังร้าน", priority=5, tags="credit_card")
             STATE.write_text(json.dumps(st))
             git_save(f"portal: topup {i}")
         elif pl and not f.exists():
@@ -145,7 +145,7 @@ for m in msgs:
                                     ensure_ascii=False, indent=1), "utf-8")
             notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}" + (f" +โบนัส {bn}" if bn else ""),
                         f"รหัส: {req.get('c')}\nยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}{rinfo}\n"
-                        "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า ให้กดยกเลิกรหัสนี้ (Actions → ยกเลิกลูกค้า)",
+                        "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า กด ⛔ ระงับ ในหน้าหลังร้าน",
                         priority=5, tags="shopping_bags")
             STATE.write_text(json.dumps(st))
             git_save(f"portal: signup {i}")
