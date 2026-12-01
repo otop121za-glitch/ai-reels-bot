@@ -1,5 +1,5 @@
 {
- "updated": 1796090881.283914,
+ "updated": 1796102365.9917526,
  "rpm_usd": [
   0.02,
   0.05
@@ -17,7 +17,7 @@
     0.0
    ],
    "notes": [
-    "รหัส Facebook ใช้ไม่ได้: API access blocked."
+    "รหัส Facebook ใช้ไม่ได้: Error validating access token: Sessions for the user are not allowed because the user is not a confirmed user."
    ]
   },
   "adeet": {
@@ -31,7 +31,7 @@
     0.0
    ],
    "notes": [
-    "รหัส Facebook ใช้ไม่ได้: API access blocked."
+    "รหัส Facebook ใช้ไม่ได้: Error validating access token: Sessions for the user are not allowed because the user is not a confirmed user."
    ]
   },
   "kin": {
@@ -45,7 +45,7 @@
     0.0
    ],
    "notes": [
-    "รหัส Facebook ใช้ไม่ได้: API access blocked."
+    "รหัส Facebook ใช้ไม่ได้: Error validating access token: Sessions for the user are not allowed because the user is not a confirmed user."
    ]
   }
  }
