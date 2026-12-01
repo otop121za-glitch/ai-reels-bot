@@ -46,6 +46,7 @@ main a:not(.btn),p a:not(.btn),.card a:not(.btn){color:var(--yl)}
 input::placeholder,textarea::placeholder{color:#6f768a}
 input:focus,select:focus,textarea:focus{border-color:var(--yl)}
 nav{border-bottom:1px solid #1d2230}
+.acct{margin-top:12px;background:rgba(255,212,0,.1);border:1.5px solid rgba(255,212,0,.5);border-radius:12px;padding:10px 12px;font:600 14.5px Prompt,sans-serif}.acct b{color:var(--yl);letter-spacing:1px}.acct button{all:unset;cursor:pointer;display:block;margin-top:4px;color:var(--mute);font:500 13px Prompt,sans-serif;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -55,7 +56,8 @@ nav{border-bottom:1px solid #1d2230}
   <div class="card">
     <h2>ชำระเงิน</h2>
     <div class="ref">เลขที่ออเดอร์ <b id="ref"></b></div>
-    <label style="margin-top:14px">รายการ<select id="item"></select></label>
+    <label style="margin-top:14px">เลือกจำนวนเครดิต<select id="item"></select></label>
+    <div class="acct" id="acct" hidden>💳 เติมเข้าบัญชีเดิม <b id="acode"></b> <button type="button" id="anew">ซื้อเป็นบัญชีใหม่แทน</button></div>
     <div class="seg" role="group" aria-label="จำนวนที่ชำระ"><button type="button" id="dep" aria-pressed="true">มัดจำ 50%</button><button type="button" id="full" aria-pressed="false">จ่ายเต็มจำนวน</button></div>
   </div>
   <div class="qr" aria-live="polite">
@@ -75,12 +77,12 @@ nav{border-bottom:1px solid #1d2230}
   </form>
   <section class="card done" id="done" hidden>
     <div style="font-size:44px;line-height:1">🎉</div>
-    <h2 style="margin:6px 0 4px">ชำระเงินเรียบร้อย ใช้งานได้เลย!</h2>
+    <h2 style="margin:6px 0 4px" id="doneh">ชำระเงินเรียบร้อย ใช้งานได้เลย!</h2>
     <p style="margin:0;color:var(--mute)" id="plan"></p>
     <div class="codebox"><small>รหัสเข้าห้องทำงานของคุณ</small><b id="code"></b><button type="button" id="copy">คัดลอกรหัส</button></div>
     <p style="margin:0 0 12px;color:#c9cdd8;font-size:15px">📸 แคปหน้าจอนี้เก็บไว้ ใช้รหัสนี้เข้าห้องทำงานได้จากทุกเครื่อง</p>
     <a class="btn" href="app.html">🤖 เข้าห้องทำงาน สั่งหุ่นยนต์เลย →</a>
-    <p style="margin:12px 0 0;color:var(--mute);font-size:13.5px">ร้านจะตรวจยอดเงินอีกครั้ง หากยอดไม่ถูกต้อง แพ็กเกจจะถูกระงับ</p>
+    <p style="margin:12px 0 0;color:var(--mute);font-size:13.5px">ร้านจะตรวจยอดเงินอีกครั้ง หากยอดไม่ถูกต้อง บัญชีจะถูกระงับ</p>
   </section>
 </main>
 <script>
@@ -89,8 +91,8 @@ const PROMPTPAY = "";
 const ACCOUNT_NAME = "";
 const ORDERS = "orders-05a7e2c0476859d0";
 const TEST_ID = "0000000000000";   // เลขไม่มีอยู่จริง สแกนแล้วธนาคารจะไม่ให้โอน
-const PLANS={start:{n:'แพ็กเกจ เริ่มต้น · 3 คลิป',p:39,c:3},shop:{n:'แพ็กเกจ ร้านค้า · 12 คลิป/เดือน',p:199,c:12},pro:{n:'แพ็กเกจ โปร · 30 คลิป/เดือน',p:399,c:30}};
-const ITEMS=[...Object.entries(PLANS).map(([k,v])=>[v.n,v.p,k]),["คลิปเล่าเรื่อง / ประวัติศาสตร์ (สั่งทำ)",390],["คลิปของกิน ASMR",590],["คลิปสัตว์พูดได้",590],["คลิปคน AI พูด / รีวิว",790],["คลิปแฟนตาซี เหนือจริง",490],["รูปเก่าขยับได้",290],["โลโก้ / ภาพ",490],["แชทบอท AI (ติดตั้ง)",3900],["เว็บไซต์หน้าเดียว",2490]];
+const PLANS={c1:{n:'1 เครดิต (1 คลิป)',p:19,c:1},c3:{n:'3 เครดิต (3 คลิป)',p:49,c:3},c7:{n:'7 เครดิต (7 คลิป)',p:99,c:7},c15:{n:'15 เครดิต (15 คลิป) 🔥 คุ้มสุด',p:199,c:15},c35:{n:'35 เครดิต (35 คลิป)',p:399,c:35}};
+const ITEMS=Object.entries(PLANS).map(([k,v])=>[v.n,v.p,k]);
 const REQ="req-7f3c91b2e4d05a68";
 const KICK="";  // ลิงก์ Google Apps Script (ปุ่มสตาร์ทหุ่นยนต์ทันที) ว่าง = รอรอบปกติทุก 10 นาที
 const kick=()=>{if(KICK)fetch(KICK,{method:"POST",mode:"no-cors",body:"go"}).catch(()=>{})};
@@ -101,6 +103,10 @@ $('item').innerHTML=ITEMS.map(([n,p],i)=>`<option value="${i}">${n.replace(/[<&]
 const ref='SS'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();$('ref').textContent=ref;
 let deposit=!q.get('full');
 const isPlan=()=>!!ITEMS[+$('item').value][2];
+let OLD='';try{OLD=(q.get('code')||localStorage.getItem('ss_code')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'')}catch(x){}
+if(!/^SS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(OLD))OLD='';
+if(OLD){$('acct').hidden=false;$('acode').textContent=OLD}
+$('anew').onclick=()=>{OLD='';$('acct').hidden=true};
 if(q.get('plan')&&PLANS[q.get('plan')])$('item').value=String(ITEMS.findIndex(x=>x[2]===q.get('plan')));
 function segVis(){const plan=isPlan();document.querySelector('.seg').hidden=plan||!!q.get('full');if(plan||q.get('full'))deposit=false;else if(!q.get('full'))deposit=document.getElementById('dep').getAttribute('aria-pressed')==='true'}
 /* --- PromptPay EMV QR payload (มาตรฐาน ธปท.) --- */
@@ -136,14 +142,14 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('msg'),fd=new FormData(e.
  $('send').disabled=true;m.style.color='';m.textContent='กำลังส่ง…';
  try{
   const r1=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:ORDERS,priority:5,tags:['moneybag'],
-   title:(test?'🧪 [ทดสอบ] ':'')+(ITEMS[+$('item').value][2]?'🛍️ ซื้อแพ็กเกจ':'💰 แจ้งชำระเงิน')+` ฿${a.toLocaleString()}`,
+   title:(test?'🧪 [ทดสอบ] ':'')+(ITEMS[+$('item').value][2]?(OLD?'💳 เติมเครดิต':'🛍️ ซื้อเครดิต'):'💰 แจ้งชำระเงิน')+` ฿${a.toLocaleString()}`,
    message:`ออเดอร์: ${ref}\nรายการ: ${n}\nยอด: ${a.toLocaleString()} บาท (${deposit?'มัดจำ 50%':'เต็มจำนวน'})\nผู้โอน: ${fd.get('name')}\nติดต่อ: ${fd.get('contact')}\n⚠️ ตรวจยอดเข้าในแอปธนาคารก่อนเริ่มงาน`})});
   if(!r1.ok)throw 0;
   await fetch(`https://ntfy.sh/${ORDERS}`,{method:'PUT',body:slipBlob,headers:{'Filename':`slip-${ref}.jpg`,'Title':`Slip ${ref}`,'Priority':'4'}});
   const plan=ITEMS[+$('item').value][2];
-  if(plan){const code=newCode();await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:REQ,priority:1,message:await enc({type:'signup',c:code,plan,name:fd.get('name'),contact:fd.get('contact'),amt:a,ref,test,ts:Date.now()})})});kick();
-   try{localStorage.setItem('ss_code',code);localStorage.setItem('ss_signup',JSON.stringify({code,plan,name:fd.get('name'),credits:PLANS[plan].c,t:Date.now()}))}catch(x){}
-   $('f').hidden=true;$('done').hidden=false;$('code').textContent=code;$('plan').textContent=PLANS[plan].n;return}
+  if(plan){const top=!!OLD,code=OLD||newCode();await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:REQ,priority:1,message:await enc({type:'signup',c:code,plan,name:fd.get('name'),contact:fd.get('contact'),amt:a,ref,test,ts:Date.now()})})});kick();
+   try{localStorage.setItem('ss_code',code);if(top)localStorage.setItem('ss_topup',JSON.stringify({code,add:PLANS[plan].c,t:Date.now()}));else localStorage.setItem('ss_signup',JSON.stringify({code,plan,name:fd.get('name'),credits:PLANS[plan].c,t:Date.now()}))}catch(x){}
+   $('f').hidden=true;$('done').hidden=false;$('code').textContent=code;$('plan').textContent=(top?'เติม ':'')+PLANS[plan].n;if(top)$('doneh').textContent='เติมเครดิตเรียบร้อย ใช้ได้เลย!';return}
   m.style.color='#1f9d55';m.textContent=`✅ แจ้งชำระเงินแล้ว (ออเดอร์ ${ref}) ร้านจะตรวจยอดและติดต่อกลับเร็วที่สุดครับ`;e.target.reset();$('prev').innerHTML='';slipBlob=null}
  catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ';$('send').disabled=false}};
 </script>

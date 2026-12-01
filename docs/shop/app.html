@@ -82,6 +82,7 @@ nav{border-bottom:1px solid #1d2230}
 .ch input:checked+span img{animation:hop .6s ease}
 .ch input:focus-visible+span{outline:3px solid var(--yl);outline-offset:2px}
 @keyframes hop{40%{transform:translateY(-8px) rotate(-4deg)}}
+.topup{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;min-height:48px;border-radius:999px;border:2px solid var(--yl);color:var(--yl);text-decoration:none;font:700 16px Prompt,sans-serif}.topup small{font:500 13px Prompt,sans-serif;color:var(--mute)}.topup.empty0{background:var(--yl);color:var(--ink);box-shadow:0 5px 0 #b38f00}.topup.empty0 small{color:#5a4a00}
 </style>
 </head>
 <body>
@@ -97,7 +98,8 @@ nav{border-bottom:1px solid #1d2230}
   <section id="app" hidden>
     <div class="pend" id="pend" hidden>⚡ กำลังเปิดใช้งานบัญชี (ไม่เกิน 10 นาที) — สั่งงานได้เลย หุ่นยนต์จะเริ่มทำทันทีที่บัญชีพร้อม</div>
     <div class="hello"><small style="color:var(--mute);font:600 14px Prompt,sans-serif">สวัสดีครับ</small><h1 id="name"></h1>
-      <div class="kpi"><div><b id="cr">0</b><small>คลิปที่สั่งได้</small></div><div><b id="nc">0</b><small>คลิปของฉัน</small></div><div><b id="ex">-</b><small>ใช้ได้ถึง</small></div></div></div>
+      <div class="kpi"><div><b id="cr">0</b><small>เครดิตคงเหลือ</small></div><div><b id="nc">0</b><small>คลิปของฉัน</small></div><div><b id="ex">-</b><small>เครดิตใช้ได้ถึง</small></div></div>
+      <a class="topup" id="topup" href="./#plans">💳 เติมเครดิต <small>เริ่ม 19 บาท</small></a></div>
     <form class="card" id="of"><h2>🎬 สั่งหุ่นยนต์ทำคลิป</h2>
       <label>อยากได้คลิปเรื่องอะไร<textarea name="t" rows="4" maxlength="600" required placeholder="เช่น ร้านกาแฟบ้านสวน แนะนำเมนูใหม่ ลาเต้มะพร้าว หอมมัน เหมาะกับหน้าร้อน"></textarea></label>
       <label>สไตล์<select name="s"><option value="sara">💡 สาระ ความรู้ น่าทึ่ง</option><option value="adeet">📜 เล่าเรื่อง ที่มา</option><option value="kin">🍜 อาหาร ของกิน</option><option value="review">⭐ รีวิวสินค้า</option><option value="promo">🔥 โปรโมชั่น ขายของ</option><option value="howto">🛠️ สอนทำ ทริคเด็ด</option><option value="top5">🏆 จัดอันดับ Top 5</option><option value="myth">❓ จริงหรือมั่ว</option><option value="mystery">👻 เรื่องลึกลับ ชวนขนลุก</option><option value="travel">✈️ ท่องเที่ยว เที่ยวไหนดี</option><option value="motivate">💪 แรงบันดาลใจ</option><option value="beauty">💄 ความงาม ดูแลตัวเอง</option><option value="health">🥗 สุขภาพ ออกกำลังกาย</option><option value="pets">🐶 สัตว์เลี้ยง น่ารัก</option><option value="tech">📱 เทคโนโลยี แกดเจ็ต</option><option value="money">💰 การเงิน ออมเงิน</option><option value="kids">🧸 นิทาน สำหรับเด็ก</option><option value="funny">😂 ตลก ขำๆ</option></select></label>
@@ -124,11 +126,14 @@ const norm=s=>s.trim().toUpperCase().replace(/\s+/g,'');
 let CODE=null,ID=null,C=null,pending=[];
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function fetchCust(){const r=await fetch(`../../customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
-function provisional(){try{const s=JSON.parse(localStorage.getItem('ss_signup')||'null');if(s&&s.code===CODE&&Date.now()-s.t<6*3600e3)return {customer:s.name,credits:s.credits,expires:Date.now()/1000+30*86400,clips:[],queue:[],pending:true}}catch(e){}return null}
+function provisional(){try{const s=JSON.parse(localStorage.getItem('ss_signup')||'null');if(s&&s.code===CODE&&Date.now()-s.t<6*3600e3)return {customer:s.name,credits:s.credits,expires:Date.now()/1000+90*86400,clips:[],queue:[],pending:true}}catch(e){}return null}
 async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);try{C=await fetchCust()}catch(e){C=provisional();if(!C)throw e}store.set('ss_code',CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;const u=`room.html?client=${ID}&name=${encodeURIComponent(C.customer)}`;if(!$('room').src)$('room').src=u;$('roomFull').href=u;render();}
 const dd=t=>{const d=new Date(t*1000);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
 const SN={queued:'รอคิว',working:'หุ่นยนต์กำลังทำ',done:'เสร็จแล้ว',failed:'ไม่สำเร็จ',rejected:'ไม่รับงาน'};
-function render(){$('pend').hidden=!C.pending;$('name').textContent=C.customer;$('cr').textContent=C.credits;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
+function topupPending(){try{const s=JSON.parse(localStorage.getItem('ss_topup')||'null');if(!s||s.code!==CODE)return 0;
+ if(Date.now()-s.t>6*3600e3||(C.topups||[]).some(x=>x.time*1000>=s.t-120e3)){localStorage.removeItem('ss_topup');return 0}return s.add}catch(e){return 0}}
+function render(){const tp=C.pending?0:topupPending();$('pend').hidden=!C.pending&&!tp;if(tp)$('pend').textContent=`⚡ กำลังเติม +${tp} เครดิต (ไม่เกิน 10 นาที) — เครดิตจะขึ้นเองอัตโนมัติ`;
+ $('topup').classList.toggle('empty0',C.credits<1);$('name').textContent=C.customer;$('cr').textContent=C.credits;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
  const q=(C.queue||[]).slice().reverse(),seen=new Set(q.map(x=>x.topic));pending=pending.filter(p=>!seen.has(p.topic)&&Date.now()-p.time<3600e3);
  const rows=[...pending.map(p=>({...p,status:'queued',time:p.time/1000})),...q];
  $('q').innerHTML=rows.length?rows.slice(0,12).map(x=>`<li><p>${esc(x.topic)}<small>${dd(x.time)}${x.note?' · '+esc(x.note):''}</small></p><span class="st ${x.status}">${SN[x.status]||x.status}</span></li>`).join(''):'<li class="empty">ยังไม่มีงาน สั่งคลิปแรกได้เลย</li>';

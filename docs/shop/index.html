@@ -166,6 +166,20 @@ h1,h2,h3{font-family:Prompt,sans-serif;letter-spacing:-.2px}
 .mkh span{display:inline-block;font:700 12px "Chakra Petch",Prompt,sans-serif;letter-spacing:1px;background:var(--yl);color:var(--ink);border-radius:999px;padding:3px 10px}
 .mkh h3{font:800 clamp(22px,3.4vw,28px) Prompt,sans-serif;margin:8px 0 4px}.mkh p{margin:0 0 16px;color:#c9cdd8;font-size:15.5px}
 .mkbox>.btn{margin-top:16px}
+.packs{display:grid;gap:12px;max-width:760px;margin:0 auto}
+.pack{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 18px;text-decoration:none;color:#fff;backdrop-filter:blur(6px);transition:transform .15s,border-color .15s}
+.pack:hover{transform:translateY(-3px);border-color:var(--yl)}.pack:focus-visible{outline:3px solid var(--yl);outline-offset:3px}
+.pack .cr{width:74px;height:74px;border-radius:20px;background:#0d0f14;border:2px solid var(--yl);display:grid;place-content:center;text-align:center;line-height:1}
+.pack .cr b{font:900 30px Prompt,sans-serif;color:var(--yl)}.pack .cr small{font:600 11px Prompt,sans-serif;color:#c9cdd8;margin-top:3px}
+.pack .price{font-size:34px;margin:0}.pack .each{margin-top:4px;font-size:13.5px}
+.pack .go{font:800 15px Prompt,sans-serif;background:var(--yl);color:var(--ink);border-radius:999px;padding:10px 16px;white-space:nowrap;box-shadow:0 4px 0 #b38f00}
+.pack .badge{top:-12px;left:auto;right:18px;transform:none}
+.pack.hot{background:var(--yl);color:var(--ink);border-color:var(--yl);box-shadow:0 20px 60px rgba(255,212,0,.25)}
+.pack.hot .cr{background:var(--ink)}.pack.hot .price{color:var(--ink);text-shadow:0 2px 0 #c9a400}.pack.hot .price small,.pack.hot .each{color:#4a3f00}
+.pack.hot .go{background:var(--ink);color:var(--yl);box-shadow:0 4px 0 #000}.pack.hot .badge{background:var(--ink);color:var(--yl)}
+.incl{list-style:none;padding:0;margin:22px auto 0;max-width:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.incl li{position:relative;padding-left:26px;font-size:15.5px;color:#dfe3ec}.incl li::before{content:"✓";position:absolute;left:4px;color:var(--yl);font-weight:800}
+@media(max-width:560px){.pack{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px}.pack .go{grid-column:1/-1;text-align:center}.pack .cr{width:64px;height:64px}.pack .price{font-size:30px}.incl{grid-template-columns:minmax(0,1fr)}}
 #bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(700px 420px at 10% 20%,rgba(255,212,0,.07),transparent 70%),radial-gradient(800px 500px at 90% 80%,rgba(63,211,255,.06),transparent 70%)}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:50;padding:16px}
@@ -216,7 +230,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <span class="pill">⚡ จ่ายแล้วใช้ได้ทันที ไม่ต้องรอแอดมิน</span>
     <h1>พิมพ์เรื่องที่อยากได้<br><em>หุ่นยนต์ AI</em> <span class="nw">ทำคลิปให้</span></h1>
     <p>คลิปสั้นพากย์ไทย ซับตัวใหญ่ ภาพประกอบสวย พร้อมลง TikTok · Reels · Shorts ไม่ต้องถ่าย ไม่ต้องตัดต่อ ไม่ต้องพากย์เอง</p>
-    <div class="cta"><a class="btn y" href="#plans">ดูแพ็กเกจ เริ่มเลย →</a><a class="btn ghost" href="#work">ดูผลงานจริง</a></div>
+    <div class="cta"><a class="btn y" href="#plans">เริ่มแค่ 19 บาท →</a><a class="btn ghost" href="#work">ดูผลงานจริง</a></div>
     <div class="ticks"><span>พากย์เสียงไทย</span><span>ซับตัวใหญ่</span><span>ดาวน์โหลดได้ทันที</span><span>ใช้เชิงพาณิชย์ได้</span></div>
   </div>
   <div class="stagepic" aria-hidden="true">
@@ -230,7 +244,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <section id="how"><div class="w">
   <div class="sh"><small>ใช้ง่ายแค่ 3 ขั้น</small><h2>จ่ายเสร็จ ใช้งานได้เลย</h2><p>ไม่ต้องรอแอดมินตอบ ไม่ต้องส่งไฟล์ไปมา ทุกอย่างทำในมือถือ</p></div>
   <div class="steps">
-    <div class="step"><div class="em">💳</div><h3>เลือกแพ็กเกจ สแกนจ่าย</h3><p>สแกน QR พร้อมเพย์ แนบสลิป ได้รหัสเข้าใช้ทันที</p></div>
+    <div class="step"><div class="em">💳</div><h3>เติมเครดิต สแกนจ่าย</h3><p>สแกน QR พร้อมเพย์ แนบสลิป ได้รหัสเข้าใช้ทันที</p></div>
     <div class="step"><div class="em">⌨️</div><h3>พิมพ์เรื่องที่อยากได้</h3><p>เช่น "ร้านกาแฟ แนะนำเมนูลาเต้มะพร้าว" แล้วกดส่ง</p></div>
     <div class="step"><div class="em">🎬</div><h3>หุ่นยนต์ทำให้ ดาวน์โหลดเลย</h3><p>ดูหุ่นยนต์ส่วนตัวทำงานสดๆ เสร็จแล้วกดโหลดไปโพสต์ได้เลย</p></div>
   </div>
@@ -251,7 +265,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <li style="--c:#ffd400"><span class="ce">🎬</span><div><b>บรรณาธิการ</b> <em>ตัดต่อ</em><p>ตัดต่อ ใส่เพลง เอฟเฟกต์ และซับ ให้เป็นคลิปแนวตั้งพร้อมโพสต์</p></div></li>
     <li style="--c:#4c8dff"><span class="ce">📦</span><div><b>ผู้ส่งงาน</b> <em>ส่งงาน</em><p>ตรวจคลิปรอบสุดท้าย แล้วส่งเข้าห้องของคุณให้กดดาวน์โหลด</p></div></li>
   </ol>
-  <p class="hint">ซื้อแพ็กเกจแล้ว คุณได้ห้องหุ่นยนต์ส่วนตัว ดูหุ่นยนต์ทำคลิปของคุณสดๆ แบบนี้เลย</p>
+  <p class="hint">เติมเครดิตแล้ว คุณได้ห้องหุ่นยนต์ส่วนตัว ดูหุ่นยนต์ทำคลิปของคุณสดๆ แบบนี้เลย</p>
 </div></section>
 
 <section id="work" class="dark"><div class="w">
@@ -261,23 +275,20 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </div></section>
 
 <section id="plans"><div class="w">
-  <div class="sh"><small>แพ็กเกจ</small><h2>เลือกแพ็กเกจ แล้วเริ่มสั่งได้ทันที</h2><p>จ่ายครั้งเดียว ไม่ผูกมัด ไม่ต่ออายุอัตโนมัติ</p></div>
-  <div class="plans">
-    <div class="plan"><h3>เริ่มต้น</h3><div class="per">ลองใช้ก่อน ไม่เสี่ยง</div><div class="price">39 <small>บาท</small></div><div class="each">ตกคลิปละ 13 บาท</div>
-      <ul><li>คลิปสั้น AI <b>3 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li></ul>
-      <a class="btn k" href="pay.html?plan=start">ซื้อเลย</a></div>
-    <div class="plan hot"><span class="badge">🔥 คุ้มที่สุด</span><h3>ร้านค้า</h3><div class="per">ลงคลิปได้ทุก 2–3 วัน</div><div class="price">199 <small>บาท/เดือน</small></div><div class="each">ตกคลิปละ 17 บาท</div>
-      <ul><li>คลิปสั้น AI <b>12 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
-      <a class="btn y" href="pay.html?plan=shop">ซื้อเลย</a></div>
-    <div class="plan"><h3>โปร</h3><div class="per">ลงคลิปได้ทุกวัน</div><div class="price">399 <small>บาท/เดือน</small></div><div class="each">ตกคลิปละ 13 บาท</div>
-      <ul><li>คลิปสั้น AI <b>30 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b> · <b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
-      <a class="btn k" href="pay.html?plan=pro">ซื้อเลย</a></div>
+  <div class="sh"><small>เติมเครดิต</small><h2>เติมเท่าที่ใช้ เริ่มแค่ 19 บาท</h2><p>1 เครดิต = 1 คลิป · ไม่มีรายเดือน ไม่ผูกมัด เติมเพิ่มเมื่อไหร่ก็ได้</p></div>
+  <div class="packs">
+    <a class="pack" href="pay.html?plan=c1"><div class="cr"><b>1</b><small>เครดิต</small></div><div class="pi"><div class="price">19 <small>บาท</small></div><div class="each">ลองดูก่อน · ตกคลิปละ 19 บาท</div></div><span class="go">เติมเลย →</span></a>
+    <a class="pack" href="pay.html?plan=c3"><div class="cr"><b>3</b><small>เครดิต</small></div><div class="pi"><div class="price">49 <small>บาท</small></div><div class="each">ทดลองหลายสไตล์ · ตกคลิปละ 16 บาท</div></div><span class="go">เติมเลย →</span></a>
+    <a class="pack" href="pay.html?plan=c7"><div class="cr"><b>7</b><small>เครดิต</small></div><div class="pi"><div class="price">99 <small>บาท</small></div><div class="each">ลงคลิปได้ทั้งสัปดาห์ · ตกคลิปละ 14 บาท</div></div><span class="go">เติมเลย →</span></a>
+    <a class="pack hot" href="pay.html?plan=c15"><span class="badge">🔥 คุ้มที่สุด</span><div class="cr"><b>15</b><small>เครดิต</small></div><div class="pi"><div class="price">199 <small>บาท</small></div><div class="each">ลงคลิปวันเว้นวัน · ตกคลิปละ 13 บาท</div></div><span class="go">เติมเลย →</span></a>
+    <a class="pack" href="pay.html?plan=c35"><span class="badge">💎 ถูกสุดต่อคลิป</span><div class="cr"><b>35</b><small>เครดิต</small></div><div class="pi"><div class="price">399 <small>บาท</small></div><div class="each">ลงคลิปทุกวัน · ตกคลิปละ 11 บาท</div></div><span class="go">เติมเลย →</span></a>
   </div>
-  <p class="note">สั่งได้สูงสุดวันละ 3 คลิป · มีรหัสอยู่แล้ว? <a href="app.html">เข้าห้องทำงาน</a></p>
+  <ul class="incl"><li>เลือกได้ <b>18 สไตล์</b></li><li><b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว ดูทำงานสด</li><li>เครดิตใช้ได้ <b>90 วัน</b> เติมเพิ่มแล้วยืดอายุให้ทั้งหมด</li><li>ทำไม่สำเร็จ คืนเครดิตอัตโนมัติ</li></ul>
+  <p class="note">สั่งได้สูงสุดวันละ 3 คลิป · มีรหัสอยู่แล้ว? <a href="app.html">เข้าห้องทำงาน</a> (เติมเครดิตจากเครื่องเดิม ระบบเติมเข้าบัญชีเดิมให้อัตโนมัติ)</p>
 </div></section>
 
 <section style="padding-top:0"><div class="w">
-  <div class="sh"><small>สไตล์คลิป</small><h2>เลือกได้ 18 สไตล์</h2><p>ทุกแพ็กเกจเลือกสไตล์ได้ทุกแบบ เปลี่ยนได้ทุกคลิป เหมาะกับทุกธุรกิจ</p></div>
+  <div class="sh"><small>สไตล์คลิป</small><h2>เลือกได้ 18 สไตล์</h2><p>ทุกเครดิตเลือกสไตล์ได้ทุกแบบ เปลี่ยนได้ทุกคลิป เหมาะกับทุกธุรกิจ</p></div>
   <div class="styles">
     <div class="sty"><div class="ic">💡</div><h3>สาระ ความรู้ น่าทึ่ง</h3><p>รู้หรือไม่ ข้อเท็จจริงชวนว้าว ผูกกับสินค้าของร้าน</p></div>
     <div class="sty"><div class="ic">📜</div><h3>เล่าเรื่อง ที่มา</h3><p>ที่มาร้าน เรื่องราวแบรนด์ ประวัติศาสตร์</p></div>
@@ -329,13 +340,13 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <details><summary>เอาคลิปไปใช้ขายของได้ไหม</summary><p>ได้ครับ ภาพ เพลง และเสียงที่ใช้ เป็นแบบที่อนุญาตให้ใช้เชิงพาณิชย์ หรือสร้างใหม่ด้วย AI</p></details>
   <details><summary>ไม่ถูกใจ แก้ได้ไหม</summary><p>สั่งใหม่ด้วยรายละเอียดที่ชัดขึ้นได้เลย ถ้าหุ่นยนต์ทำไม่สำเร็จ ระบบคืนเครดิตให้อัตโนมัติ</p></details>
   <details><summary>ต้องเตรียมอะไรบ้าง</summary><p>แค่บอกชื่อร้าน สินค้า และเรื่องที่อยากเล่า ยิ่งละเอียด คลิปยิ่งตรงใจ (ไม่ต้องใส่ข้อมูลส่วนตัวหรือข้อมูลลับ)</p></details>
-  <details><summary>เครดิตเหลือ ใช้ต่อเดือนหน้าได้ไหม</summary><p>เครดิตใช้ได้ 30 วันนับจากวันซื้อ ซื้อแพ็กเกจใหม่เมื่อไหร่ ได้เครดิตเพิ่มทันที</p></details>
+  <details><summary>เครดิตมีวันหมดอายุไหม</summary><p>เครดิตใช้ได้ 90 วันนับจากเติมครั้งล่าสุด เติมเพิ่มเมื่อไหร่ เครดิตที่เหลืออยู่ยืดอายุไปด้วยทั้งหมด ไม่มีรายเดือน ไม่ตัดเงินอัตโนมัติ</p></details>
 </div></section>
 
 <section class="final"><div class="w">
   <h2>พร้อมให้หุ่นยนต์ทำคลิปให้หรือยัง?</h2>
-  <p>เริ่มแค่ 39 บาท ได้ 3 คลิป ใช้ได้ทันทีหลังจ่าย</p>
-  <a class="btn k" href="#plans">เลือกแพ็กเกจ →</a>
+  <p>เริ่มแค่ 19 บาท ได้ 1 คลิป ใช้ได้ทันทีหลังจ่าย</p>
+  <a class="btn k" href="#plans">เติมเครดิต →</a>
 </div></section>
 
 <footer><div class="w">© 2026 สมองสะดุ้ง AI Studio · <a href="app.html">เข้าห้องทำงาน</a> · <a href="room.html">ห้องหุ่นยนต์</a> · <a href="pay.html">ชำระเงิน</a> · <a href="../privacy.html">ความเป็นส่วนตัว</a> · <a href="../terms.html">ข้อกำหนด</a></div></footer>
@@ -363,7 +374,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
  const off=()=>ss.get('ss_guide')==='off';
  let L=[],i=0,au=null,playing=false,total=0,done=0,loopT=0,held=false;
  function show(t){$('gtx').textContent=t}
- function next(){if(held)return;if(i>=L.length){playing=false;G.classList.remove('talk');show('สนใจแพ็กเกจไหน กด "ซื้อเลย" ได้ทันทีครับ 😊');$('gpr').style.width='100%';i=0;done=0;loopT=setTimeout(()=>{if(!G.hidden&&!off())next()},5000);return}
+ function next(){if(held)return;if(i>=L.length){playing=false;G.classList.remove('talk');show('เริ่มแค่ 19 บาท กด "เติมเลย" ได้ทันทีครับ 😊');$('gpr').style.width='100%';i=0;done=0;loopT=setTimeout(()=>{if(!G.hidden&&!off())next()},5000);return}
   const l=L[i];show(l.text);au=new Audio(l.f);au.onended=()=>{done+=l.dur;i++;next()};au.ontimeupdate=()=>{$('gpr').style.width=((done+au.currentTime)/total*100)+'%'};
   au.play().then(()=>{playing=true;G.classList.add('talk')}).catch(()=>{playing=false;G.classList.remove('talk');show('แตะที่ฉัน แล้วฟังแนะนำร้านสั้นๆ ได้เลย 🔊')})}
  function start(){if(playing||held||off())return;clearTimeout(loopT);if(au&&i<L.length&&au.currentTime>0&&!au.ended){au.play().then(()=>{playing=true;G.classList.add('talk')}).catch(()=>{})}else next()}

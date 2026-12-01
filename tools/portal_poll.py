@@ -26,7 +26,9 @@ CHARS = {x["k"]: x for x in json.load(open(ROOT / "docs/shop/characters.json", e
 _ACC = "chef|crown|tophat|explorer|helmet|cap|bow|glasses"
 CUSTOM = re.compile(rf"c:(?:[0-9a-f]{{6}}|gold|dark|white):(?:[0-9a-f]{{6}})?:(?:none|(?:{_ACC})(?:\+(?:{_ACC})){{0,2}}):[mf]")
 MAX = int(os.getenv("MAX_JOBS", "3"))
-PLANS = {"start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)}
+# แพ็กเครดิต: key -> (ชื่อ, เครดิต, วันใช้ได้นับจากเติมล่าสุด) · 1 เครดิต = 1 คลิป (คีย์เก่า start/shop/pro ยังรับได้)
+PLANS = {"c1": ("1 เครดิต", 1, 90), "c3": ("3 เครดิต", 3, 90), "c7": ("7 เครดิต", 7, 90), "c15": ("15 เครดิต", 15, 90),
+         "c35": ("35 เครดิต", 35, 90), "start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)}
 DAILY = int(os.getenv("DAILY_LIMIT", "3"))
 
 
@@ -62,13 +64,28 @@ for m in msgs:
     f = ROOT / "customers" / f"{i}.json"
     if req.get("type") == "signup":  # ซื้อแพ็กเกจในหน้าชำระเงิน -> เปิดใช้ทันที (เจ้าของตรวจยอดเงินทีหลัง)
         pl = PLANS.get(req.get("plan"))
-        if pl and not f.exists():
+        if pl and f.exists():  # เติมเครดิตเข้าบัญชีเดิม
+            c = json.loads(f.read_text("utf-8"))
+            if c.get("revoked"):
+                notify.send("⚠️ บัญชีที่ถูกระงับพยายามเติมเครดิต", f"{c['customer']} · ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nตรวจสอบแล้วคืนเงินถ้าจำเป็น", priority=4)
+            else:
+                c["credits"] = c.get("credits", 0) + pl[1]
+                c["expires"] = max(c.get("expires", 0), time.time() + pl[2] * 86400)
+                c.setdefault("topups", []).append({"plan": req["plan"], "credits": pl[1], "amt": req.get("amt"), "ref": req.get("ref"),
+                                                  "time": time.time(), "test": bool(req.get("test"))})
+                f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+                notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"💳 {c['customer']} เติม {pl[0]} แล้ว",
+                            f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}\n"
+                            "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า ให้กดยกเลิกรหัสนี้ (Actions → ยกเลิกลูกค้า)", priority=5, tags="credit_card")
+            STATE.write_text(json.dumps(st))
+            git_save(f"portal: topup {i}")
+        elif pl and not f.exists():
             name = str(req.get("name", "ลูกค้า"))[:60]
             f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": pl[1],
                                      "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": True,
                                      "verified": False, "test": bool(req.get("test")), "clips": [], "queue": []},
                                     ensure_ascii=False, indent=1), "utf-8")
-            notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ เปิดแพ็กเกจ{pl[0]}ให้ {name} แล้ว",
+            notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}",
                         f"รหัส: {req.get('c')}\nยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}\n"
                         "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า ให้กดยกเลิกรหัสนี้ (Actions → ยกเลิกลูกค้า)",
                         priority=5, tags="shopping_bags")
@@ -86,9 +103,9 @@ for m in msgs:
         ch = ""
     q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "time": time.time(), "status": "queued"}
     if c.get("expires", 0) < time.time():
-        q["status"], q["note"] = "rejected", "แพ็กเกจหมดอายุแล้ว"
+        q["status"], q["note"] = "rejected", "เครดิตหมดอายุแล้ว เติมเครดิตเพื่อใช้ต่อ"
     elif c.get("credits", 0) < 1:
-        q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว"
+        q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว เติมเครดิตได้เลย (เริ่ม 19 บาท)"
     elif c.get("revoked"):
         q["status"], q["note"] = "rejected", "บัญชีถูกระงับ กรุณาติดต่อร้าน"
     elif sum(1 for x in c.get("queue", []) if x.get("status") in ("done", "working")
