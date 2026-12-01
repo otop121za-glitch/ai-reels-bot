@@ -120,6 +120,14 @@ footer a{color:#c9cdd8}
 .tv{border-radius:26px;overflow:hidden;border:2px solid #2a3142;box-shadow:0 30px 80px rgba(0,0,0,.45);background:#0a0d14;aspect-ratio:16/10;max-height:620px}
 .tv iframe{width:100%;height:100%;border:0;display:block}
 @media(max-width:640px){.tv{aspect-ratio:4/5}}
+.crew{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;counter-reset:c}
+.crew li{counter-increment:c;display:flex;gap:12px;align-items:flex-start;background:#161b28;border:1.5px solid #262d3f;border-left:5px solid var(--c);border-radius:18px;padding:14px 16px;transition:transform .25s,border-color .25s,background .25s}
+.crew .ce{flex:none;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c) 22%,transparent);display:grid;place-items:center;font-size:22px}
+.crew b{font:700 17px Kanit;color:#fff}.crew b::before{content:counter(c) ". ";color:var(--c)}
+.crew em{font:500 13px Kanit;font-style:normal;color:var(--ink);background:var(--c);border-radius:999px;padding:1px 9px;margin-left:4px;white-space:nowrap}
+.crew p{margin:4px 0 0;font-size:15px;line-height:1.5;color:#b9bfcc}
+.crew li.on{background:#1f2537;border-color:var(--c);transform:translateY(-3px);box-shadow:0 10px 30px color-mix(in srgb,var(--c) 35%,transparent)}
+.crew li.on .ce{animation:bob 1s ease-in-out infinite}
 .roles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
 .roles span{display:inline-flex;align-items:center;gap:7px;background:#1b2030;border-radius:999px;padding:5px 13px;font:500 15px Kanit;color:#dfe3ec}
 .roles i{width:10px;height:10px;border-radius:50%}
@@ -173,12 +181,18 @@ footer a{color:#c9cdd8}
 </div></section>
 
 <section id="team" class="dark"><div class="w">
-  <div class="sh"><small>ทีมหุ่นยนต์</small><h2>ดูหุ่นยนต์ทำงานให้คุณ</h2><p>8 หุ่นยนต์ส่งงานต่อกันเป็นทอดๆ ตั้งแต่หาเรื่อง เขียนบท พากย์ เลือกภาพ จนตัดต่อเสร็จ</p></div>
+  <div class="sh"><small>ทีมหุ่นยนต์</small><h2>ดูหุ่นยนต์ทำงานให้คุณ</h2><p>8 หุ่นยนต์ส่งงานต่อกันเป็นทอดๆ แต่ละตัวมีหน้าที่ของตัวเอง ตัวที่กำลังทำงานจะไฮไลต์ให้ดูด้านล่าง</p></div>
   <div class="tv"><iframe id="teamf" title="ทีมหุ่นยนต์กำลังทำงาน (ตัวอย่าง)" loading="lazy" data-src="room.html?show=1"></iframe></div>
-  <div class="roles">
-    <span><i style="background:#ff6b6b"></i>หาเทรนด์</span><span><i style="background:#3fd3ff"></i>เช็กข้อมูล</span><span><i style="background:#b18cff"></i>เขียนบท</span><span><i style="background:#7ee787"></i>ตรวจคำผิด</span>
-    <span><i style="background:#ffa657"></i>พากย์เสียง</span><span><i style="background:#ff7ad9"></i>เลือกภาพ</span><span><i style="background:#ffd400"></i>ตัดต่อ</span><span><i style="background:#4c8dff"></i>ส่งงาน</span>
-  </div>
+  <ol class="crew" id="crew">
+    <li style="--c:#ff6b6b"><span class="ce">🔎</span><div><b>น้องเทรนด์</b> <em>หาเทรนด์</em><p>ค้นหาเรื่องที่คนกำลังสนใจ แล้วจับคู่กับสินค้าหรือร้านของคุณ</p></div></li>
+    <li style="--c:#3fd3ff"><span class="ce">📚</span><div><b>พี่ค้นคว้า</b> <em>เช็กข้อมูล</em><p>ตรวจข้อเท็จจริงจากหลายแหล่ง ให้คลิปถูกต้อง ไม่มั่ว</p></div></li>
+    <li style="--c:#b18cff"><span class="ce">✍️</span><div><b>นักเขียนบท</b> <em>เขียนบท</em><p>เขียนบทพูดยาวประมาณ 1 นาที เปิดเรื่องให้น่าดู จบแบบชวนซื้อ</p></div></li>
+    <li style="--c:#7ee787"><span class="ce">📝</span><div><b>ครูภาษาไทย</b> <em>ตรวจคำผิด</em><p>พิสูจน์อักษร แก้คำผิด ให้ภาษาอ่านลื่น ฟังเป็นธรรมชาติ</p></div></li>
+    <li style="--c:#ffa657"><span class="ce">🎙️</span><div><b>นักพากย์</b> <em>พากย์เสียง</em><p>พากย์เสียงภาษาไทย ทำซับตัวใหญ่ให้ตรงกับเสียงทุกคำ</p></div></li>
+    <li style="--c:#ff7ad9"><span class="ce">🖼️</span><div><b>ตาเหยี่ยว</b> <em>เลือกภาพ</em><p>ใช้ AI ดูภาพทีละช็อต เลือกภาพที่ตรงกับเรื่องที่สุด</p></div></li>
+    <li style="--c:#ffd400"><span class="ce">🎬</span><div><b>บรรณาธิการ</b> <em>ตัดต่อ</em><p>ตัดต่อ ใส่เพลง เอฟเฟกต์ และซับ ให้เป็นคลิปแนวตั้งพร้อมโพสต์</p></div></li>
+    <li style="--c:#4c8dff"><span class="ce">📦</span><div><b>ผู้ส่งงาน</b> <em>ส่งงาน</em><p>ตรวจคลิปรอบสุดท้าย แล้วส่งเข้าห้องของคุณให้กดดาวน์โหลด</p></div></li>
+  </ol>
   <p class="hint">ซื้อแพ็กเกจแล้ว คุณได้ห้องหุ่นยนต์ส่วนตัว ดูหุ่นยนต์ทำคลิปของคุณสดๆ แบบนี้เลย</p>
 </div></section>
 
@@ -263,6 +277,7 @@ $('reel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function closeOv(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();$('ov').hidden=true}
 $('ovx').onclick=closeOv;$('ov').onclick=e=>{if(e.target.id==='ov')closeOv()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
 {const f=$('teamf');const go=()=>{if(!f.src)f.src=f.dataset.src};if('IntersectionObserver' in window){new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){go();o.disconnect()}},{rootMargin:'300px'}).observe(f)}else go()}
+addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!==$('teamf').contentWindow)return;document.querySelectorAll('#crew li').forEach((li,k)=>li.classList.toggle('on',k===d.i))});
 if(LINE_URL){$('lineBtn').href=LINE_URL;$('lineBtn').hidden=false}
 /* ---- หุ่นยนต์แนะนำร้านด้วยเสียง (เบราว์เซอร์ให้เล่นเสียงหลังผู้ใช้แตะหน้าจอ 1 ครั้ง) ---- */
 (()=>{const G=$('guide'),ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};

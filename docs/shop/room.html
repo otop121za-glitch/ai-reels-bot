@@ -281,7 +281,7 @@ function say(i,t){bots[i].bub=t;bots[i].bubT=performance.now()/1000;bots[i].talk
 const MAP=[['📈🚀',0],['🔎📚',1],['📝↩💭🛠',2],['🔤',3],['🎙',4],['🎞👁🔍',5],['✂🎵🧪✅',6],['📤🎉⏸❌',7]];
 function botOf(line){const m=line.split('] ').pop();for(const[k,i]of MAP)for(const ch of[...k])if(m.startsWith(ch))return i;return Math.max(0,step)}
 function setChip(t){$('chip').textContent=t}
-function go(i){step=i;t0=performance.now()/1000;if(i===0&&demo){L.innerHTML='';topic=(topic+1)%CLIPS.length}
+function go(i){step=i;t0=performance.now()/1000;try{if(window.parent!==window)parent.postMessage({t:'ss-step',i},location.origin)}catch(e){}if(i===0&&demo){L.innerHTML='';topic=(topic+1)%CLIPS.length}
  const t=demo?CLIPS[topic][0]:(title||'หัวข้อใหม่');const text=BOTS[i].say.replace('{t}',t);
  setChip(`${demo?'ตัวอย่าง · ':'สด · '}${i+1}/8 · ${BOTS[i].n} กำลังทำงาน`);$('bar').style.width=((i+1)/8*100)+'%';
  document.querySelectorAll('#bots li').forEach((li,k)=>li.classList.toggle('on',k===i));if(soundOn)handoff();
