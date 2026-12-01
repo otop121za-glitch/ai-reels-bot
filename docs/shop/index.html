@@ -93,10 +93,13 @@ header,footer{position:relative;z-index:1}
 .plan,.step,.sty{transition:border-color .2s}
 .plan:not(.hot) .btn.k{background:var(--yl);color:var(--ink)}
 .note{text-align:center;color:var(--mute);font-size:14.5px;margin-top:22px}
-.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.sty{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;gap:14px;align-items:flex-start}
-.sty .ic{flex:none;width:58px;height:58px;border-radius:18px;background:var(--yl);display:grid;place-items:center;font-size:30px}
-.sty h3{font-size:19px}.sty p{margin:4px 0 0;color:#c9cdd8;font-size:15.5px}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.sty{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px;display:flex;flex-direction:column;gap:4px;position:relative;transition:transform .2s,border-color .2s}
+.sty:hover{transform:translateY(-4px)}
+.sty .ic{width:52px;height:52px;border-radius:16px;background:var(--yl);display:grid;place-items:center;font-size:27px;margin-bottom:8px;box-shadow:0 4px 0 #b38f00}
+.sty h3{font-size:18px;line-height:1.25}.sty p{margin:2px 0 0;color:#c9cdd8;font-size:14.5px;line-height:1.5}
+.sty .vo{margin-top:8px;align-self:flex-start;font:600 12px Prompt,sans-serif;color:#ff9ad5;background:rgba(255,122,217,.12);border-radius:999px;padding:2px 9px}
+@media(max-width:860px){.styles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.sty{padding:14px 12px}.sty h3{font-size:16px}.sty p{font-size:13.5px}.sty .ic{width:44px;height:44px;font-size:23px;border-radius:13px}}
 .more{margin-top:22px;background:#fff;border:2px dashed #d6d0c2;border-radius:24px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
 .more h3{font-size:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -248,24 +251,39 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <div class="sh"><small>แพ็กเกจ</small><h2>เลือกแพ็กเกจ แล้วเริ่มสั่งได้ทันที</h2><p>จ่ายครั้งเดียว ไม่ผูกมัด ไม่ต่ออายุอัตโนมัติ</p></div>
   <div class="plans">
     <div class="plan"><h3>เริ่มต้น</h3><div class="per">ลองใช้ก่อน ไม่เสี่ยง</div><div class="price">990 <small>บาท</small></div><div class="each">ตกคลิปละ 330 บาท</div>
-      <ul><li>คลิปสั้น AI <b>3 คลิป</b></li><li>เลือกได้ 3 สไตล์</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li></ul>
+      <ul><li>คลิปสั้น AI <b>3 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b></li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li></ul>
       <a class="btn k" href="pay.html?plan=start">ซื้อเลย</a></div>
     <div class="plan hot"><span class="badge">🔥 คุ้มที่สุด</span><h3>ร้านค้า</h3><div class="per">ลงคลิปได้ทุก 2–3 วัน</div><div class="price">2,990 <small>บาท/เดือน</small></div><div class="each">ตกคลิปละ 249 บาท</div>
-      <ul><li>คลิปสั้น AI <b>12 คลิป</b></li><li>เลือกได้ 3 สไตล์</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
+      <ul><li>คลิปสั้น AI <b>12 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b></li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
       <a class="btn y" href="pay.html?plan=shop">ซื้อเลย</a></div>
     <div class="plan"><h3>โปร</h3><div class="per">ลงคลิปได้ทุกวัน</div><div class="price">5,900 <small>บาท/เดือน</small></div><div class="each">ตกคลิปละ 197 บาท</div>
-      <ul><li>คลิปสั้น AI <b>30 คลิป</b></li><li>เลือกได้ 3 สไตล์</li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
+      <ul><li>คลิปสั้น AI <b>30 คลิป</b></li><li>เลือกได้ <b>18 สไตล์</b></li><li>ใช้ได้ 30 วัน</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว</li></ul>
       <a class="btn k" href="pay.html?plan=pro">ซื้อเลย</a></div>
   </div>
   <p class="note">สั่งได้สูงสุดวันละ 3 คลิป · มีรหัสอยู่แล้ว? <a href="app.html">เข้าห้องทำงาน</a></p>
 </div></section>
 
 <section style="padding-top:0"><div class="w">
-  <div class="sh"><small>สไตล์คลิป</small><h2>เลือกได้ 3 สไตล์</h2></div>
+  <div class="sh"><small>สไตล์คลิป</small><h2>เลือกได้ 18 สไตล์</h2><p>ทุกแพ็กเกจเลือกสไตล์ได้ทุกแบบ เปลี่ยนได้ทุกคลิป เหมาะกับทุกธุรกิจ</p></div>
   <div class="styles">
-    <div class="sty"><div class="ic">💡</div><div><h3>สาระ ความรู้ น่าทึ่ง</h3><p>รู้หรือไม่ ทริคใช้งาน แนะนำสินค้าแบบให้ความรู้</p></div></div>
-    <div class="sty"><div class="ic">📜</div><div><h3>เล่าเรื่อง ที่มา</h3><p>เล่าที่มาร้าน เรื่องราวแบรนด์ ประวัติศาสตร์ เรื่องลึกลับ</p></div></div>
-    <div class="sty"><div class="ic">🍜</div><div><h3>อาหาร ของกิน</h3><p>แนะนำเมนู ที่มาของอาหาร เหมาะกับร้านอาหารและคาเฟ่</p></div></div>
+    <div class="sty"><div class="ic">💡</div><h3>สาระ ความรู้ น่าทึ่ง</h3><p>รู้หรือไม่ ข้อเท็จจริงชวนว้าว ผูกกับสินค้าของร้าน</p></div>
+    <div class="sty"><div class="ic">📜</div><h3>เล่าเรื่อง ที่มา</h3><p>ที่มาร้าน เรื่องราวแบรนด์ ประวัติศาสตร์</p></div>
+    <div class="sty"><div class="ic">🍜</div><h3>อาหาร ของกิน</h3><p>แนะนำเมนู เล่าความอร่อย ชวนหิว</p></div>
+    <div class="sty"><div class="ic">⭐</div><h3>รีวิวสินค้า</h3><p>จุดเด่น 3 ข้อ ใช้จริงเป็นยังไง</p><span class=vo>🎙️ เสียงผู้หญิง</span></div>
+    <div class="sty"><div class="ic">🔥</div><h3>โปรโมชั่น ขายของ</h3><p>ปังๆ เร่งให้ตัดสินใจ ปิดการขาย</p></div>
+    <div class="sty"><div class="ic">🛠️</div><h3>สอนทำ ทริคเด็ด</h3><p>ทีละขั้น ทำตามได้จริง</p></div>
+    <div class="sty"><div class="ic">🏆</div><h3>จัดอันดับ Top 5</h3><p>5 อันดับ ไล่จากน้อยไปมาก</p></div>
+    <div class="sty"><div class="ic">❓</div><h3>จริงหรือมั่ว</h3><p>ความเชื่อผิดๆ เฉลยให้รู้</p></div>
+    <div class="sty"><div class="ic">👻</div><h3>เรื่องลึกลับ ชวนขนลุก</h3><p>เล่าแบบระทึก ชวนติดตาม</p></div>
+    <div class="sty"><div class="ic">✈️</div><h3>ท่องเที่ยว เที่ยวไหนดี</h3><p>แนะนำที่เที่ยว ที่พัก ร้านเด็ด</p><span class=vo>🎙️ เสียงผู้หญิง</span></div>
+    <div class="sty"><div class="ic">💪</div><h3>แรงบันดาลใจ</h3><p>ปลุกพลัง คำคม เรื่องสู้ชีวิต</p></div>
+    <div class="sty"><div class="ic">💄</div><h3>ความงาม ดูแลตัวเอง</h3><p>สกินแคร์ แต่งหน้า ดูแลผิว</p><span class=vo>🎙️ เสียงผู้หญิง</span></div>
+    <div class="sty"><div class="ic">🥗</div><h3>สุขภาพ ออกกำลังกาย</h3><p>กินดี อยู่ดี ข้อมูลน่ารู้</p></div>
+    <div class="sty"><div class="ic">🐶</div><h3>สัตว์เลี้ยง น่ารัก</h3><p>หมา แมว เกร็ดน่ารู้ เลี้ยงยังไง</p><span class=vo>🎙️ เสียงผู้หญิง</span></div>
+    <div class="sty"><div class="ic">📱</div><h3>เทคโนโลยี แกดเจ็ต</h3><p>แอปเด็ด ทริคมือถือ ของใหม่</p></div>
+    <div class="sty"><div class="ic">💰</div><h3>การเงิน ออมเงิน</h3><p>ทริคเก็บเงิน ใช้เงินฉลาด</p></div>
+    <div class="sty"><div class="ic">🧸</div><h3>นิทาน สำหรับเด็ก</h3><p>เล่าสนุก มีข้อคิด ภาษาง่าย</p><span class=vo>🎙️ เสียงผู้หญิง</span></div>
+    <div class="sty"><div class="ic">😂</div><h3>ตลก ขำๆ</h3><p>มุกเบาๆ ชวนแชร์</p></div>
   </div>
 </div></section>
 

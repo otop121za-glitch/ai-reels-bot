@@ -17,7 +17,8 @@ from tools.customer_add import cid  # noqa: E402
 
 REQ = os.getenv("REQ_TOPIC", "req-7f3c91b2e4d05a68")
 STATE = ROOT / "customers" / "_state.json"
-STYLES = {"sara": "sara", "adeet": "adeet", "kin": "kin"}
+# สไตล์คลิปที่ลูกค้าเลือกได้ (ใช้ไฟล์เดียวกับหน้าเว็บ): base = หุ่นยนต์/หน้าปก, voice = เสียงพากย์, guide = แนวทางเขียนบท
+STYLES = {x["k"]: x for x in json.load(open(ROOT / "docs/shop/styles.json", encoding="utf-8"))}
 MAX = int(os.getenv("MAX_JOBS", "3"))
 PLANS = {"start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)}
 DAILY = int(os.getenv("DAILY_LIMIT", "3"))
@@ -73,7 +74,7 @@ for m in msgs:
         continue
     c = json.loads(f.read_text("utf-8"))
     topic = str(req.get("t", ""))[:600].strip()
-    style = STYLES.get(req.get("s"), "sara")
+    style = req.get("s") if req.get("s") in STYLES else "sara"
     q = {"rid": m["id"], "topic": topic, "style": style, "time": time.time(), "status": "queued"}
     if c.get("expires", 0) < time.time():
         q["status"], q["note"] = "rejected", "แพ็กเกจหมดอายุแล้ว"
@@ -97,10 +98,12 @@ for m in msgs:
     git_save(f"portal: start {i}")
     notify.send(f"🤖 ลูกค้าสั่งคลิป · {c['customer']}", f"{topic[:120]}\nเครดิตเหลือ {c['credits']}", priority=3, tags="robot")
     page = json.load(open(ROOT / "pages.json", encoding="utf-8"))
-    niche = next((p["niche"] for p in page if p["key"] == style), "")
+    sty = STYLES[style]
+    niche = next((p["niche"] for p in page if p["key"] == sty["base"]), "")
+    brief = f"{topic}\n\nสไตล์คลิปที่ลูกค้าเลือก: {sty['name']} — {sty['guide']}"
     n0 = len(c.get("clips", []))
-    env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": topic,
-           "COUNT": "1", "PAGE_KEY": style, "NICHE": niche, "NOTIFY": "0"}
+    env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
+           "COUNT": "1", "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": sty.get("voice") or ""}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = json.loads(f.read_text("utf-8"))
     for x in c["queue"]:
