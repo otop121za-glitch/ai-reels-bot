@@ -40,6 +40,13 @@ def raise_alert(kind: str, page: str, detail: str, run_url: str = ""):
         r = requests.get(f"{API}/repos/{REPO}/issues", headers=_h(), timeout=20,
                          params={"labels": "alert", "state": "open", "per_page": 50})
         same = [i for i in (r.json() if r.status_code == 200 else []) if i.get("title") == title]
+        if not same:
+            try:
+                from . import notify
+                notify.send(f"⚠️ ระบบมีปัญหา · {page}", f"{kind_label(kind)}\n{detail[:200]}",
+                            url=f"https://github.com/{REPO}/issues", priority=4, tags="warning")
+            except Exception:
+                pass
         if same:
             requests.post(f"{API}/repos/{REPO}/issues/{same[0]['number']}/comments", headers=_h(), timeout=20,
                           json={"body": body})

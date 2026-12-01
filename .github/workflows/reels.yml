@@ -111,6 +111,7 @@ jobs:
           FB_PAGE_ID: ${{ matrix.page.page_id }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YTCLIENTSECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           FB_PAGE_TOKEN: ${{ secrets[format('FBPAGETOKEN{0}', matrix.page.secret)] || secrets.FB_PAGE_TOKEN || secrets.FBPAGETOKEN }}
           FB_ENABLED: ${{ vars.FB_ENABLED || 'false' }}
           PAGE_KEY: ${{ matrix.page.key }}
