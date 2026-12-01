@@ -2,12 +2,22 @@
  "id": "546596f3a729d728",
  "customer": "030 ธนาวุฒ",
  "plan": "shop",
- "credits": 12,
- "expires": 1798729035.1483293,
+ "credits": 13,
+ "expires": 1803913036.573735,
  "created": 1796137035.1483305,
  "paid": true,
  "verified": false,
  "test": true,
  "clips": [],
- "queue": []
+ "queue": [],
+ "topups": [
+  {
+   "plan": "c1",
+   "credits": 1,
+   "amt": 19,
+   "ref": "SS261201-2E6N",
+   "time": 1796137036.573739,
+   "test": true
+  }
+ ]
 }
