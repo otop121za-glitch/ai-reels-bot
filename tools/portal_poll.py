@@ -27,9 +27,37 @@ CHARS = {x["k"]: x for x in json.load(open(ROOT / "docs/shop/characters.json", e
 _ACC = "chef|crown|tophat|explorer|helmet|cap|bow|glasses"
 CUSTOM = re.compile(rf"c:(?:[0-9a-f]{{6}}|gold|dark|white):(?:[0-9a-f]{{6}})?:(?:none|(?:{_ACC})(?:\+(?:{_ACC})){{0,2}}):[mf]")
 MAX = int(os.getenv("MAX_JOBS", "3"))
-# แพ็กเครดิต: key -> (ชื่อ, เครดิต, วันใช้ได้นับจากเติมล่าสุด) · 1 เครดิต = 1 คลิป (คีย์เก่า start/shop/pro ยังรับได้)
-PLANS = {"c1": ("1 เครดิต", 1, 90), "c3": ("3 เครดิต", 3, 90), "c7": ("7 เครดิต", 7, 90), "c15": ("15 เครดิต", 15, 90),
-         "c35": ("35 เครดิต", 35, 90), "start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)}
+# แพ็กเครดิต + โปรโมชั่น: อ่านจาก docs/shop/promo.json (ไฟล์เดียวกับหน้าเว็บ) · 1 เครดิต = 1 คลิป · ใช้ได้ 90 วันนับจากเติมล่าสุด
+PROMO = json.load(open(ROOT / "docs/shop/promo.json", encoding="utf-8"))
+PLANS = {x["k"]: (f"{x['c']} เครดิต", x["c"], 90) for x in PROMO["packs"]}
+PLANS.update({"c1": ("1 เครดิต", 1, 90), "c3": ("3 เครดิต", 3, 90), "c7": ("7 เครดิต", 7, 90), "c15": ("15 เครดิต", 15, 90),
+              "c35": ("35 เครดิต", 35, 90), "start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)})
+PRICE = {x["k"]: x["p"] for x in PROMO["packs"]}
+
+
+def bonus(plan: str) -> int:
+    """โบนัสโปรเปิดร้าน (หมดเขตตามวันที่ในไฟล์ ไม่ต่ออายุเอง)"""
+    return int(PROMO.get("bonus", {}).get(plan, 0)) if time.time() < PROMO.get("until", 0) else 0
+
+
+def refcode(i: str) -> str:
+    """รหัสชวนเพื่อน (ไม่เปิดเผย id บัญชีจริง)"""
+    return hashlib.sha256(f"ref:{i}".encode()).hexdigest()[:8]
+
+
+def find_ref(code: str):
+    for g in (ROOT / "customers").glob("*.json"):
+        if g.name.startswith("_"):
+            continue
+        try:
+            x = json.loads(g.read_text("utf-8"))
+        except Exception:
+            continue
+        if refcode(x.get("id", g.stem)) == code:
+            return g, x
+    return None, None
+
+
 DAILY = int(os.getenv("DAILY_LIMIT", "3"))
 
 
@@ -81,26 +109,42 @@ for m in msgs:
             elif c.get("revoked"):
                 notify.send("⚠️ บัญชีที่ถูกระงับพยายามเติมเครดิต", f"{c['customer']} · ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nตรวจสอบแล้วคืนเงินถ้าจำเป็น", priority=4)
             else:
-                c["credits"] = c.get("credits", 0) + pl[1]
+                bn = bonus(req["plan"])
+                again = req["plan"] == "t1" and any(t.get("plan") == "t1" for t in c.get("topups", []))
+                c["credits"] = c.get("credits", 0) + pl[1] + bn
                 c["expires"] = max(c.get("expires", 0), time.time() + pl[2] * 86400)
-                c.setdefault("topups", []).append({"plan": req["plan"], "credits": pl[1], "amt": req.get("amt"), "ref": req.get("ref"),
-                                                  "time": time.time(), "test": bool(req.get("test"))})
+                c.setdefault("topups", []).append({"plan": req["plan"], "credits": pl[1] + bn, "bonus": bn, "amt": req.get("amt"),
+                                                  "ref": req.get("ref"), "time": time.time(), "test": bool(req.get("test"))})
                 f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
-                notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"💳 {c['customer']} เติม {pl[0]} แล้ว",
-                            f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}\n"
+                notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"💳 {c['customer']} เติม {pl[0]}" + (f" +โบนัส {bn}" if bn else "") + " แล้ว",
+                            ("⚠️ ซื้อแพ็กทดลอง 19 บาทซ้ำ\n" if again else "") + f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}\n"
                             "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า ให้กดยกเลิกรหัสนี้ (Actions → ยกเลิกลูกค้า)", priority=5, tags="credit_card")
             STATE.write_text(json.dumps(st))
             git_save(f"portal: topup {i}")
         elif pl and not f.exists():
             name = str(req.get("name", "ลูกค้า"))[:60]
-            f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": pl[1],
+            bn = bonus(req["plan"])
+            # ชวนเพื่อน: เพื่อนซื้อแพ็กแรกตั้งแต่ ref_min บาท -> ได้เครดิตฟรีทั้งคู่ (ครั้งเดียวต่อบัญชีใหม่)
+            rb, rinfo = 0, ""
+            rc = str(req.get("rf") or "")[:8].lower()
+            if re.fullmatch(r"[0-9a-f]{8}", rc) and PRICE.get(req["plan"], 0) >= PROMO.get("ref_min", 179):
+                rf, rx = find_ref(rc)
+                if rx and not rx.get("revoked") and rx.get("id") != i:
+                    rb = int(PROMO.get("ref_bonus", 3))
+                    rx["credits"] = rx.get("credits", 0) + rb
+                    rx["expires"] = max(rx.get("expires", 0), time.time() + 90 * 86400)
+                    rx.setdefault("referrals", []).append({"name": name[:20], "time": time.time(), "bonus": rb, "test": bool(req.get("test"))})
+                    rf.write_text(json.dumps(rx, ensure_ascii=False, indent=1), "utf-8")
+                    rinfo = f"\n🤝 ชวนโดย {rx.get('customer')} (ได้ +{rb} ทั้งคู่)"
+            f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": pl[1] + bn + rb,
                                      "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": True,
                                      "verified": False, "test": bool(req.get("test")), "clips": [], "queue": [],
-                                     "topups": [{"plan": req["plan"], "credits": pl[1], "amt": req.get("amt"), "ref": req.get("ref"),
+                                     "referred_by": rc if rb else "",
+                                     "topups": [{"plan": req["plan"], "credits": pl[1] + bn + rb, "bonus": bn + rb, "amt": req.get("amt"), "ref": req.get("ref"),
                                                  "time": time.time(), "test": bool(req.get("test"))}]},
                                     ensure_ascii=False, indent=1), "utf-8")
-            notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}",
-                        f"รหัส: {req.get('c')}\nยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}\n"
+            notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}" + (f" +โบนัส {bn}" if bn else ""),
+                        f"รหัส: {req.get('c')}\nยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}{rinfo}\n"
                         "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า ให้กดยกเลิกรหัสนี้ (Actions → ยกเลิกลูกค้า)",
                         priority=5, tags="shopping_bags")
             STATE.write_text(json.dumps(st))

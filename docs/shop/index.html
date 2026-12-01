@@ -180,6 +180,12 @@ h1,h2,h3{font-family:Prompt,sans-serif;letter-spacing:-.2px}
 .incl{list-style:none;padding:0;margin:22px auto 0;max-width:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
 .incl li{position:relative;padding-left:26px;font-size:15.5px;color:#dfe3ec}.incl li::before{content:"✓";position:absolute;left:4px;color:var(--yl);font-weight:800}
 @media(max-width:560px){.pack{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px}.pack .go{grid-column:1/-1;text-align:center}.pack .cr{width:64px;height:64px}.pack .price{font-size:30px}.incl{grid-template-columns:minmax(0,1fr)}}
+.promo-box{display:inline-block;margin-top:12px;background:linear-gradient(90deg,#ffd400,#ffb300);color:var(--ink);border-radius:14px;padding:8px 14px;font:600 14.5px Prompt,sans-serif;box-shadow:0 8px 24px rgba(255,212,0,.25)}
+.pack .cr{position:relative}.pack .bn{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ff4d6d;color:#fff;font:800 11px Prompt,sans-serif;border-radius:999px;padding:2px 7px;box-shadow:0 3px 10px rgba(255,77,109,.4)}
+.refbox{display:flex;gap:14px;align-items:flex-start;max-width:760px;margin:22px auto 0;background:var(--card);border:2px dashed rgba(255,212,0,.55);border-radius:22px;padding:16px 18px;backdrop-filter:blur(6px)}
+.refbox .ri{flex:none;width:50px;height:50px;border-radius:16px;background:var(--yl);display:grid;place-items:center;font-size:26px}
+.refbox h3{font:800 19px Prompt,sans-serif}.refbox p{margin:4px 0 0;color:#c9cdd8;font-size:14.5px}
+.topbar{position:relative;z-index:21;background:linear-gradient(90deg,#ffd400,#ffb300);color:var(--ink);text-align:center;font:700 14px Prompt,sans-serif;padding:7px 12px}.topbar a{color:var(--ink)}
 #bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(700px 420px at 10% 20%,rgba(255,212,0,.07),transparent 70%),radial-gradient(800px 500px at 90% 80%,rgba(63,211,255,.06),transparent 70%)}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:50;padding:16px}
@@ -223,6 +229,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </head>
 <body>
 <canvas id="bgfx" aria-hidden="true"></canvas>
+<div class="topbar" data-promo>🎁 โปรเปิดร้าน: เติมเครดิตรับฟรีเพิ่มสูงสุด +15 · ลองแค่ 19 บาท · ถึง 31 ธ.ค. 2569 <a href="#plans">ดูโปร →</a></div>
 <nav><div class="w"><img src="../brand/sara.png" alt=""><b>สมองสะดุ้ง AI Studio</b><a class="btn ghost hide" href="app.html" style="color:#fff">เข้าห้องทำงาน</a><a class="btn y" href="#plans">เริ่มใช้งาน</a></div></nav>
 
 <header class="hero"><div class="w">
@@ -275,15 +282,16 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </div></section>
 
 <section id="plans"><div class="w">
-  <div class="sh"><small>เติมเครดิต</small><h2>เติมเท่าที่ใช้ เริ่มแค่ 19 บาท</h2><p>1 เครดิต = 1 คลิป · ไม่มีรายเดือน ไม่ผูกมัด เติมเพิ่มเมื่อไหร่ก็ได้</p></div>
+  <div class="sh"><small>เติมเครดิต</small><h2>เติมเท่าที่ใช้ เริ่มแค่ 19 บาท</h2><div class="promo-box" data-promo>🎉 <b>โปรเปิดร้าน</b> เติมเครดิตรับฟรีเพิ่มสูงสุด <b>+15 เครดิต</b> · ถึง 31 ธ.ค. 2569 เท่านั้น</div><p>1 เครดิต = 1 คลิป · ไม่มีรายเดือน ไม่ผูกมัด เติมเพิ่มเมื่อไหร่ก็ได้</p></div>
   <div class="packs">
-    <a class="pack" href="pay.html?plan=c1"><div class="cr"><b>1</b><small>เครดิต</small></div><div class="pi"><div class="price">19 <small>บาท</small></div><div class="each">ลองดูก่อน · ตกคลิปละ 19 บาท</div></div><span class="go">เติมเลย →</span></a>
-    <a class="pack" href="pay.html?plan=c3"><div class="cr"><b>3</b><small>เครดิต</small></div><div class="pi"><div class="price">49 <small>บาท</small></div><div class="each">ทดลองหลายสไตล์ · ตกคลิปละ 16 บาท</div></div><span class="go">เติมเลย →</span></a>
-    <a class="pack" href="pay.html?plan=c7"><div class="cr"><b>7</b><small>เครดิต</small></div><div class="pi"><div class="price">99 <small>บาท</small></div><div class="each">ลงคลิปได้ทั้งสัปดาห์ · ตกคลิปละ 14 บาท</div></div><span class="go">เติมเลย →</span></a>
-    <a class="pack hot" href="pay.html?plan=c15"><span class="badge">🔥 คุ้มที่สุด</span><div class="cr"><b>15</b><small>เครดิต</small></div><div class="pi"><div class="price">199 <small>บาท</small></div><div class="each">ลงคลิปวันเว้นวัน · ตกคลิปละ 13 บาท</div></div><span class="go">เติมเลย →</span></a>
-    <a class="pack" href="pay.html?plan=c35"><span class="badge">💎 ถูกสุดต่อคลิป</span><div class="cr"><b>35</b><small>เครดิต</small></div><div class="pi"><div class="price">399 <small>บาท</small></div><div class="each">ลงคลิปทุกวัน · ตกคลิปละ 11 บาท</div></div><span class="go">เติมเลย →</span></a>
+    <a class="pack" data-k="t1" href="pay.html?plan=t1"><span class="badge">👋 ลองก่อน</span><div class="cr"><b>1</b><small>เครดิต</small></div><div class="pi"><div class="price">19 <small>บาท</small></div><div class="each">ทดลอง คนละครั้ง · ตกคลิปละ <span data-per="19" data-pper="19">19</span> บาท</div></div><span class="go">ลองเลย →</span></a>
+    <a class="pack" data-k="c10" href="pay.html?plan=c10"><div class="cr"><b>10</b><small>เครดิต</small><span class="bn" data-promo>🎁 +2 ฟรี</span></div><div class="pi"><div class="price">179 <small>บาท</small></div><div class="each">ร้านเล็ก ลองลงคลิปจริง · ตกคลิปละ <span data-per="18" data-pper="15">15</span> บาท</div></div><span class="go">เติมเลย →</span></a>
+    <a class="pack hot" data-k="c20" href="pay.html?plan=c20"><span class="badge">🔥 ขายดีที่สุด</span><div class="cr"><b>20</b><small>เครดิต</small><span class="bn" data-promo>🎁 +5 ฟรี</span></div><div class="pi"><div class="price">299 <small>บาท</small></div><div class="each">ลงคลิปวันเว้นวัน · ตกคลิปละ <span data-per="15" data-pper="12">12</span> บาท</div></div><span class="go">เติมเลย →</span></a>
+    <a class="pack" data-k="c50" href="pay.html?plan=c50"><span class="badge">💎 ถูกสุดต่อคลิป</span><div class="cr"><b>50</b><small>เครดิต</small><span class="bn" data-promo>🎁 +15 ฟรี</span></div><div class="pi"><div class="price">599 <small>บาท</small></div><div class="each">ลงคลิปทุกวัน · ตกคลิปละ <span data-per="12" data-pper="9">9</span> บาท</div></div><span class="go">เติมเลย →</span></a>
   </div>
   <ul class="incl"><li>เลือกได้ <b>18 สไตล์</b></li><li><b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว ดูทำงานสด</li><li>เครดิตใช้ได้ <b>90 วัน</b> เติมเพิ่มแล้วยืดอายุให้ทั้งหมด</li><li>ทำไม่สำเร็จ คืนเครดิตอัตโนมัติ</li></ul>
+
+  <div class="refbox"><div class="ri">🤝</div><div><h3>ชวนเพื่อน รับฟรีทั้งคู่ 3 เครดิต</h3><p>ส่งลิงก์ชวนเพื่อนจากห้องทำงานของคุณ เมื่อเพื่อนเติมเครดิตครั้งแรกตั้งแต่ 179 บาท คุณและเพื่อนได้ <b>+3 เครดิต</b> ทันที ชวนได้ไม่จำกัด</p></div></div>
   <p class="note">สั่งได้สูงสุดวันละ 3 คลิป · มีรหัสอยู่แล้ว? <a href="app.html">เข้าห้องทำงาน</a> (เติมเครดิตจากเครื่องเดิม ระบบเติมเข้าบัญชีเดิมให้อัตโนมัติ)</p>
 </div></section>
 
@@ -340,12 +348,13 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <details><summary>เอาคลิปไปใช้ขายของได้ไหม</summary><p>ได้ครับ ภาพ เพลง และเสียงที่ใช้ เป็นแบบที่อนุญาตให้ใช้เชิงพาณิชย์ หรือสร้างใหม่ด้วย AI</p></details>
   <details><summary>ไม่ถูกใจ แก้ได้ไหม</summary><p>สั่งใหม่ด้วยรายละเอียดที่ชัดขึ้นได้เลย ถ้าหุ่นยนต์ทำไม่สำเร็จ ระบบคืนเครดิตให้อัตโนมัติ</p></details>
   <details><summary>ต้องเตรียมอะไรบ้าง</summary><p>แค่บอกชื่อร้าน สินค้า และเรื่องที่อยากเล่า ยิ่งละเอียด คลิปยิ่งตรงใจ (ไม่ต้องใส่ข้อมูลส่วนตัวหรือข้อมูลลับ)</p></details>
+  <details><summary>โปรโมชั่นมีอะไรบ้าง</summary><p>โปรเปิดร้าน ถึง 31 ธ.ค. 2569: เติม 10 เครดิตแถม 2 · เติม 20 แถม 5 · เติม 50 แถม 15 · แพ็กทดลอง 19 บาทใช้ได้คนละครั้ง · ชวนเพื่อนได้ฟรีทั้งคู่คนละ 3 เครดิต</p></details>
   <details><summary>เครดิตมีวันหมดอายุไหม</summary><p>เครดิตใช้ได้ 90 วันนับจากเติมครั้งล่าสุด เติมเพิ่มเมื่อไหร่ เครดิตที่เหลืออยู่ยืดอายุไปด้วยทั้งหมด ไม่มีรายเดือน ไม่ตัดเงินอัตโนมัติ</p></details>
 </div></section>
 
 <section class="final"><div class="w">
   <h2>พร้อมให้หุ่นยนต์ทำคลิปให้หรือยัง?</h2>
-  <p>เริ่มแค่ 19 บาท ได้ 1 คลิป ใช้ได้ทันทีหลังจ่าย</p>
+  <p>เริ่มแค่ 19 บาท ได้ 1 คลิป ใช้ได้ทันทีหลังจ่าย<span data-promo> · โปรเปิดร้านแถมเครดิตถึง 31 ธ.ค. 2569</span></p>
   <a class="btn k" href="#plans">เติมเครดิต →</a>
 </div></section>
 
@@ -433,6 +442,11 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
 
 {const el=$('mkdemo');let on=false;const go=()=>{if(on)return;on=true;CharMaker.mount(el,{examples:6,onChange:r=>{try{localStorage.setItem('ss_char_text',r.text)}catch(_){}}})};
  if('IntersectionObserver' in window)new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){go();o.disconnect()}},{rootMargin:'400px'}).observe(el);else go()}
+
+/* โปรโมชั่น: หมดเขตแล้วซ่อนเอง · เก็บรหัสชวนเพื่อนจากลิงก์ ?ref= */
+{const UNTIL=1798736399;if(Date.now()/1000>UNTIL){document.querySelectorAll('[data-promo]').forEach(e=>e.remove());document.querySelectorAll('[data-per]').forEach(e=>e.textContent=e.dataset.per)}
+ const r=new URLSearchParams(location.search).get('ref');if(r&&/^[0-9a-f]{8}$/i.test(r)){try{localStorage.setItem('ss_ref',r.toLowerCase())}catch(_){}}
+ try{if(localStorage.getItem('ss_code')||localStorage.getItem('ss_trial')){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}}catch(_){}}
 </script>
 </body>
 </html>

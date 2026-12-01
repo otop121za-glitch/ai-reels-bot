@@ -47,6 +47,7 @@ input::placeholder,textarea::placeholder{color:#6f768a}
 input:focus,select:focus,textarea:focus{border-color:var(--yl)}
 nav{border-bottom:1px solid #1d2230}
 .acct{margin-top:12px;background:rgba(255,212,0,.1);border:1.5px solid rgba(255,212,0,.5);border-radius:12px;padding:10px 12px;font:600 14.5px Prompt,sans-serif}.acct b{color:var(--yl);letter-spacing:1px}.acct button{all:unset;cursor:pointer;display:block;margin-top:4px;color:var(--mute);font:500 13px Prompt,sans-serif;text-decoration:underline}
+.bon{margin-top:12px;background:linear-gradient(90deg,rgba(255,212,0,.22),rgba(255,212,0,.06));border:1.5px dashed var(--yl);border-radius:12px;padding:10px 12px;font:700 15px Prompt,sans-serif;color:var(--yl)}.bon small{display:block;font:500 12.5px Prompt,sans-serif;color:#c9cdd8}.t1n{margin-top:10px;color:#ffb020;font:600 14px Prompt,sans-serif}
 </style>
 </head>
 <body>
@@ -57,6 +58,8 @@ nav{border-bottom:1px solid #1d2230}
     <h2>ชำระเงิน</h2>
     <div class="ref">เลขที่ออเดอร์ <b id="ref"></b></div>
     <label style="margin-top:14px">เลือกจำนวนเครดิต<select id="item"></select></label>
+    <div class="bon" id="bon" hidden></div>
+    <div class="t1n" id="t1note" hidden>แพ็กทดลอง 19 บาท ใช้ได้คนละครั้ง เลือกแพ็กอื่นได้เลยครับ</div>
     <div class="acct" id="acct" hidden>💳 เติมเข้าบัญชีเดิม <b id="acode"></b> <button type="button" id="anew">ซื้อเป็นบัญชีใหม่แทน</button></div>
     <div class="seg" role="group" aria-label="จำนวนที่ชำระ"><button type="button" id="dep" aria-pressed="true">มัดจำ 50%</button><button type="button" id="full" aria-pressed="false">จ่ายเต็มจำนวน</button></div>
   </div>
@@ -91,8 +94,11 @@ const PROMPTPAY = "";
 const ACCOUNT_NAME = "";
 const ORDERS = "orders-05a7e2c0476859d0";
 const TEST_ID = "0000000000000";   // เลขไม่มีอยู่จริง สแกนแล้วธนาคารจะไม่ให้โอน
-const PLANS={c1:{n:'1 เครดิต (1 คลิป)',p:19,c:1},c3:{n:'3 เครดิต (3 คลิป)',p:49,c:3},c7:{n:'7 เครดิต (7 คลิป)',p:99,c:7},c15:{n:'15 เครดิต (15 คลิป) 🔥 คุ้มสุด',p:199,c:15},c35:{n:'35 เครดิต (35 คลิป)',p:399,c:35}};
-const ITEMS=Object.entries(PLANS).map(([k,v])=>[v.n,v.p,k]);
+const PROMO={"name": "โปรเปิดร้าน", "until": 1798736399, "until_text": "31 ธ.ค. 2569", "bonus": {"c10": 2, "c20": 5, "c50": 15}};
+const PLANS={t1:{n:'1 เครดิต (1 คลิป) · ทดลอง',p:19,c:1},c10:{n:'10 เครดิต (10 คลิป)',p:179,c:10},c20:{n:'20 เครดิต (20 คลิป) 🔥 คุ้มสุด',p:299,c:20},c50:{n:'50 เครดิต (50 คลิป)',p:599,c:50},c1:{n:'1 เครดิต',p:19,c:1},c3:{n:'3 เครดิต',p:49,c:3},c7:{n:'7 เครดิต',p:99,c:7},c15:{n:'15 เครดิต',p:199,c:15},c35:{n:'35 เครดิต',p:399,c:35}};
+const SHOW=['t1','c10','c20','c50'];
+const bonusOf=k=>Date.now()/1000<PROMO.until?(PROMO.bonus[k]||0):0;
+let ITEMS=SHOW.map(k=>[PLANS[k].n,PLANS[k].p,k]);
 const REQ="req-7f3c91b2e4d05a68";
 const KICK="";  // ลิงก์ Google Apps Script (ปุ่มสตาร์ทหุ่นยนต์ทันที) ว่าง = รอรอบปกติทุก 10 นาที
 const kick=()=>{if(KICK)fetch(KICK,{method:"POST",mode:"no-cors",body:"go"}).catch(()=>{})};
@@ -106,8 +112,12 @@ const isPlan=()=>!!ITEMS[+$('item').value][2];
 let OLD='';try{OLD=(q.get('code')||localStorage.getItem('ss_code')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'')}catch(x){}
 if(!/^SS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(OLD))OLD='';
 if(OLD){$('acct').hidden=false;$('acode').textContent=OLD}
+let triedT1=false;try{triedT1=!!(OLD||localStorage.getItem('ss_trial'))}catch(x){}
+function fillItems(){ITEMS=SHOW.filter(k=>!(k==='t1'&&triedT1)).map(k=>[PLANS[k].n,PLANS[k].p,k]);if(q.get('item')&&q.get('amt'))ITEMS.unshift([q.get('item'),+q.get('amt')||0]);$('item').innerHTML=ITEMS.map(([n,p,k],i)=>`<option value="${i}">${n.replace(/[<&]/g,'')} — ${p.toLocaleString()} บาท${bonusOf(k)?` (+${bonusOf(k)} ฟรี)`:''}</option>`).join('')}
+fillItems();if(triedT1&&q.get('plan')==='t1')$('t1note').hidden=false;
 $('anew').onclick=()=>{OLD='';$('acct').hidden=true};
-if(q.get('plan')&&PLANS[q.get('plan')])$('item').value=String(ITEMS.findIndex(x=>x[2]===q.get('plan')));
+if(q.get('plan')&&PLANS[q.get('plan')]&&!ITEMS.some(x=>x[2]===q.get('plan'))&&q.get('plan')!=='t1'){ITEMS.push([PLANS[q.get('plan')].n,PLANS[q.get('plan')].p,q.get('plan')]);$('item').insertAdjacentHTML('beforeend',`<option value="${ITEMS.length-1}">${PLANS[q.get('plan')].n} — ${PLANS[q.get('plan')].p} บาท</option>`)}
+if(q.get('plan')&&ITEMS.some(x=>x[2]===q.get('plan')))$('item').value=String(ITEMS.findIndex(x=>x[2]===q.get('plan')));
 function segVis(){const plan=isPlan();document.querySelector('.seg').hidden=plan||!!q.get('full');if(plan||q.get('full'))deposit=false;else if(!q.get('full'))deposit=document.getElementById('dep').getAttribute('aria-pressed')==='true'}
 /* --- PromptPay EMV QR payload (มาตรฐาน ธปท.) --- */
 const f2=(id,v)=>id+String(v.length).padStart(2,'0')+v;
@@ -116,6 +126,7 @@ function payload(id,amount){id=id.replace(/\D/g,'');const acc=id.length>=13?f2('
  let p=f2('00','01')+f2('01',amount?'12':'11')+f2('29',f2('00','A000000677010111')+acc)+f2('58','TH')+f2('53','764')+(amount?f2('54',amount.toFixed(2)):'')+'6304';return p+crc16(p)}
 const test=!PROMPTPAY;$('testBar').hidden=!test;
 function render(){segVis();const [n,p]=ITEMS[+$('item').value],a=deposit?Math.ceil(p/2):p;
+ {const k=ITEMS[+$('item').value][2],bn=bonusOf(k);$('bon').hidden=!bn;if(bn)$('bon').innerHTML=`🎁 ${PROMO.name}: รับฟรีเพิ่ม +${bn} เครดิต (ได้ทั้งหมด ${PLANS[k].c+bn})<small>ถึง ${PROMO.until_text} เท่านั้น</small>`}
  $('amt').textContent='฿'+a.toLocaleString();$('who').textContent=(test?'บัญชีตัวอย่าง (ทดสอบ)':(ACCOUNT_NAME||'')) +' · '+(isPlan()?'จ่ายแล้วใช้งานได้ทันที':deposit?'มัดจำ 50%':'ชำระเต็มจำนวน');
  const pl=payload(test?TEST_ID:PROMPTPAY,a);$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=0&ecc=M&data='+encodeURIComponent(pl);return {n,a}}
 $('item').onchange=render;
@@ -147,8 +158,8 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('msg'),fd=new FormData(e.
   if(!r1.ok)throw 0;
   await fetch(`https://ntfy.sh/${ORDERS}`,{method:'PUT',body:slipBlob,headers:{'Filename':`slip-${ref}.jpg`,'Title':`Slip ${ref}`,'Priority':'4'}});
   const plan=ITEMS[+$('item').value][2];
-  if(plan){const top=!!OLD,code=OLD||newCode();await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:REQ,priority:1,message:await enc({type:'signup',c:code,plan,name:fd.get('name'),contact:fd.get('contact'),amt:a,ref,test,ts:Date.now()})})});kick();
-   try{localStorage.setItem('ss_code',code);if(top)localStorage.setItem('ss_topup',JSON.stringify({code,add:PLANS[plan].c,t:Date.now()}));else localStorage.setItem('ss_signup',JSON.stringify({code,plan,name:fd.get('name'),credits:PLANS[plan].c,t:Date.now()}))}catch(x){}
+  if(plan){const top=!!OLD,code=OLD||newCode();await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:REQ,priority:1,message:await enc({type:'signup',c:code,plan,rf:(()=>{try{return localStorage.getItem('ss_ref')||''}catch(x){return ''}})(),name:fd.get('name'),contact:fd.get('contact'),amt:a,ref,test,ts:Date.now()})})});kick();
+   try{localStorage.setItem('ss_code',code);if(plan==='t1')localStorage.setItem('ss_trial','1');if(top)localStorage.setItem('ss_topup',JSON.stringify({code,add:PLANS[plan].c+bonusOf(plan),t:Date.now()}));else localStorage.setItem('ss_signup',JSON.stringify({code,plan,name:fd.get('name'),credits:PLANS[plan].c+bonusOf(plan),t:Date.now()}))}catch(x){}
    $('f').hidden=true;$('done').hidden=false;$('code').textContent=code;$('plan').textContent=(top?'เติม ':'')+PLANS[plan].n;if(top)$('doneh').textContent='เติมเครดิตเรียบร้อย ใช้ได้เลย!';return}
   m.style.color='#1f9d55';m.textContent=`✅ แจ้งชำระเงินแล้ว (ออเดอร์ ${ref}) ร้านจะตรวจยอดและติดต่อกลับเร็วที่สุดครับ`;e.target.reset();$('prev').innerHTML='';slipBlob=null}
  catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ';$('send').disabled=false}};

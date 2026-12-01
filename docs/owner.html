@@ -90,7 +90,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let TOK=ls.get('ss_owner_tok')||'',CUST=[],FILTER='all';
-const PRICE={c1:19,c3:49,c7:99,c15:199,c35:399,start:39,shop:199,pro:399};
+const PRICE={t1:19,c10:179,c20:299,c50:599,c1:19,c3:49,c7:99,c15:199,c35:399,start:39,shop:199,pro:399};
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3500)}
 async function gh(path,opt={}){const r=await fetch(API+path,{...opt,headers:{Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})},cache:'no-store'});
  if(r.status===401)throw new Error('โทเคนไม่ถูกต้องหรือหมดอายุ');if(r.status===403||r.status===404&&opt.method)throw new Error('โทเคนไม่มีสิทธิ์ (ต้องมี Contents และ Actions: Read and write)');return r}
@@ -118,7 +118,7 @@ function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue|
  <div class="edit" hidden><label>ชื่อลูกค้า<input name="customer" value="${esc(c.customer)}"></label><label>เครดิต<input name="credits" type="number" min="0" max="999" value="${+c.credits||0}"></label><label>ใช้ได้ถึง<input name="expires" type="date" value="${new Date((c.expires||Date.now()/1000)*1000).toISOString().slice(0,10)}"></label>
   <div class="full"><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn y" data-a="save">💾 บันทึก</button></div></div>
  <details><summary>ประวัติการจ่าย ${tops.length} ครั้ง · งาน ${q.length} รายการ · สมัคร ${dt(c.created)}</summary>
-  <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
+  <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต${t.bonus?` (โบนัส ${t.bonus})`:''} · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
   <ul class="list">${q.slice(0,15).map(x=>`<li>${dt(x.time)} · ${esc(x.status)} · ${esc((x.topic||'').slice(0,60))}${x.note?' · '+esc(x.note):''}</li>`).join('')||'<li>ยังไม่มีงาน</li>'}</ul></details></article>`}
 /* แก้ไฟล์ลูกค้า: อ่านล่าสุด -> แก้ -> บันทึก (ชนกับระบบอัตโนมัติ = ลองใหม่ 1 ครั้ง) */
 async function update(id,fn,msg){for(let k=0;k<2;k++){const {c,sha}=await getFile(id);fn(c);
