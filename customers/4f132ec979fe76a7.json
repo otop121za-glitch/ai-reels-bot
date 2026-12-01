@@ -2,8 +2,8 @@
  "id": "4f132ec979fe76a7",
  "customer": "Top",
  "plan": "t1",
- "credits": 66,
- "expires": 1803924319.948525,
+ "credits": 91,
+ "expires": 1803924322.0829215,
  "created": 1796148317.629771,
  "paid": true,
  "verified": false,
@@ -28,6 +28,15 @@
    "amt": 599,
    "ref": "SS261201-MZ7B",
    "time": 1796148319.9485283,
+   "test": true
+  },
+  {
+   "plan": "c20",
+   "credits": 25,
+   "bonus": 5,
+   "amt": 299,
+   "ref": "SS261201-9S52",
+   "time": 1796148322.0829248,
    "test": true
   }
  ]
