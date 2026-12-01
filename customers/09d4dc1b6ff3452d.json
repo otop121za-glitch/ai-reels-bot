@@ -2,8 +2,8 @@
  "id": "09d4dc1b6ff3452d",
  "customer": "Assas",
  "plan": "c10",
- "credits": 12,
- "expires": 1803924324.0825927,
+ "credits": 77,
+ "expires": 1803924326.1076484,
  "created": 1796148324.0825942,
  "paid": true,
  "verified": false,
@@ -19,6 +19,15 @@
    "amt": 179,
    "ref": "SS261201-VQ6J",
    "time": 1796148324.0825958,
+   "test": true
+  },
+  {
+   "plan": "c50",
+   "credits": 65,
+   "bonus": 15,
+   "amt": 599,
+   "ref": "SS261201-7TE7",
+   "time": 1796148326.1076505,
    "test": true
   }
  ]
