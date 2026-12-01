@@ -9,18 +9,21 @@ SERVER = os.getenv("NTFY_SERVER", "https://ntfy.sh")
 
 
 def send(title: str, message: str, url: str = "", priority: int = 5, tags: str = "", image: str = "") -> bool:
+    """ส่งแบบ JSON (รองรับภาษาไทยทุกช่อง)"""
     if not TOPIC:
         return False
-    headers = {"Title": title.encode("utf-8"), "Priority": str(priority), "Markdown": "no"}
+    body = {"topic": TOPIC, "title": title, "message": message, "priority": priority}
     if tags:
-        headers["Tags"] = tags
+        body["tags"] = [t for t in tags.split(",") if t]
     if url:
-        headers["Click"] = url
-        headers["Actions"] = f"view, เปิดดู, {url}"
+        body["click"] = url
+        body["actions"] = [{"action": "view", "label": "เปิดดู", "url": url}]
     if image:
-        headers["Attach"] = image
+        body["attach"] = image
     try:
-        r = requests.post(f"{SERVER}/{TOPIC}", data=message.encode("utf-8"), headers=headers, timeout=20)
+        r = requests.post(SERVER, json=body, timeout=20)
+        if r.status_code != 200:
+            print(f"[notify] {r.status_code}: {r.text[:200]}", flush=True)
         return r.status_code == 200
     except Exception as e:
         print(f"[notify] ส่งไม่ได้: {e}", flush=True)
