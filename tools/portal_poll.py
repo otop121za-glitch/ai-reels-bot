@@ -1,5 +1,6 @@
 """อ่านคำสั่งจากหน้าลูกค้า (ntfy, เข้ารหัส) -> ทำคลิปให้ลูกค้าที่มีเครดิต -> อัปเดต customers/<id>.json"""
 import base64
+import hashlib
 import json
 import os
 import re
@@ -55,10 +56,19 @@ for m in msgs:
         break
     st["seen"] = (st["seen"] + [m["id"]])[-300:]
     st["since"] = m["id"]
+    # กันส่งข้อความเดิมซ้ำ (replay): จำลายนิ้วมือข้อความ + ไม่รับคำสั่งเก่าเกิน 3 วัน
+    hsh = hashlib.sha256(m.get("message", "").encode()).hexdigest()[:20]
+    if hsh in st.setdefault("h", []):
+        print("⚠️ ข้ามข้อความซ้ำ", flush=True)
+        continue
+    st["h"] = (st["h"] + [hsh])[-2000:]
     try:
         req = decrypt(priv, m.get("message", ""))
     except Exception:
         print("⚠️ ข้ามคำสั่งที่อ่านไม่ได้", flush=True)
+        continue
+    if abs(time.time() - (req.get("ts") or 0) / 1000) > 3 * 86400:
+        print("⚠️ ข้ามคำสั่งที่เก่าเกินไป", flush=True)
         continue
     i = cid(req.get("c", ""))
     f = ROOT / "customers" / f"{i}.json"
@@ -66,7 +76,9 @@ for m in msgs:
         pl = PLANS.get(req.get("plan"))
         if pl and f.exists():  # เติมเครดิตเข้าบัญชีเดิม
             c = json.loads(f.read_text("utf-8"))
-            if c.get("revoked"):
+            if any(t.get("ref") == req.get("ref") for t in c.get("topups", [])):
+                print("⚠️ ออเดอร์นี้เติมไปแล้ว", flush=True)
+            elif c.get("revoked"):
                 notify.send("⚠️ บัญชีที่ถูกระงับพยายามเติมเครดิต", f"{c['customer']} · ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nตรวจสอบแล้วคืนเงินถ้าจำเป็น", priority=4)
             else:
                 c["credits"] = c.get("credits", 0) + pl[1]
@@ -83,7 +95,9 @@ for m in msgs:
             name = str(req.get("name", "ลูกค้า"))[:60]
             f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": pl[1],
                                      "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": True,
-                                     "verified": False, "test": bool(req.get("test")), "clips": [], "queue": []},
+                                     "verified": False, "test": bool(req.get("test")), "clips": [], "queue": [],
+                                     "topups": [{"plan": req["plan"], "credits": pl[1], "amt": req.get("amt"), "ref": req.get("ref"),
+                                                 "time": time.time(), "test": bool(req.get("test"))}]},
                                     ensure_ascii=False, indent=1), "utf-8")
             notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}",
                         f"รหัส: {req.get('c')}\nยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}\n"

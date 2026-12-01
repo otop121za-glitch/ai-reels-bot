@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>หลังร้าน · สมองสะดุ้ง AI Studio</title>
+<link rel="icon" href="brand/sara.png">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* หลังร้าน (เฉพาะเจ้าของ): ดู/ยืนยัน/ระงับ/แก้เครดิตลูกค้า ผ่าน GitHub API ด้วยโทเคนที่เก็บในเครื่องนี้เท่านั้น */
+:root{--ink:#0d0f14;--card:#171b26;--line:#2a3142;--yl:#ffd400;--mute:#aab0bd;--ok:#2fd27a;--bad:#ff5a5a;--warn:#ffb020}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:#fff;font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+h1,h2,h3{font-family:Prompt,sans-serif;margin:0}
+.w{max-width:980px;margin:0 auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:5;background:rgba(13,15,20,.95);border-bottom:1px solid #1d2230;backdrop-filter:blur(8px)}
+nav .w{display:flex;align-items:center;gap:10px;min-height:58px}nav img{width:32px;height:32px;border-radius:50%}
+nav b{font:800 17px Prompt,sans-serif;flex:1}nav a{color:var(--mute);font:600 14px Prompt,sans-serif;text-decoration:none}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font:700 14px Prompt,sans-serif;background:#232a3b;color:#fff;border:1.5px solid #343c50}
+.btn:hover{border-color:var(--yl)}.btn:focus-visible{outline:3px solid var(--yl);outline-offset:2px}
+.btn.y{background:var(--yl);color:var(--ink);border-color:var(--yl)}.btn.r{color:#ffb0b0;border-color:#6b2a2a}.btn.g{color:#9ff0c4;border-color:#1f5b3c}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+input,select{font:16px "IBM Plex Sans Thai",sans-serif;padding:11px 13px;border:1.5px solid #343c50;border-radius:12px;background:#0d0f14;color:#fff;width:100%}
+input:focus{outline:3px solid rgba(255,212,0,.45);border-color:var(--yl)}
+label{display:grid;gap:6px;font:600 14px Prompt,sans-serif}
+.muted{color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpis b{display:block;font:800 26px Prompt,sans-serif;color:var(--yl);line-height:1.1}.kpis small{color:var(--mute);font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bar input{flex:1;min-width:180px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#1b2030;border:1px solid var(--line);font:600 13px Prompt,sans-serif;color:#dfe3ec}
+.tabs button[aria-pressed=true]{background:var(--yl);color:var(--ink);border-color:var(--yl)}
+.cust{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
+.cust.wait{border-left-color:var(--warn)}.cust.ok{border-left-color:var(--ok)}.cust.rev{border-left-color:var(--bad);opacity:.8}
+.cust .top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.cust h3{font-size:19px;flex:1}
+.tag{display:inline-block;font:600 12px Prompt,sans-serif;border-radius:999px;padding:2px 9px;margin:0 4px 4px 0;background:#232a3b;color:#dfe3ec}
+.tag.wait{background:rgba(255,176,32,.15);color:var(--warn)}.tag.ok{background:rgba(47,210,122,.14);color:var(--ok)}.tag.rev{background:rgba(255,90,90,.15);color:var(--bad)}.tag.test{background:rgba(63,211,255,.12);color:#7cd8ff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.stats div{background:#0f131c;border-radius:12px;padding:8px 10px}.stats b{display:block;font:800 18px Prompt,sans-serif}.stats small{color:var(--mute);font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Prompt,sans-serif}
+.list{font-size:13.5px;color:#c9cdd8;margin:6px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;border:1px solid var(--yl);color:#fff;padding:10px 16px;border-radius:12px;font:600 14px Prompt,sans-serif;z-index:20;max-width:90vw}
+.edit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;background:#0f131c;border-radius:14px;padding:12px}
+.edit .full{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:600px){.kpis,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.edit{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav><div class="w"><img src="brand/sara.png" alt=""><b>หลังร้าน</b><a href="index.html?owner=1">ห้องหุ่นยนต์</a><a href="shop/">หน้าร้าน</a></div></nav>
+<main class="w">
+  <section class="card" id="setup" hidden>
+    <h2>🔐 เชื่อมหลังร้านกับ GitHub (ครั้งเดียว)</h2>
+    <p class="muted">หน้านี้แก้ข้อมูลลูกค้าผ่าน GitHub ด้วยโทเคนของคุณ โทเคนเก็บไว้ในเครื่องนี้เท่านั้น ไม่ถูกส่งไปที่อื่นนอกจาก GitHub</p>
+    <ol class="muted">
+      <li>เปิด <a style="color:var(--yl)" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">สร้างโทเคน GitHub</a> · ตั้งชื่อ เช่น <code>owner</code></li>
+      <li>Repository access → <b>Only select repositories</b> → <code>ai-reels-bot</code></li>
+      <li>Permissions → <b>Contents: Read and write</b> และ <b>Actions: Read and write</b></li>
+      <li>กด Generate แล้วคัดลอกมาวางด้านล่าง (ห้ามแคปหน้าจอหรือส่งให้ใคร)</li>
+    </ol>
+    <form id="sf"><label>โทเคน GitHub<input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" required></label>
+      <div class="bar"><button class="btn y" type="submit">เชื่อมต่อ</button><span class="muted" id="smsg" role="status"></span></div></form>
+  </section>
+
+  <section id="main" hidden>
+    <div class="kpis">
+      <div><b id="kc">0</b><small>ลูกค้าทั้งหมด</small></div>
+      <div><b id="kw">0</b><small>รอเช็กเงินเข้า</small></div>
+      <div><b id="kr">฿0</b><small>ยอดขาย (ไม่รวมทดสอบ)</small></div>
+      <div><b id="kq">0</b><small>งานค้าง/กำลังทำ</small></div>
+    </div>
+    <div class="bar">
+      <input id="find" placeholder="ค้นชื่อ หรือวางรหัส SS-XXXX-XXXX" aria-label="ค้นหาลูกค้า">
+      <button class="btn" id="reload">🔄 โหลดใหม่</button>
+      <button class="btn y" id="kick">🤖 สั่งหุ่นยนต์เช็กงานเดี๋ยวนี้</button>
+    </div>
+    <div class="tabs" role="group" aria-label="กรอง"><button data-f="all" aria-pressed="true">ทั้งหมด</button><button data-f="wait" aria-pressed="false">⏳ รอเช็กเงิน</button><button data-f="ok" aria-pressed="false">✅ ยืนยันแล้ว</button><button data-f="rev" aria-pressed="false">⛔ ระงับ</button><button data-f="test" aria-pressed="false">🧪 ทดสอบ</button></div>
+    <div id="list"><p class="muted">กำลังโหลด…</p></div>
+    <p class="muted" style="margin:24px 0">ขั้นตอนทุกครั้งที่มีลูกค้าจ่าย: มือถือแจ้งเตือนพร้อมสลิป → เช็กแอปธนาคาร → เงินเข้า กด <b>✅ เงินเข้าแล้ว</b> · ไม่เข้า กด <b>⛔ ระงับ</b> · <button class="btn" id="logout" style="min-height:30px">ลบโทเคนออกจากเครื่องนี้</button></p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const REPO='otop121za-glitch/ai-reels-bot',API='https://api.github.com/repos/'+REPO;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let TOK=ls.get('ss_owner_tok')||'',CUST=[],FILTER='all';
+const PRICE={c1:19,c3:49,c7:99,c15:199,c35:399,start:39,shop:199,pro:399};
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3500)}
+async function gh(path,opt={}){const r=await fetch(API+path,{...opt,headers:{Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})},cache:'no-store'});
+ if(r.status===401)throw new Error('โทเคนไม่ถูกต้องหรือหมดอายุ');if(r.status===403||r.status===404&&opt.method)throw new Error('โทเคนไม่มีสิทธิ์ (ต้องมี Contents และ Actions: Read and write)');return r}
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
+async function sha16(code){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code.toUpperCase().replace(/\s/g,'')));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
+async function getFile(id){const r=await gh(`/contents/customers/${id}.json`);if(!r.ok)throw new Error('อ่านข้อมูลลูกค้าไม่ได้ ('+r.status+')');const j=await r.json();return {c:JSON.parse(b64d(j.content)),sha:j.sha}}
+async function load(){$('list').innerHTML='<p class="muted">กำลังโหลด…</p>';
+ const r=await gh('/contents/customers');if(!r.ok)throw new Error('โหลดรายชื่อไม่ได้ ('+r.status+')');
+ const files=(await r.json()).filter(f=>/^[0-9a-f]{16}\.json$/.test(f.name));
+ CUST=(await Promise.all(files.map(f=>getFile(f.name.slice(0,16)).then(x=>x.c).catch(()=>null)))).filter(Boolean).sort((a,b)=>(b.created||0)-(a.created||0));render()}
+const st=c=>c.revoked?'rev':c.verified?'ok':'wait';
+const money=c=>(c.topups||[]).reduce((a,t)=>a+(+t.amt||PRICE[t.plan]||0),0)||(PRICE[c.plan]||0);
+const dt=t=>t?new Date(t*1000).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'-';
+function render(){const q=$('find').value.trim().toLowerCase();
+ $('kc').textContent=CUST.filter(c=>!c.test).length;$('kw').textContent=CUST.filter(c=>st(c)==='wait'&&!c.test).length;
+ $('kr').textContent='฿'+CUST.filter(c=>!c.test&&!c.revoked).reduce((a,c)=>a+money(c),0).toLocaleString();
+ $('kq').textContent=CUST.reduce((a,c)=>a+(c.queue||[]).filter(x=>x.status==='working'||x.status==='queued').length,0);
+ const rows=CUST.filter(c=>(FILTER==='all'||(FILTER==='test'?c.test:st(c)===FILTER&&!(FILTER==='wait'&&c.test)))&&(!q||(c.customer||'').toLowerCase().includes(q)||c.id===q||c._hit));
+ $('list').innerHTML=rows.length?rows.map(card).join(''):'<p class="muted">ไม่พบลูกค้า</p>'}
+function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue||[]).slice().reverse();
+ return `<article class="cust ${s}" data-id="${esc(c.id)}"><div class="top"><h3>${esc(c.customer)}</h3><div>${c.test?'<span class="tag test">🧪 ทดสอบ</span>':''}<span class="tag ${s}">${s==='rev'?'⛔ ระงับ':s==='ok'?'✅ เงินเข้าแล้ว':'⏳ รอเช็กเงิน'}</span></div></div>
+ <div class="stats"><div><b>${c.credits??0}</b><small>เครดิตคงเหลือ</small></div><div><b>${(c.clips||[]).length}</b><small>คลิปที่ได้</small></div><div><b>฿${money(c).toLocaleString()}</b><small>จ่ายแล้วทั้งหมด</small></div><div><b>${dt(c.expires)}</b><small>ใช้ได้ถึง</small></div></div>
+ <div class="acts">${s!=='ok'&&!c.revoked?`<button class="btn g" data-a="verify">✅ เงินเข้าแล้ว</button>`:''}${c.revoked?`<button class="btn g" data-a="unrevoke">♻️ เปิดใช้คืน</button>`:`<button class="btn r" data-a="revoke">⛔ ระงับ</button>`}<button class="btn" data-a="edit">✏️ แก้ไข</button></div>
+ <div class="edit" hidden><label>ชื่อลูกค้า<input name="customer" value="${esc(c.customer)}"></label><label>เครดิต<input name="credits" type="number" min="0" max="999" value="${+c.credits||0}"></label><label>ใช้ได้ถึง<input name="expires" type="date" value="${new Date((c.expires||Date.now()/1000)*1000).toISOString().slice(0,10)}"></label>
+  <div class="full"><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn y" data-a="save">💾 บันทึก</button></div></div>
+ <details><summary>ประวัติการจ่าย ${tops.length} ครั้ง · งาน ${q.length} รายการ · สมัคร ${dt(c.created)}</summary>
+  <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
+  <ul class="list">${q.slice(0,15).map(x=>`<li>${dt(x.time)} · ${esc(x.status)} · ${esc((x.topic||'').slice(0,60))}${x.note?' · '+esc(x.note):''}</li>`).join('')||'<li>ยังไม่มีงาน</li>'}</ul></details></article>`}
+/* แก้ไฟล์ลูกค้า: อ่านล่าสุด -> แก้ -> บันทึก (ชนกับระบบอัตโนมัติ = ลองใหม่ 1 ครั้ง) */
+async function update(id,fn,msg){for(let k=0;k<2;k++){const {c,sha}=await getFile(id);fn(c);
+ const r=await gh(`/contents/customers/${id}.json`,{method:'PUT',body:JSON.stringify({message:`owner: ${msg} ${id}`,content:b64e(JSON.stringify(c,null,1)),sha})});
+ if(r.ok){const i=CUST.findIndex(x=>x.id===id);if(i>=0)CUST[i]=c;render();return}if(r.status!==409&&r.status!==422)throw new Error('บันทึกไม่สำเร็จ ('+r.status+')')}throw new Error('ข้อมูลเพิ่งถูกแก้พร้อมกัน ลองอีกครั้ง')}
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const art=b.closest('.cust'),id=art.dataset.id,a=b.dataset.a,c=CUST.find(x=>x.id===id);
+ if(a==='edit'){art.querySelector('.edit').hidden=false;return}if(a==='cancel'){art.querySelector('.edit').hidden=true;return}
+ if(a==='revoke'&&!confirm(`ระงับ "${c.customer}"? ลูกค้าจะสั่งงานไม่ได้ และเครดิตจะเป็น 0 (เปิดคืนได้ภายหลัง)`))return;
+ b.disabled=true;try{
+  if(a==='verify')await update(id,x=>{x.verified=true;x.revoked=false},'verify');
+  if(a==='revoke')await update(id,x=>{x.revoked=true;x._credits_before=x.credits;x.credits=0},'revoke');
+  if(a==='unrevoke')await update(id,x=>{x.revoked=false;if(!x.credits&&x._credits_before)x.credits=x._credits_before;delete x._credits_before},'unrevoke');
+  if(a==='save'){const g=n=>art.querySelector(`[name=${n}]`).value;const name=g('customer').trim().slice(0,60),cr=Math.max(0,Math.min(999,parseInt(g('credits'))||0)),ex=Date.parse(g('expires')+'T23:59:59+07:00')/1000;
+   await update(id,x=>{if(name)x.customer=name;x.credits=cr;if(ex)x.expires=ex},'edit')}
+  toast('✅ บันทึกแล้ว (ลูกค้าเห็นผลภายในประมาณ 1 นาที)')}catch(err){toast('⚠️ '+err.message);b.disabled=false}});
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;FILTER=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+$('find').addEventListener('input',async()=>{const v=$('find').value.trim();CUST.forEach(c=>delete c._hit);if(/^ss-?\w{4}-?\w{4}$/i.test(v)){const id=await sha16(v.toUpperCase().replace(/^SS-?(\w{4})-?(\w{4})$/,'SS-$1-$2'));CUST.forEach(c=>{if(c.id===id)c._hit=true})}render()});
+$('reload').onclick=()=>load().catch(e=>toast('⚠️ '+e.message));
+$('kick').onclick=async()=>{try{const r=await gh('/actions/workflows/portal-poll.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main'})});if(!r.ok)throw new Error('สั่งไม่สำเร็จ ('+r.status+')');toast('🤖 สั่งแล้ว หุ่นยนต์จะเริ่มเช็กงานภายใน 1 นาที')}catch(e){toast('⚠️ '+e.message)}};
+$('logout').onclick=()=>{ls.del('ss_owner_tok');location.reload()};
+$('sf').onsubmit=async e=>{e.preventDefault();TOK=$('tok').value.trim();$('smsg').textContent='กำลังตรวจ…';try{const r=await gh('');if(!r.ok)throw new Error('เข้าถึง repo ไม่ได้ ('+r.status+') ตรวจว่าเลือก repo ai-reels-bot แล้ว');
+ ls.set('ss_owner_tok',TOK);$('tok').value='';start()}catch(err){$('smsg').textContent='⚠️ '+err.message;TOK=''}};
+function start(){$('setup').hidden=true;$('main').hidden=false;load().catch(e=>{toast('⚠️ '+e.message);if(/โทเคน/.test(e.message)){ls.del('ss_owner_tok');$('setup').hidden=false;$('main').hidden=true}})}
+if(TOK)start();else $('setup').hidden=false;
+</script>
+</body>
+</html>

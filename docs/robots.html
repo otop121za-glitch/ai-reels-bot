@@ -314,7 +314,7 @@ function life(now){const dt=Math.min(.05,now-(lastLife||now));lastLife=now;const
      let dur=2.6;if(soundOn&&AC&&VBUF[key]){beeps(2);playVox(key);dur=VBUF[key].duration+.5}else if(soundOn)beeps(6);convo.t=now+dur+.4}}}}}
 /* ---- live status from the real bot (GitHub Issue, label live-status) ---- */
 const OWNER=(()=>{const q=new URLSearchParams(location.search).get('owner');try{if(q==='1')localStorage.setItem('ss_owner','1');if(q==='0')localStorage.removeItem('ss_owner');return localStorage.getItem('ss_owner')==='1'}catch(e){return q==='1'}})();
-if(OWNER)document.body.classList.add('owner');
+if(OWNER){document.body.classList.add('owner');const a=document.createElement('a');a.href='owner.html';a.textContent='🧾 หลังร้าน';a.style.cssText='position:fixed;right:14px;bottom:14px;z-index:60;background:#ffd400;color:#0d0f14;font:700 15px Prompt,Kanit,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.4)';document.body.appendChild(a)}
 const QS=new URLSearchParams(location.search),CLIENT=(QS.get('client')||'').replace(/[^a-f0-9]/g,''),CNAME=QS.get('name')||'';
 if(CLIENT){document.body.classList.add('embed');const h=document.querySelector('.top h1');if(h)h.innerHTML=esc(CNAME||'ห้องทำงานของคุณ')+' · AI Studio<span>หุ่นยนต์ส่วนตัวของคุณ · ขยับตามงานของคุณจริง</span>'}
 const API='https://api.github.com/repos/otop121za-glitch/ai-reels-bot/issues?labels='+(CLIENT?'live-client':'live-status')+'&state=open&per_page=1';
