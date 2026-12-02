@@ -84,7 +84,11 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     # ขั้น 2: หาภาพ + ทำช็อตของแต่ละฉากพร้อมกัน 2 ฉาก (เดิมทำทีละฉาก) -> เร็วขึ้นเกือบเท่าตัว
     # รูปสินค้าจริงของลูกค้า (ถ้าแนบมา): ใส่ในฉากแรก ฉากท้าย และทุก 3 ฉาก (ภาพลอยเด่น + พื้นหลังเบลอ)
     prod = [Path(x) for x in os.getenv("CLIENT_IMAGES", "").split(",") if x and Path(x).exists()]
-    prod_at = {k: prod[x % len(prod)] for x, k in enumerate(sorted({0, n - 1, *range(3, n - 1, 3)}))} if prod else {}
+    if prod and os.getenv("CLIENT_IMAGES_MODE") == "steps":  # ภาพหน้าจอสอนใช้: เรียงตามลำดับ กระจายทั้งคลิป
+        m = min(len(prod), n)
+        prod_at = {round(x * (n - 1) / max(1, m - 1)): prod[x] for x in range(m)}
+    else:
+        prod_at = {k: prod[x % len(prod)] for x, k in enumerate(sorted({0, n - 1, *range(3, n - 1, 3)}))} if prod else {}
 
     def visuals(plan):
         i, s, lens = plan

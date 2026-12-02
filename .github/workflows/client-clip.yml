@@ -27,6 +27,9 @@ on:
       order_id:
         description: "เลขออเดอร์เดิม (เว้นว่าง = สร้างใหม่ · ใส่เลขเดิม = เพิ่มคลิปในออเดอร์นั้น)"
         default: ""
+      images:
+        description: "ภาพประกอบในคลิป (path ใน repo คั่นด้วย , · เช่น ภาพหน้าจอสอนใช้ เรียงตามลำดับ)"
+        default: ""
       own:
         description: "งานของร้านเอง (ใช้โควตาช่องเรา · ไฟล์เต็มไม่มีลายน้ำ · ใส่โลโก้ร้านท้ายคลิป)"
         type: boolean
@@ -65,6 +68,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ inputs.own && secrets.GEMINI_KEY_CHANNELS || secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
           PAID: ${{ inputs.own && '1' || '' }}
+          CLIENT_IMAGES: ${{ inputs.images }}
+          CLIENT_IMAGES_MODE: ${{ inputs.images && 'steps' || '' }}
           BRAND_LOGO: ${{ inputs.own && 'docs/brand/sara.png' || '' }}
           BRAND_NAME: ${{ inputs.own && 'สมองสะดุ้ง AI Studio · เริ่ม 19 บาท' || '' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELSAPIKEY }}
