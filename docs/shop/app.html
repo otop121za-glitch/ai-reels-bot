@@ -160,7 +160,7 @@ async function enc(obj){PUB=PUB||await crypto.subtle.importKey('jwk',await (awai
  const k=await crypto.subtle.encrypt({name:'RSA-OAEP'},PUB,key);const b=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
  return btoa(JSON.stringify({k:b(k),iv:b(iv),d:b(d)}))}
 $('lf').onsubmit=async e=>{e.preventDefault();$('lmsg').style.color='';$('lmsg').textContent='กำลังตรวจรหัส…';try{await login($('code').value)}catch(err){$('lmsg').style.color='var(--bad)';$('lmsg').textContent='รหัสไม่ถูกต้อง ตรวจอีกครั้ง หรือติดต่อร้าน'}};
-$('out').onclick=()=>{store.del('ss_code');location.reload()};
+$('out').onclick=()=>{store.del('ss_code');store.del('ss_signup');store.del('ss_topup');location.href='./#plans'};
 $('of').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),m=$('omsg'),t=f.get('t').trim();if(!t)return;$('ob').disabled=true;m.style.color='';m.textContent='กำลังส่ง…';
  try{const body=await enc({c:CODE,t,s:f.get('s'),m:f.get('m')==='custom'?(CM?CM.get().spec:''):(f.get('m')||''),ts:Date.now()});const r=await fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:REQ,message:body,priority:1})});if(!r.ok)throw 0;kick();const keepM=f.get('m')||'';
   pending.push({topic:t,time:Date.now()});e.target.reset();{const r2=e.target.querySelector(`input[name=m][value="${keepM}"]`);if(r2)r2.checked=true}m.style.color='var(--ok)';m.textContent=KICK?'✅ ส่งแล้ว หุ่นยนต์เริ่มงานภายใน 1–2 นาที ดูได้ในห้องหุ่นยนต์ด้านล่าง':'✅ ส่งแล้ว หุ่นยนต์จะเริ่มงานภายใน 1–2 นาที';render()}

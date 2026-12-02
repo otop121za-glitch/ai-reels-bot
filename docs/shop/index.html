@@ -424,7 +424,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
 /* โปรโมชั่น: หมดเขตแล้วซ่อนเอง · เก็บรหัสชวนเพื่อนจากลิงก์ ?ref= */
 {const UNTIL=1798736399;if(Date.now()/1000>UNTIL){document.querySelectorAll('[data-promo]').forEach(e=>e.remove());document.querySelectorAll('[data-per]').forEach(e=>e.textContent=e.dataset.per)}
  const r=new URLSearchParams(location.search).get('ref');if(r&&/^[0-9a-f]{8}$/i.test(r)){try{localStorage.setItem('ss_ref',r.toLowerCase())}catch(_){}}
- try{if(localStorage.getItem('ss_code')||localStorage.getItem('ss_trial')){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}}catch(_){}}
+ try{if(localStorage.getItem('ss_code')){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}}catch(_){}}
 
 {try{if(localStorage.getItem('ss_code')){const a=document.getElementById('navLogin');a.textContent='👤 ห้องของฉัน'}}catch(_){}}
 
