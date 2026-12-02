@@ -30,6 +30,10 @@ def normalize_cast(cast) -> list[dict]:
     if len(out) < 2:
         out = [{"id": "a", "name": "บอตบอต", "gender": "male", "palette": "white", "accessory": "none"},
                {"id": "b", "name": "หนูนิด", "gender": "female", "palette": "pink", "accessory": "bow"}]
+    # ชื่อตัวละครที่ลูกค้าตั้งเอง (CAST_NAMES="ป้าแดง,น้องมะลิ") แทนชื่อที่ AI ตั้ง
+    import os
+    for c, nm in zip(out, [x.strip()[:14] for x in os.getenv("CAST_NAMES", "").split(",") if x.strip()]):
+        c["name"] = nm
     # เสียง: เพศเดียวกันคนละโทน
     cnt = {"male": 0, "female": 0}
     for c in out:

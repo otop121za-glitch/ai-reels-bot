@@ -169,6 +169,8 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                  "ข้อมูลร้าน/สินค้า/ราคา/โปรโมชั่นที่ลูกค้าให้มาในหัวข้อ ถือเป็นข้อเท็จจริงใช้ได้เลย ไม่ต้องค้นยืนยัน "
                  "แต่ห้ามแต่งตัวเลข ราคา โปร หรือสรรพคุณเพิ่มเองเด็ดขาด")
         state["facts"] += "\n[ข้อมูลจากลูกค้า เชื่อถือได้ ใช้ได้ตามนี้]\n" + (topic or "")
+        if os.getenv("CAST_NAMES"):
+            task += f"\nชื่อตัวละครในคลิป (ลูกค้ากำหนด ใช้ตามนี้ทั้งในบทและ cast): {os.getenv('CAST_NAMES')}"
     messages = [{"role": "user", "content": task}]
     log(f"🚀 เริ่มงาน — {task.replace(chr(10), ' | ')}")
 
