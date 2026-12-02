@@ -19,6 +19,16 @@
    "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-1.jpg",
    "enc": null,
    "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-1-e51eeb43.mp4"
+  },
+  {
+   "n": 2,
+   "title": "ออเดอร์ลึกลับตอนเที่ยงคืน",
+   "duration": 53.6,
+   "time": 1796188707.7614636,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-2-678e7bba.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-2.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-2-678e7bba.mp4"
   }
  ],
  "queue": [
@@ -32,12 +42,11 @@
   },
   {
    "rid": "iBIbmPgOVIqO",
-   "topic": "ร้านอาหาร",
    "style": "mystery",
    "char": "c:9b5cff:ffd400:crown:f",
    "voice": "m",
    "time": 1796188413.840973,
-   "status": "working"
+   "status": "done"
   }
  ],
  "referred_by": "",
@@ -54,11 +63,11 @@
  ],
  "revoked": false,
  "enc": {
-  "iv": "pvL4hEyAsOwTgm8d",
-  "d": "Asx8Lnv6b2Dt56DL6qfRtjMG9E3XhTpBaLWOJA1b5nVpntdA6XzObF41f8YiTGlUSdKmf4G4o+qSh7wfslFRJp0TBwSMl9qvBvRyAuwCWBoX515fhi1I2+es9cXrMLbUd9AwFJk/3HePhATJAJDrkRR3fD3VCAs="
+  "iv": "i4+bbNWea4SnT/NU",
+  "d": "dq7WIYidhIimynjAKRq2zUO4VKv8GBxuvMHPLdWGhXdZhvMrQNvmraidbAlHSlT0pNBWvL5jAaQW4e3N0XRFT9Hc8194Qqz1aBi7p/ADzRBxY5rCbKnPmVQ+AA0p/tTFjoU+85RI/cXzR6QYJbEHb01fAUvTBycljxS1vQhzWSSzxBOMbsy3VkfWT7nYMnzoBQUJvuAhuX3DWPd14dBXRWjBXYGScQ=="
  },
  "ko": {
-  "iv": "m3Igb/245f7ieXA5",
-  "d": "0pmuzaIzqFU9gNLnLOeoDqlVpKquoIy4+8xer/L3B++YCnuxV53+779h4uAHsGTj"
+  "iv": "9opOapuZRFUOXKWD",
+  "d": "k03Cq1yfQFulkDpBccC/o6eUsis+txxvGzLFj65Sy88D5YmfSeX/a7yQ+ds7LTsl"
  }
 }
