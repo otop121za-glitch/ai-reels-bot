@@ -31,6 +31,16 @@ label{display:grid;gap:6px;font:600 14px Prompt,sans-serif}
 .quota .big span{font-weight:700}.quota p{margin:6px 0 0}.qbars{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
 .qbars li{font-size:13px}.qbars i{display:block;height:6px;border-radius:4px;background:#2a3142;margin-top:3px;overflow:hidden}.qbars i u{display:block;height:100%;background:var(--yl)}
 .qbars li.full i u{background:#ff5d5d}
+.sales{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.sales h2{font:800 18px Prompt,sans-serif;margin:0 0 10px}.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tiles div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.tiles b{display:block;font:800 20px Prompt,sans-serif}.tiles small{color:var(--mute);font-size:12px}
+.bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line);padding-top:18px}
+.bars button{flex:1;min-width:0;height:100%;background:none;border:0;padding:0;display:flex;align-items:flex-end;cursor:default}
+.bars button i{display:block;width:100%;background:#b38f00;border-radius:4px 4px 0 0;min-height:0}.bars button:hover i,.bars button:focus-visible i{background:var(--yl)}
+.bars button[data-zero] i{height:2px!important;background:var(--line);border-radius:1px}
+.xl{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
+.tip{position:absolute;pointer-events:none;background:#0d0f14;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%)}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .kpis div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .kpis b{display:block;font:800 26px Prompt,sans-serif;color:var(--yl);line-height:1.1}.kpis small{color:var(--mute);font-size:13px}
@@ -87,6 +97,11 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
       <details><summary class="muted">ดูโควตาแต่ละรุ่น AI</summary><ul class="qbars" id="qbars"></ul>
       <p class="muted" style="font-size:13px">ระบบเรียนรู้เพดานจริงเองทุกครั้งที่รุ่นไหนโควตาหมด · ตัวที่ยังไม่รู้เพดานใช้ค่าประมาณ <input id="qdef" type="number" min="5" max="2000" style="width:70px"> ครั้ง/วัน</p></details>
     </section>
+    <section class="sales" id="sales" aria-labelledby="salesh"><h2 id="salesh">📈 ยอดขาย 14 วันล่าสุด</h2>
+      <div class="tiles"><div><b id="s1">฿0</b><small>วันนี้</small></div><div><b id="s7">฿0</b><small>7 วันล่าสุด</small></div><div><b id="sr">—</b><small>คะแนนคลิปเฉลี่ย</small></div><div><b id="sf">0</b><small>คลิปที่ลูกค้าขอแก้</small></div></div>
+      <div class="bars" id="bars" role="img" aria-label="กราฟยอดขายรายวัน"></div><div class="xl" id="xl"></div>
+      <details><summary class="muted">ดูเป็นตาราง</summary><table class="muted" id="stab" style="width:100%;font-size:13px"></table></details>
+    </section>
     <div class="bar">
       <input id="find" placeholder="ค้นชื่อ หรือวางรหัส SS-XXXX-XXXX" aria-label="ค้นหาลูกค้า">
       <button class="btn" id="reload">🔄 โหลดใหม่</button>
@@ -138,7 +153,7 @@ async function load(){$('list').innerHTML='<p class="muted">กำลังโ�
 const st=c=>c.revoked?'rev':c.verified?'ok':'wait';
 const money=c=>(c.topups||[]).reduce((a,t)=>a+(+t.amt||PRICE[t.plan]||0),0)||(PRICE[c.plan]||0);
 const dt=t=>t?new Date(t*1000).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'-';
-function render(){const q=$('find').value.trim().toLowerCase();
+function render(){try{sales()}catch(e){}const q=$('find').value.trim().toLowerCase();
  $('kc').textContent=CUST.filter(c=>!c.test).length;$('kw').textContent=CUST.filter(c=>st(c)==='wait'&&!c.test).length;
  $('kr').textContent='฿'+CUST.filter(c=>!c.test&&!c.revoked).reduce((a,c)=>a+money(c),0).toLocaleString();
  $('kq').textContent=CUST.reduce((a,c)=>a+(c.queue||[]).filter(x=>x.status==='working'||x.status==='queued').length,0);
@@ -152,6 +167,7 @@ function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue|
   <div class="full"><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn y" data-a="save">💾 บันทึก</button></div></div>
  <details><summary>ประวัติการจ่าย ${tops.length} ครั้ง · งาน ${q.length} รายการ · สมัคร ${dt(c.created)}</summary>
   <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต${t.bonus?` (โบนัส ${t.bonus})`:''} · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}${t.slip?(t.slip.ok?' · ✅ สลิปผ่าน':t.slip.ok===false?' · ❌ '+esc(t.slip.why):' · ⚠️ '+esc(t.slip.why)):''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
+  <ul class="list">${(c.clips||[]).slice().reverse().slice(0,10).map(x=>`<li>🎬 ${esc(x.title||'')}${x.rate?' · '+'⭐'.repeat(x.rate):''}${x.fixof?' · ✏️ ฉบับแก้':''}</li>`).join('')}</ul>
   <ul class="list">${q.slice(0,15).map(x=>`<li>${dt(x.time)} · ${esc(x.status)} · ${esc((x.topic||'').slice(0,60))}${x.note?' · '+esc(x.note):''}</li>`).join('')||'<li>ยังไม่มีงาน</li>'}</ul></details></article>`}
 
 /* โควตา AI วันนี้ -> ทำคลิปได้อีกกี่คลิป (อ่าน docs/quota/<วันที่แปซิฟิก>/ ที่แต่ละรอบบันทึกไว้ · โควตารีเซ็ตเที่ยงคืนเวลาแปซิฟิก) */
@@ -183,6 +199,21 @@ async function quota(){try{
  $('qsub').innerHTML=`ลูกค้าสั่งได้อีก ~<b>${cust}</b> คลิป (เผื่อคลิปช่องเราที่ตั้งเวลาไว้อีก ${own} คลิปแล้ว) · วันนี้ทำไปแล้ว ${done} คลิป · คลิปละใช้ AI ~${per} ครั้ง<br>โควตารีเซ็ต ${reset.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',weekday:'short',hour:'2-digit',minute:'2-digit'})} น.`;
 }catch(e){$('qn').textContent='—';$('qsub').textContent='คำนวณโควตาไม่ได้: '+e.message}}
 $('qdef').addEventListener('change',()=>{ls.set('ss_qdef',Math.max(5,+$('qdef').value||20));quota()});
+
+/* สถิติร้าน: ยอดขายรายวัน (เวลาไทย, ไม่รวมบัญชีทดสอบ) + คะแนนคลิป + จำนวนขอแก้ */
+const bkk=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date(t));
+function sales(){const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e5)),sum=Object.fromEntries(days.map(d=>[d,{a:0,n:0}]));
+ CUST.filter(c=>!c.test).forEach(c=>(c.topups||[]).forEach(t=>{if(t.test||!t.credits)return;const d=bkk(t.time*1000);if(sum[d]){sum[d].a+=+t.amt||PRICE[t.plan]||0;sum[d].n++}}));
+ const v=days.map(d=>sum[d].a),mx=Math.max(1,...v),th=d=>new Date(d+'T12:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+ $('s1').textContent='฿'+v[13].toLocaleString();$('s7').textContent='฿'+v.slice(7).reduce((a,b)=>a+b,0).toLocaleString();
+ const rs=CUST.filter(c=>!c.test).flatMap(c=>(c.clips||[]).map(x=>x.rate).filter(Boolean));$('sr').textContent=rs.length?'⭐ '+(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1)+` (${rs.length})`:'—';
+ $('sf').textContent=CUST.reduce((a,c)=>a+(c.clips||[]).filter(x=>x.fixof).length,0);
+ $('bars').innerHTML=days.map((d,i)=>`<button type="button" data-i="${i}" ${v[i]?'':'data-zero'} aria-label="${th(d)} ฿${v[i].toLocaleString()} (${sum[d].n} รายการ)"><i style="height:${v[i]/mx*100}%"></i></button>`).join('')+'<div class="tip" id="btip" hidden></div>';
+ $('xl').innerHTML=`<span>${th(days[0])}</span><span>${th(days[7])}</span><span>วันนี้</span>`;
+ $('stab').innerHTML='<tr><th align="left">วันที่</th><th align="right">ยอดขาย</th><th align="right">รายการ</th></tr>'+days.slice().reverse().map(d=>`<tr><td>${th(d)}</td><td align="right">฿${sum[d].a.toLocaleString()}</td><td align="right">${sum[d].n}</td></tr>`).join('')}
+$('bars').addEventListener('pointerover',e=>{const b=e.target.closest('button');const t=$('btip');if(!b||!t)return;t.textContent=b.getAttribute('aria-label');t.hidden=false;
+ const r=b.getBoundingClientRect(),p=$('bars').getBoundingClientRect(),i=b.querySelector('i').getBoundingClientRect();t.style.left=Math.min(p.width-60,Math.max(60,r.left-p.left+r.width/2))+'px';t.style.top=(i.top-p.top-4)+'px'});
+$('bars').addEventListener('pointerleave',()=>{const t=$('btip');if(t)t.hidden=true});
 /* แก้ไฟล์ลูกค้า: อ่านล่าสุด -> แก้ -> บันทึก (ชนกับระบบอัตโนมัติ = ลองใหม่ 1 ครั้ง) */
 async function update(id,fn,msg){for(let k=0;k<2;k++){const {c,sha}=await getFile(id);fn(c);
  const r=await gh(`/contents/customers/${id}.json`,{method:'PUT',body:JSON.stringify({message:`owner: ${msg} ${id}`,content:b64e(JSON.stringify(await toFile(c),null,1)),sha})});

@@ -40,8 +40,12 @@ def mk() -> bytes | None:
     return _MK["k"]
 
 
+def norm(code: str) -> str:
+    return str(code or "").strip().upper().replace(" ", "")
+
+
 def code_key(code: str) -> bytes:
-    return hashlib.sha256(("ss-cust:" + code.strip().upper().replace(" ", "")).encode()).digest()
+    return hashlib.sha256(("ss-cust:" + norm(code)).encode()).digest()
 
 
 def _wrap(key: bytes, data: bytes) -> dict:

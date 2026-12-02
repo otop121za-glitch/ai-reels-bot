@@ -82,10 +82,26 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         t += dur
 
     # ขั้น 2: หาภาพ + ทำช็อตของแต่ละฉากพร้อมกัน 2 ฉาก (เดิมทำทีละฉาก) -> เร็วขึ้นเกือบเท่าตัว
+    # รูปสินค้าจริงของลูกค้า (ถ้าแนบมา): ใส่ในฉากแรก ฉากท้าย และทุก 3 ฉาก (ภาพลอยเด่น + พื้นหลังเบลอ)
+    prod = [Path(x) for x in os.getenv("CLIENT_IMAGES", "").split(",") if x and Path(x).exists()]
+    prod_at = {k: prod[x % len(prod)] for x, k in enumerate(sorted({0, n - 1, *range(3, n - 1, 3)}))} if prod else {}
+
     def visuals(plan):
         i, s, lens = plan
+        if i in prod_at:
+            _log(job, f"🛍️ ฉาก {i + 1}: ใช้รูปสินค้าของลูกค้า")
+            shot0 = work / f"shot{i}_p.mp4"
+            editor.art_shot(prod_at[i], lens[0], i % 4, shot0)
+            if len(lens) == 1:
+                out = work / f"s{i}.mp4"
+                editor.concat([shot0], out, work, f"scene{i}")
+                editor.fit_length(out, sum(lens), work)
+                return out, prod_at[i]
+            lens = lens[1:]
+        else:
+            shot0 = None
         kws = [k.strip() for k in str(s.get("keywords") or sc.get("title", "nature")).split(",") if k.strip()]
-        parts, first = [], None
+        parts, first = ([shot0], prod_at[i]) if shot0 else ([], None)
         for j, ln in enumerate(lens):
             shot = work / f"shot{i}_{j}.mp4"
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่

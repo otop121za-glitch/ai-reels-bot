@@ -108,7 +108,7 @@ for m in msgs:
         st["h"] = (st["h"] + [hsh])[-2000:]
         print("⚠️ ข้ามคำสั่งที่อ่านไม่ได้", flush=True)
         continue
-    if ACCOUNTS_ONLY and req.get("type") not in ("signup", "key"):
+    if ACCOUNTS_ONLY and req.get("type") not in ("signup", "key", "rate"):
         continue  # รอบเร็ว: เปิดบัญชี/เพิ่มเครดิตก่อน งานทำคลิปรอรอบหลัก
     st["h"] = (st["h"] + [hsh])[-2000:]
     if abs(time.time() - (req.get("ts") or 0) / 1000) > 3 * 86400:
@@ -199,16 +199,44 @@ for m in msgs:
         print("⚠️ รหัสไม่ถูกต้อง", flush=True)
         continue
     c = CS.load(f)
-    topic = str(req.get("t", ""))[:600].strip()
+    if req.get("type") == "rate":  # ลูกค้าให้ดาวคลิป 1-5
+        n, r = int(req.get("n") or 0), int(req.get("r") or 0)
+        cl = next((x for x in c.get("clips", []) if x.get("n") == n), None)
+        if cl and 1 <= r <= 5:
+            cl["rate"] = r
+            CS.save(f, c, req.get("c"))
+            STATE.write_text(json.dumps(st))
+            git_save(f"portal: rate {i}")
+            if r <= 3:
+                notify.send(f"{'⭐' * r} ลูกค้าให้ {r} ดาว · {c['customer']}", f"คลิป: {cl.get('title', '')}\nลองดูว่าควรปรับอะไร", priority=3, tags="star")
+        continue
+    FREE = 0
+    if req.get("type") == "fix":  # ขอแก้คลิปฟรี 1 ครั้งต่อคลิป ภายใน 48 ชม.
+        n = int(req.get("n") or 0)
+        cl = next((x for x in c.get("clips", []) if x.get("n") == n), None)
+        src = next((x for x in c.get("queue", []) if x.get("clip") == n), None) or (next(
+            (x for x in reversed(c.get("queue", [])) if x.get("status") == "done" and x.get("time", 0) <= cl.get("time", 0)), None) if cl else None)
+        if not cl or cl.get("rev") or cl.get("fixof") or time.time() - cl.get("time", 0) > 2 * 86400 or not src:
+            c["queue"] = c.get("queue", []) + [{"rid": m["id"], "topic": f"ขอแก้คลิปที่ {n}", "time": time.time(), "status": "rejected",
+                                                "note": "ขอแก้ได้ฟรี 1 ครั้งต่อคลิป ภายใน 48 ชั่วโมงหลังได้คลิป"}]
+            CS.save(f, c, req.get("c"))
+            continue
+        note = str(req.get("note", ""))[:300].strip()
+        req = {**req, "t": f"{src.get('topic', '')}\n\n[ลูกค้าขอแก้ไขคลิปเดิม \"{cl.get('title', '')}\"]: {note}",
+               "s": src.get("style"), "m": src.get("char"), "v": src.get("voice")}
+        cl["rev"] = True
+        FREE = n
+    topic = str(req.get("t", ""))[:900].strip()
     style = req.get("s") if req.get("s") in STYLES else "sara"
     ch = str(req.get("m") or "")[:80]
     if ch not in CHARS and not CUSTOM.fullmatch(ch):
         ch = ""
     vg = req.get("v") if req.get("v") in ("m", "f") else ""
-    q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "voice": vg, "time": time.time(), "status": "queued"}
+    q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "voice": vg, "time": time.time(), "status": "queued",
+         **({"fix": FREE} if FREE else {})}
     if c.get("expires", 0) < time.time():
         q["status"], q["note"] = "rejected", "เครดิตหมดอายุแล้ว เพิ่มเครดิตเพื่อใช้ต่อ"
-    elif c.get("credits", 0) < 1:
+    elif not FREE and c.get("credits", 0) < 1:
         q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว เพิ่มเครดิตได้เลย (เริ่ม 19 บาท)"
     elif c.get("revoked"):
         q["status"], q["note"] = "rejected", "บัญชีถูกระงับ กรุณาติดต่อร้าน"
@@ -222,29 +250,66 @@ for m in msgs:
         CS.save(f, c, req.get("c"))
         continue
     q["status"] = "working"
-    c["credits"] -= 1
+    if not FREE:
+        c["credits"] -= 1
     CS.save(f, c, req.get("c"))
     STATE.write_text(json.dumps(st))
     git_save(f"portal: start {i}")
-    notify.send(f"🤖 ลูกค้าสั่งคลิป · {c['customer']}", f"{topic[:120]}\nเครดิตเหลือ {c['credits']}", priority=3, tags="robot")
+    notify.send(("✏️ ลูกค้าขอแก้คลิป · " if FREE else "🤖 ลูกค้าสั่งคลิป · ") + c["customer"], f"{topic[:120]}\nเครดิตเหลือ {c['credits']}", priority=3, tags="robot")
     page = json.load(open(ROOT / "pages.json", encoding="utf-8"))
     sty = STYLES[style]
     niche = next((p["niche"] for p in page if p["key"] == sty["base"]), "")
     brief = f"{topic}\n\nสไตล์คลิปที่ลูกค้าเลือก: {sty['name']} — {sty['guide']}"
+    # รูปสินค้าที่ลูกค้าแนบ (สูงสุด 3) -> เก็บชั่วคราวในเครื่องหุ่นยนต์เท่านั้น ไม่ขึ้น repo
+    imgs = []
+    for k, b in enumerate((req.get("img") or [])[:3]):
+        try:
+            raw = base64.b64decode(b)
+            if len(raw) < 3_000_000 and raw[:3] in (b"\xff\xd8\xff", b"\x89PN"):
+                ext = "png" if raw[:3] == b"\x89PN" else "jpg"
+                p_ = ROOT / "output" / "cimg" / q["rid"] / f"{k}.{ext}"
+                p_.parent.mkdir(parents=True, exist_ok=True)
+                p_.write_bytes(raw)
+                imgs.append(str(p_))
+        except Exception:
+            pass
+    if imgs:
+        brief += (f"\n\nลูกค้าแนบรูปสินค้าจริง {len(imgs)} รูป ระบบจะแทรกในฉากแรก ฉากสุดท้าย และทุก 3 ฉาก "
+                  "ให้บทในฉากเหล่านั้นพูดถึงตัวสินค้าโดยตรง")
     n0 = len(c.get("clips", []))
     env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
            "COUNT": "1", "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
-           "CHARACTER": ch}
+           "CHARACTER": ch, "CLIENT_IMAGES": ",".join(imgs)}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = CS.load(f)
     for x in c["queue"]:
         if x["rid"] == q["rid"]:
             x["status"] = "done" if ok and len(c["clips"]) > n0 else "failed"
-            if x["status"] == "failed":
+            if x["status"] == "done":
+                x["clip"] = c["clips"][-1].get("n")
+                if x.get("fix"):
+                    c["clips"][-1]["fixof"] = x["fix"]
+            elif x.get("fix"):  # แก้ไม่สำเร็จ -> คืนสิทธิ์ขอแก้
+                x["note"] = "แก้คลิปไม่สำเร็จ คืนสิทธิ์ขอแก้ให้แล้ว ลองใหม่ได้"
+                for cl in c["clips"]:
+                    if cl.get("n") == x["fix"]:
+                        cl["rev"] = False
+            else:
                 x["note"] = "ทำไม่สำเร็จ คืนเครดิตให้แล้ว ลองสั่งใหม่ได้"
                 c["credits"] += 1
     CS.save(f, c, req.get("c"))
+    git_save(f"portal: done {i}")  # บันทึกก่อน แล้วค่อยแจ้งลูกค้า (เปิดห้องมาจะเห็นคลิปทันที)
+    st_done = next((x["status"] for x in c["queue"] if x["rid"] == q["rid"]), "failed")
+    try:  # แจ้งเตือนเข้ามือถือลูกค้า (ถ้าลูกค้ากดรับแจ้งเตือนผ่านแอป ntfy) · ไม่มีข้อมูลส่วนตัวในข้อความ
+        ctopic = "ssc-" + hashlib.sha256(("ntfy:" + CS.norm(req.get("c", ""))).encode()).hexdigest()[:20]
+        requests.post("https://ntfy.sh", timeout=15, json={
+            "topic": ctopic, "priority": 4, "tags": ["clapper"] if st_done == "done" else ["warning"],
+            "title": "🎬 คลิปของคุณเสร็จแล้ว!" if st_done == "done" else "⚠️ ทำคลิปไม่สำเร็จ คืนเครดิตแล้ว",
+            "message": "แตะเพื่อเปิดห้องทำงาน ดูและดาวน์โหลดคลิปได้เลย" if st_done == "done" else "ลองสั่งใหม่ได้เลย",
+            "click": "https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/app.html"})
+    except Exception:
+        pass
     jobs += 1
 STATE.write_text(json.dumps(st))
 print(f"✅ ทำไป {jobs} งาน", flush=True)
