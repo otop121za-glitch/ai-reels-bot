@@ -1,23 +1,42 @@
 {
  "id": "e4bfbe83d165390b",
- "customer": "030 ธนาวุฒ",
+ "customer": "🔒",
  "plan": "c10",
- "credits": 11,
+ "credits": 10,
  "expires": 1803963203.264535,
  "created": 1796187203.2645361,
  "paid": true,
  "verified": true,
  "notice": "",
  "test": false,
- "clips": [],
+ "clips": [
+  {
+   "n": 1,
+   "title": "5 จุดเด่นนครสวรรค์",
+   "duration": 83.0,
+   "time": 1796188412.9900475,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-1-e51eeb43.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-1-e51eeb43.mp4"
+  }
+ ],
  "queue": [
   {
    "rid": "eXkl40Q39Vd3",
-   "topic": "นครสวรรค์",
    "style": "top5",
    "char": "c:ff8a1f:ffd400:chef:m",
    "voice": "",
    "time": 1796188000.4015985,
+   "status": "done"
+  },
+  {
+   "rid": "iBIbmPgOVIqO",
+   "topic": "ร้านอาหาร",
+   "style": "mystery",
+   "char": "c:9b5cff:ffd400:crown:f",
+   "voice": "m",
+   "time": 1796188413.840973,
    "status": "working"
   }
  ],
@@ -33,5 +52,13 @@
    "test": false
   }
  ],
- "revoked": false
+ "revoked": false,
+ "enc": {
+  "iv": "pvL4hEyAsOwTgm8d",
+  "d": "Asx8Lnv6b2Dt56DL6qfRtjMG9E3XhTpBaLWOJA1b5nVpntdA6XzObF41f8YiTGlUSdKmf4G4o+qSh7wfslFRJp0TBwSMl9qvBvRyAuwCWBoX515fhi1I2+es9cXrMLbUd9AwFJk/3HePhATJAJDrkRR3fD3VCAs="
+ },
+ "ko": {
+  "iv": "m3Igb/245f7ieXA5",
+  "d": "0pmuzaIzqFU9gNLnLOeoDqlVpKquoIy4+8xer/L3B++YCnuxV53+779h4uAHsGTj"
+ }
 }
