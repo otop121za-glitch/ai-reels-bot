@@ -96,6 +96,7 @@ fieldset.pf,fieldset.vf{border:0;padding:0;margin:0 0 14px;min-width:0}fieldset.
 .blogo span{font-size:11px;color:#9aa3b5;text-align:center;line-height:1.2}.blogo img{width:100%;height:100%;object-fit:contain}.brand input{flex:1}
 .linkb{background:none;border:0;color:#9aa3b5;text-decoration:underline;cursor:pointer;padding:4px 0;font-size:13px}
 .nsel{grid-template-columns:repeat(2,1fr)}
+.st.waiting{background:rgba(255,212,0,.15);color:var(--yl)}
 .crow{display:grid;grid-auto-flow:column;grid-auto-columns:96px;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 .ch{margin:0;display:block;cursor:pointer;scroll-snap-align:start;position:relative}
 .ch input{position:absolute;left:8px;top:8px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
@@ -194,7 +195,7 @@ let askedKey=false;async function askKey(){if(askedKey)return;askedKey=true;try{
 function provisional(){try{const s=JSON.parse(localStorage.getItem('ss_signup')||'null');if(s&&s.code===CODE&&Date.now()-s.t<6*3600e3)return {customer:s.name,credits:s.credits,expires:Date.now()/1000+90*86400,clips:[],queue:[],pending:true}}catch(e){}return null}
 async function login(code){CODE=norm(code);ID=(await sha(CODE)).slice(0,16);try{C=await fetchCust()}catch(e){C=provisional();if(!C)throw e}store.set('ss_code',CODE);if(window.ssBellTopic)ssBellTopic(CODE);$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;const u=`room.html?client=${ID}&name=${encodeURIComponent(C.customer)}`;if(!$('room').src)$('room').src=u;$('roomFull').href=u;render();}
 const dd=t=>{const d=new Date(t*1000);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
-const SN={queued:'รอคิว',working:'หุ่นยนต์กำลังทำ',done:'เสร็จแล้ว',failed:'ไม่สำเร็จ',rejected:'ไม่รับงาน'};
+const SN={waiting:'⏳ รอคิว (หลังโควตารีเซ็ต)',queued:'รอคิว',working:'หุ่นยนต์กำลังทำ',done:'เสร็จแล้ว',failed:'ไม่สำเร็จ',rejected:'ไม่รับงาน'};
 function topupPending(){try{const s=JSON.parse(localStorage.getItem('ss_topup')||'null');if(!s||s.code!==CODE)return 0;
  if(Date.now()-s.t>6*3600e3||(C.topups||[]).some(x=>x.time*1000>=s.t-120e3)){localStorage.removeItem('ss_topup');return 0}return s.add}catch(e){return 0}}
 async function refSetup(){const rc=(await sha('ref:'+ID)).slice(0,8),u='https://otop121za-glitch.github.io/ai-reels-bot/shop/?ref='+rc;$('rlink').value=u;
@@ -203,7 +204,7 @@ function render(){window.SS_CUSTOMER=C;if(window.ssChatRefresh)ssChatRefresh();c
  $('topup').classList.toggle('empty0',CR<1);$('name').textContent=C.customer;$('cr').textContent=CR;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
  const q=(C.queue||[]).slice().reverse(),seen=new Set(q.map(x=>x.topic));pending=pending.filter(p=>!seen.has(p.topic)&&Date.now()-p.time<3600e3);
  const rows=[...pending.map(p=>({...p,status:'queued',time:p.time/1000})),...q];
- $('q').innerHTML=rows.length?rows.slice(0,12).map(x=>`<li><p>${esc(x.topic)}<small>${dd(x.time)}${x.note?' · '+esc(x.note):''}</small></p><span class="st ${x.status}">${SN[x.status]||x.status}</span></li>`).join(''):'<li class="empty">ยังไม่มีงาน สั่งคลิปแรกได้เลย</li>';
+ $('q').innerHTML=rows.length?rows.slice(0,12).map(x=>`<li><p>${esc(x.topic)}<small>${dd(x.time)}${x.note?' · '+esc(x.note):''}${x.status==='waiting'&&x.after?' · เริ่มราว '+new Date(x.after*1000).toLocaleString('th-TH',{weekday:'short',hour:'2-digit',minute:'2-digit'})+' น.':''}</small></p><span class="st ${x.status}">${SN[x.status]||x.status}</span></li>`).join(''):'<li class="empty">ยังไม่มีงาน สั่งคลิปแรกได้เลย</li>';
  $('clips').innerHTML=C.clips.length?C.clips.slice().reverse().map(c=>`<div class="clip"><video src="${esc(c.full||c.preview)}" poster="${esc(c.thumb)}" controls playsinline preload="none"></video><div class="b"><h3>${esc(c.title)}</h3>${c.full?`<a href="${esc(c.full)}" download>⬇️ ดาวน์โหลด</a>`:''}
  ${c.caption?`<details class="cap"><summary>📝 แคปชัน + แฮชแท็ก พร้อมโพสต์</summary><p>${esc(c.caption).replace(/\n/g,'<br>')}</p><button type="button" class="btn" data-cap="${c.n}">📋 คัดลอกแคปชัน</button></details>`:''}
  <div class="rate" data-n="${c.n}" role="group" aria-label="ให้คะแนนคลิปนี้">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${(RATED[c.n]||c.rate||0)>=i?'on':''}" aria-label="${i} ดาว">★</button>`).join('')}<small>${(RATED[c.n]||c.rate)?'ขอบคุณสำหรับคะแนน!':'ให้คะแนนคลิปนี้'}</small></div>

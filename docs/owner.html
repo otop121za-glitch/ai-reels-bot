@@ -162,7 +162,7 @@ const dt=t=>t?new Date(t*1000).toLocaleDateString('th-TH',{day:'numeric',month:'
 function render(){try{sales()}catch(e){}const q=$('find').value.trim().toLowerCase();
  $('kc').textContent=CUST.filter(c=>!c.test).length;$('kw').textContent=CUST.filter(c=>st(c)==='wait'&&!c.test).length;
  $('kr').textContent='฿'+CUST.filter(c=>!c.test&&!c.revoked).reduce((a,c)=>a+money(c),0).toLocaleString();
- $('kq').textContent=CUST.reduce((a,c)=>a+(c.queue||[]).filter(x=>x.status==='working'||x.status==='queued').length,0);
+ $('kq').textContent=CUST.reduce((a,c)=>a+(c.queue||[]).filter(x=>x.status==='working'||x.status==='queued'||x.status==='waiting').length,0);
  const rows=CUST.filter(c=>(FILTER==='all'||(FILTER==='test'?c.test:st(c)===FILTER&&!(FILTER==='wait'&&c.test)))&&(!q||(c.customer||'').toLowerCase().includes(q)||c.id===q||c._hit));
  $('list').innerHTML=rows.length?rows.map(card).join(''):'<p class="muted">ไม่พบลูกค้า</p>'}
 function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue||[]).slice().reverse();

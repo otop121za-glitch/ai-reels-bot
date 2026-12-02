@@ -64,8 +64,48 @@ DAILY = int(os.getenv("DAILY_LIMIT", "3"))
 ACCOUNTS_ONLY = os.getenv("ACCOUNTS_ONLY") == "1"  # รอบเร็ว (ไม่ต้องติดตั้ง ffmpeg): เปิดบัญชี + เพิ่มเครดิตทันที
 
 
+PENDING = ROOT / "customers" / "_pending"  # งานที่รอโควตา (เก็บคำสั่งแบบเข้ารหัสเดิม ไม่มีข้อมูลอ่านออก)
+
+
+def next_reset() -> int:
+    """โควตา AI รายวันรีเซ็ตเที่ยงคืนเวลาแปซิฟิก (= 15:00 หรือ 14:00 เวลาไทย)"""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("America/Los_Angeles"))
+    return int((now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)).timestamp()) + 120
+
+
+def quota_out() -> bool:
+    """วันนี้ทุกรุ่น AI ของคีย์ลูกค้าแจ้ง "โควตารายวันหมด" แล้วหรือยัง (ดูจากบันทึก docs/quota ของรอบก่อนๆ)"""
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from bot import llm_gemini, config
+        k = hashlib.sha256(config.GEMINI_API_KEY.encode()).hexdigest()[:6]
+        d = ROOT / "docs" / "quota" / datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d")
+        full = set()
+        for g in d.glob("*.json") if d.exists() else []:
+            r = json.loads(g.read_text())
+            if r.get("k") in (None, k):
+                full |= set(r.get("full") or [])
+        return bool(full) and set(llm_gemini.MODELS) <= full
+    except Exception as e:
+        print(f"[quota] เช็กไม่ได้: {e}", flush=True)
+        return False
+
+
+def defer(c: dict, q: dict, blob: str, why: str):
+    """เลื่อนงานไปทำหลังโควตารีเซ็ต: ไม่หักเครดิต เก็บคำสั่งเข้ารหัสไว้ทำต่ออัตโนมัติ"""
+    after = next_reset()
+    PENDING.mkdir(parents=True, exist_ok=True)
+    (PENDING / f"{after}-{q['rid']}.txt").write_text(blob)
+    q["status"], q["after"] = "waiting", after
+    q["note"] = why + " หุ่นยนต์จะทำให้อัตโนมัติหลังรีเซ็ต (ยังไม่หักเครดิต)"
+    c["queue"] = [x for x in c.get("queue", []) if x["rid"] != q["rid"]] + [q]
+
+
 def git_save(msg):
-    subprocess.run(f'git add customers && git commit -qm "{msg}" && '
+    subprocess.run(f'git add -A customers && git commit -qm "{msg}" && '
                    'for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done', shell=True)
 
 
@@ -81,11 +121,21 @@ r = requests.get(f"https://ntfy.sh/{REQ}/json", params={"poll": "1", "since": st
 msgs = [json.loads(x) for x in r.text.splitlines() if x.strip()]
 msgs = [m for m in msgs if m.get("event") == "message" and m["id"] not in st["seen"]]
 print(f"📬 คำสั่งใหม่ {len(msgs)} รายการ", flush=True)
+if not ACCOUNTS_ONLY and PENDING.exists():  # งานที่รอโควตา ถึงเวลาแล้ว -> ทำต่อ
+    for g in sorted(PENDING.glob("*.txt")):
+        try:
+            due, rid = g.stem.split("-", 1)
+            if int(due) <= time.time():
+                msgs.append({"id": rid, "event": "message", "message": g.read_text(), "_pending": str(g)})
+        except ValueError:
+            pass
 jobs = 0
 for m in msgs:
     if jobs >= MAX:  # ที่เหลือรอรอบหน้า
         break
-    if not ACCOUNTS_ONLY:
+    if m.get("_pending"):  # งานค้างจากคิว: ใช้แล้วลบ (ถ้ายังติดโควตาจะถูกเลื่อนใหม่)
+        Path(m["_pending"]).unlink(missing_ok=True)
+    elif not ACCOUNTS_ONLY:
         st["seen"] = (st["seen"] + [m["id"]])[-300:]
         st["since"] = m["id"]
     # กันส่งข้อความเดิมซ้ำ (replay): จำลายนิ้วมือข้อความ + ไม่รับคำสั่งเก่าเกิน 3 วัน
@@ -99,7 +149,7 @@ for m in msgs:
             print(f"⚠️ โหลดไฟล์แนบไม่ได้: {type(e).__name__}", flush=True)
             continue
     hsh = hashlib.sha256(m.get("message", "").encode()).hexdigest()[:20]
-    if hsh in st.setdefault("h", []):
+    if hsh in st.setdefault("h", []) and not m.get("_pending"):
         print("⚠️ ข้ามข้อความที่ทำไปแล้ว", flush=True)
         continue
     try:
@@ -111,7 +161,7 @@ for m in msgs:
     if ACCOUNTS_ONLY and req.get("type") not in ("signup", "key", "rate", "ask"):
         continue  # รอบเร็ว: เปิดบัญชี/เพิ่มเครดิตก่อน งานทำคลิปรอรอบหลัก
     st["h"] = (st["h"] + [hsh])[-2000:]
-    if abs(time.time() - (req.get("ts") or 0) / 1000) > 3 * 86400:
+    if abs(time.time() - (req.get("ts") or 0) / 1000) > 3 * 86400 and not m.get("_pending"):
         print("⚠️ ข้ามคำสั่งที่เก่าเกินไป", flush=True)
         continue
     i = cid(req.get("c", ""))
@@ -276,6 +326,17 @@ for m in msgs:
     if q["status"] == "rejected":
         CS.save(f, c, req.get("c"))
         continue
+    if quota_out():
+        if FREE:  # ขอแก้ที่ถูกเลื่อน: คืนสิทธิ์ไว้ก่อน รอบหน้าจะใช้สิทธิ์ใหม่
+            for cl in c.get("clips", []):
+                if cl.get("n") == FREE:
+                    cl["rev"] = False
+        defer(c, q, m.get("message", ""), "คิวหุ่นยนต์วันนี้เต็มแล้ว")
+        CS.save(f, c, req.get("c"))
+        STATE.write_text(json.dumps(st))
+        git_save(f"portal: wait {i}")
+        notify.send(f"⏳ งานลูกค้าเข้าคิวรอโควตา · {c['customer']}", "โควตา AI วันนี้หมด จะทำให้อัตโนมัติหลัง 15:00 น.", priority=2, tags="hourglass")
+        continue
     q["status"] = "working"
     if not FREE:
         c["credits"] -= K
@@ -329,6 +390,15 @@ for m in msgs:
     for x in c["queue"]:
         if x["rid"] == q["rid"]:
             x["status"] = "done" if ok and len(c["clips"]) > n0 else "failed"
+            if x["status"] == "failed" and quota_out():  # โควตาหมดกลางงาน -> คืนเครดิต แล้วเข้าคิวทำใหม่หลังรีเซ็ต
+                if not x.get("fix"):
+                    c["credits"] += K
+                else:
+                    for cl in c["clips"]:
+                        if cl.get("n") == x["fix"]:
+                            cl["rev"] = False
+                defer(c, x, m.get("message", ""), "โควตา AI วันนี้หมดระหว่างทำ")
+                continue
             if x["status"] == "done":
                 x["clip"] = c["clips"][-1].get("n")
                 if x.get("fix"):
@@ -352,8 +422,9 @@ for m in msgs:
         ctopic = "ssc-" + hashlib.sha256(("ntfy:" + CS.norm(req.get("c", ""))).encode()).hexdigest()[:20]
         requests.post("https://ntfy.sh", timeout=15, json={
             "topic": ctopic, "priority": 4, "tags": ["clapper"] if st_done == "done" else ["warning"],
-            "title": "🎬 คลิปของคุณเสร็จแล้ว!" if st_done == "done" else "⚠️ ทำคลิปไม่สำเร็จ คืนเครดิตแล้ว",
-            "message": "แตะเพื่อเปิดห้องทำงาน ดูและดาวน์โหลดคลิปได้เลย" if st_done == "done" else "ลองสั่งใหม่ได้เลย",
+            "title": {"done": "🎬 คลิปของคุณเสร็จแล้ว!", "waiting": "⏳ คิววันนี้เต็ม จะทำให้หลัง 15:00 น."}.get(st_done, "⚠️ ทำคลิปไม่สำเร็จ คืนเครดิตแล้ว"),
+            "message": {"done": "แตะเพื่อเปิดห้องทำงาน ดูและดาวน์โหลดคลิปได้เลย",
+                        "waiting": "ไม่ต้องสั่งใหม่ หุ่นยนต์ทำให้อัตโนมัติ ยังไม่หักเครดิต"}.get(st_done, "ลองสั่งใหม่ได้เลย"),
             "click": "https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/app.html"})
     except Exception:
         pass

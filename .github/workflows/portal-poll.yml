@@ -2,6 +2,8 @@ name: รับคำสั่งจากหน้าลูกค้า
 on:
   schedule:
     - cron: "*/10 * * * *"
+    - cron: "7 7,8 * * *"    # หลังโควตา AI รีเซ็ต (15:00/14:00 ไทย) ทำงานที่รอคิว
+    - cron: "37 8,10,12 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +21,8 @@ jobs:
         run: |
           S=$(python3 -c "import json;print(json.load(open('customers/_state.json'))['since'])" 2>/dev/null || echo all)
           N=$(curl -s "https://ntfy.sh/req-7f3c91b2e4d05a68/json?poll=1&since=$S" | grep -c '"event":"message"' || true)
+          W=$(python3 -c "import glob,os,time;print(sum(1 for f in glob.glob('customers/_pending/*.txt') if int(os.path.basename(f).split('-')[0])<=time.time()))" 2>/dev/null || echo 0)
+          echo "งานรอคิวถึงเวลา: $W"; N=$((N + W))
           echo "n=$N" >> "$GITHUB_OUTPUT"; echo "คำสั่งใหม่: $N"
       - if: steps.chk.outputs.n != '0'
         name: ⚡ เปิดบัญชี / เพิ่มเครดิตก่อน (ไม่ต้องรอติดตั้ง)
@@ -71,5 +75,5 @@ jobs:
           python tools/portal_poll.py
       - if: always() && steps.chk.outputs.n != '0'
         run: |
-          git add customers docs/quota 2>/dev/null; git add customers 2>/dev/null; git commit -qm "portal: done" || exit 0
+          git add -A customers docs/quota 2>/dev/null; git add -A customers 2>/dev/null; git commit -qm "portal: done" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
