@@ -2,7 +2,7 @@
  "id": "0b9f5141b70be30e",
  "customer": "🔒",
  "plan": "t1",
- "credits": 1,
+ "credits": 0,
  "expires": 1803994553.5643494,
  "created": 1796218553.5643506,
  "paid": true,
@@ -10,7 +10,16 @@
  "notice": "",
  "test": false,
  "clips": [],
- "queue": [],
+ "queue": [
+  {
+   "rid": "ELrlJ65a9EjB",
+   "style": "sara",
+   "char": "pink:bow",
+   "voice": "",
+   "time": 1796218692.931828,
+   "status": "working"
+  }
+ ],
  "referred_by": "",
  "topups": [
   {
@@ -25,15 +34,15 @@
   }
  ],
  "enc": {
-  "iv": "MSLWtmtLLD7HPL+c",
-  "d": "snDetVOzZ7UiymBrVsKxLmAbG6Xwi/kAZHjoUlaxiS6zbrRxlu6f4AiMFHm8b4180AxeezH+Us7f73AepB2l6FU+uz6GHlRMGObChjwGz5XyU83W5zMjN9HO/3GVxhdEmY1hyno3lR2mT+9fb5qiMt77uHxesOEhlyrK+ep5BYsDh4s="
+  "iv": "c0HmJn1F5D1rSKC+",
+  "d": "f6x8B4K19fML+LnJBiVPo5AtGoVQwWUiGbRDjhtNNFfJq7n8iNB6PZ90e4GovvmEcuj9Q/pe7M32schUXF/vj3yWdYvD8egCk4SwZdxzkowTlI4TdNKFQfrr7Fj7aBGsD1gDfxOr0pEHcQDJYxd+sDOTEjSKqRY6rEu6pyqcodmttCvuldC0KSNeLUatEq8X0Q2rY/l2acgveEx9nLu/tk81RvOkFksKp7fGx9deHRmklRHIhs+YXpIsBedJPbN3AaOlnWUsAXo="
  },
  "ko": {
-  "iv": "5Hs7GRNOhhTjPUKy",
-  "d": "xjonpTRREDyh+hW1MOcCH7b49faQ3W94WRivfKnFeu+Yku/uKj44Hm5eTgEdh8HN"
+  "iv": "Yk0xPJslxxz2op7R",
+  "d": "CsAViy+Jt6c9GlIlnqKJ3NQTkqcHZtJo0Bf0zuUHK+tNAlsHTirhUoi2zg3J8B0K"
  },
  "kc": {
-  "iv": "lry0afZxp7Qs7egJ",
-  "d": "3wiuYEeEE5LwcJmTqRucezSg1oVGPiTiGiN4YAcqULRWGeWa2H2RGZ/78DjciMbR"
+  "iv": "Pre5NEP9BHikEgUO",
+  "d": "MWzcIl76aThcth+m2aPXJ9KzuTbS9NTaoW3zJxDjtiY29C2E/nTs10XSnvz6s3iP"
  }
 }
