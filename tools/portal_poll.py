@@ -235,7 +235,7 @@ for m in msgs:
                 c["notice"] = NOTE
                 c.setdefault("topups", []).append({"plan": req["plan"], "credits": add, "bonus": bn, "amt": req.get("amt"),
                                                   "ref": req.get("ref"), "time": time.time(), "test": bool(req.get("test")),
-                                                  **({"slip": SV} if SV else {})})
+                                                  "agree": str(req.get("agree") or "")[:10], **({"slip": SV} if SV else {})})
                 CS.save(f, c, req.get("c"))
                 notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + ("❌ สลิปไม่ผ่าน · " if BAD else "") + f"💳 {c['customer']} เติม {pl[0]}" + (f" +โบนัส {bn}" if bn else "") + ("" if BAD else " แล้ว"),
                             ("⚠️ ซื้อแพ็กทดลอง 19 บาทซ้ำ\n" if again else "") + f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}" + stag,
@@ -257,12 +257,12 @@ for m in msgs:
                     rx.setdefault("referrals", []).append({"name": name[:20], "time": time.time(), "bonus": rb, "test": bool(req.get("test"))})
                     CS.save(rf, rx)
                     rinfo = f"\n🤝 ชวนโดย {rx.get('customer')} (ได้ +{rb} ทั้งคู่)"
-            CS.save(f, {"id": i, "customer": name, "plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb,
+            CS.save(f, {"id": i, "customer": name, "contact": str(req.get("contact", ""))[:80], "plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb,
                                      "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": not BAD,
                                      "verified": bool(sv["ok"]), "notice": NOTE, "test": bool(req.get("test")), "clips": [], "queue": [],
                                      "referred_by": rc if rb else "",
                                      "topups": [{"plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb, "bonus": bn + rb, "amt": req.get("amt"), "ref": req.get("ref"),
-                                                 "time": time.time(), "test": bool(req.get("test")), **({"slip": SV} if SV else {})}]},
+                                                 "time": time.time(), "test": bool(req.get("test")), "agree": str(req.get("agree") or "")[:10], **({"slip": SV} if SV else {})}]},
                     req.get("c"))
             notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + ("❌ สลิปไม่ผ่าน · " if BAD else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}" + (f" +โบนัส {bn}" if bn else ""),
                         f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}{rinfo}" + stag,

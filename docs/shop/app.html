@@ -110,6 +110,7 @@ fieldset.pf,fieldset.vf{border:0;padding:0;margin:0 0 14px;min-width:0}fieldset.
 @keyframes obshine{0%,55%{left:-60%}100%{left:130%}}
 @keyframes obpulse{0%,100%{box-shadow:0 6px 0 #a87f00,0 0 0 4px rgba(255,212,0,.25),0 14px 34px rgba(255,212,0,.45)}50%{box-shadow:0 6px 0 #a87f00,0 0 0 10px rgba(255,212,0,.12),0 18px 44px rgba(255,212,0,.65)}}
 @media (prefers-reduced-motion:reduce){#ob,#ob::after{animation:none!important}}
+.rcp{list-style:none;padding:0;margin:0;display:grid;gap:8px}.rcp li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #2a3142;border-radius:14px;padding:10px 12px}.rcp li small{display:block;color:#9aa3b5}.rcp button{flex:none;width:auto;min-height:40px;padding:0 14px;font-size:14px}
 .crow{display:grid;grid-auto-flow:column;grid-auto-columns:96px;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 .ch{margin:0;display:block;cursor:pointer;scroll-snap-align:start;position:relative}
 .ch input{position:absolute;left:8px;top:8px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
@@ -126,6 +127,8 @@ fieldset.pf,fieldset.vf{border:0;padding:0;margin:0 0 14px;min-width:0}fieldset.
 .forgot{margin-top:14px;text-align:left}.forgot summary{cursor:pointer;color:var(--yl);font:600 14px Prompt,sans-serif}.forgot ul{margin:8px 0 0;padding-left:20px;color:#c9cdd8;font-size:14px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="สมองสะดุ้ง AI Studio"><meta property="og:title" content="ห้องทำงาน · สมองสะดุ้ง AI Studio"><meta property="og:description" content="เข้าสู่ระบบเพื่อสั่งหุ่นยนต์ทำคลิป ดูสถานะ และดาวน์โหลดคลิปของคุณ"><meta property="og:url" content="https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/app.html"><meta property="og:image" content="https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="th_TH"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="เข้าสู่ระบบเพื่อสั่งหุ่นยนต์ทำคลิป ดูสถานะ และดาวน์โหลดคลิปของคุณ">
+<script src="inapp.js"></script>
 </head>
 <body>
 <nav><div class="w"><img src="../brand/sara.png" alt=""><b>ห้องทำงานของฉัน</b><button id="out" hidden>ออกจากระบบ</button></div></nav>
@@ -168,6 +171,7 @@ fieldset.pf,fieldset.vf{border:0;padding:0;margin:0 0 14px;min-width:0}fieldset.
 <div class="card" id="bellc"><h3 style="margin:0 0 6px">🔔 แจ้งเตือนเมื่อคลิปเสร็จ</h3><p class="muted" style="margin:0 0 10px">สั่งงานแล้วไปทำอย่างอื่นได้เลย คลิปเสร็จเมื่อไหร่จะเด้งบอก</p>
 <div class="bells"><button class="btn" id="bellWeb" type="button">🔔 เปิดแจ้งเตือนในเบราว์เซอร์นี้</button><a class="btn" id="bellApp" target="_blank" rel="noopener">📱 แจ้งเตือนเข้ามือถือ (แอป ntfy ฟรี)</a></div>
 <small class="muted" id="bellMsg">แจ้งเตือนในเบราว์เซอร์ทำงานตอนเปิดหน้านี้ค้างไว้ · ถ้าอยากได้แม้ปิดเว็บ ให้ติดตั้งแอป ntfy แล้วกดปุ่มมือถือ</small></div>
+<div class="card" id="rcpc" hidden><h3 style="margin:0 0 6px">🧾 ประวัติการซื้อ และใบเสร็จ</h3><ul class="rcp" id="rcpl"></ul></div>
 <div class="card refc" id="refc"><h2>🤝 ชวนเพื่อน รับฟรีทั้งคู่</h2><p class="tip" style="margin:4px 0 10px">เพื่อนเพิ่มเครดิตครั้งแรกตั้งแต่ 179 บาทผ่านลิงก์ของคุณ ได้ <b style="color:var(--yl)">+3 เครดิต</b> ทั้งคุณและเพื่อน ชวนได้ไม่จำกัด</p>
       <div class="rl"><input id="rlink" readonly aria-label="ลิงก์ชวนเพื่อน"><button type="button" class="btn" id="rcopy" style="width:auto;padding:0 16px">คัดลอก</button></div>
       <p class="tip" id="rcount"></p></div>
@@ -224,7 +228,7 @@ function topupPending(){try{const s=JSON.parse(localStorage.getItem('ss_topup')|
  if(Date.now()-s.t>6*3600e3||(C.topups||[]).some(x=>x.time*1000>=s.t-120e3)){localStorage.removeItem('ss_topup');return 0}return s.add}catch(e){return 0}}
 async function refSetup(){const rc=(await sha('ref:'+ID)).slice(0,8),u='https://otop121za-glitch.github.io/ai-reels-bot/shop/?ref='+rc;$('rlink').value=u;
  $('rcopy').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'สมองสะดุ้ง AI Studio',text:'หุ่นยนต์ AI ทำคลิปสั้นให้ร้าน เริ่ม 19 บาท สมัครผ่านลิงก์นี้รับเครดิตฟรี',url:u});return}await navigator.clipboard.writeText(u);$('rcopy').textContent='คัดลอกแล้ว ✓'}catch(e){$('rlink').select()}}}
-function render(){window.SS_CUSTOMER=C;if(window.ssChatRefresh)ssChatRefresh();const tp=topupPending();if(window.ssCheckDone)ssCheckDone(C);$('notice').hidden=!C.notice;$('notice').textContent=C.notice?'❌ '+C.notice:'';if(ID&&!$('rlink').value)refSetup();{const n=(C.referrals||[]).length;$('rcount').textContent=n?`ชวนสำเร็จแล้ว ${n} คน · ได้เครดิตฟรี ${(C.referrals||[]).reduce((a,x)=>a+(x.bonus||0),0)} เครดิต 🎉`:''}$('pend').hidden=!C.pending&&!tp;if(tp&&!C.pending)$('pend').textContent=`✅ ได้รับเงินแล้ว +${tp} เครดิต ใช้สั่งคลิปได้เลย (ระบบกำลังบันทึก ไม่เกิน 2 นาที)`;if(C.locked){$('pend').hidden=false;$('pend').textContent='🔒 ระบบกำลังเข้ารหัสข้อมูลของคุณให้ปลอดภัย (ไม่เกิน 2 นาที) ระหว่างนี้สั่งงานได้ตามปกติ'}const CR=(C.credits||0)+tp;
+function render(){window.SS_CUSTOMER=C;if(window.ssReceipts)ssReceipts(C);if(window.ssChatRefresh)ssChatRefresh();const tp=topupPending();if(window.ssCheckDone)ssCheckDone(C);$('notice').hidden=!C.notice;$('notice').textContent=C.notice?'❌ '+C.notice:'';if(ID&&!$('rlink').value)refSetup();{const n=(C.referrals||[]).length;$('rcount').textContent=n?`ชวนสำเร็จแล้ว ${n} คน · ได้เครดิตฟรี ${(C.referrals||[]).reduce((a,x)=>a+(x.bonus||0),0)} เครดิต 🎉`:''}$('pend').hidden=!C.pending&&!tp;if(tp&&!C.pending)$('pend').textContent=`✅ ได้รับเงินแล้ว +${tp} เครดิต ใช้สั่งคลิปได้เลย (ระบบกำลังบันทึก ไม่เกิน 2 นาที)`;if(C.locked){$('pend').hidden=false;$('pend').textContent='🔒 ระบบกำลังเข้ารหัสข้อมูลของคุณให้ปลอดภัย (ไม่เกิน 2 นาที) ระหว่างนี้สั่งงานได้ตามปกติ'}const CR=(C.credits||0)+tp;
  $('topup').classList.toggle('empty0',CR<1);$('name').textContent=C.customer;$('cr').textContent=CR;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
  const q=(C.queue||[]).slice().reverse(),seen=new Set(q.map(x=>x.topic));pending=pending.filter(p=>!seen.has(p.topic)&&Date.now()-p.time<3600e3);
  const rows=[...pending.map(p=>({...p,status:'queued',time:p.time/1000})),...q];
@@ -338,6 +342,24 @@ const FACE=(()=>{let src=null,out='';const cv=document.getElementById('fprev'),c
  document.addEventListener('input',e=>{if(e.target.id==='fzoom'||e.target.id==='fy')cartoon()});
  helmet.onload=draw;out=ls.g('ss_face');document.getElementById('fconsent').checked=!!ls.g('ss_face_ok');draw();
  return {ready:()=>!!out&&document.getElementById('fconsent').checked,get:()=>out?out.split(',')[1]:''}})();
+</script>
+<script>
+/* ใบเสร็จรับเงิน (ภาพ PNG) สร้างในเครื่องลูกค้าจากประวัติการซื้อ */
+(function(){const PN={t1:'แพ็กทดลอง 1 เครดิต',c10:'แพ็ก 10 เครดิต',c20:'แพ็ก 20 เครดิต',c50:'แพ็ก 50 เครดิต',m30:'แพ็กรายเดือน 30 เครดิต'};
+ const th=t=>new Date(t*1000).toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'});
+ const no=t=>'RC-'+(t.ref||'').replace(/[^A-Z0-9]/gi,'').slice(-10).toUpperCase()||('RC-'+Math.floor(t.time));
+ window.ssReceipts=function(C){const box=document.getElementById('rcpc'),L=document.getElementById('rcpl');const T=(C&&!C.pending?C.topups||[]:[]).filter(t=>t.credits>0);box.hidden=!T.length;if(!T.length)return;
+  L.innerHTML=T.slice().reverse().map((t,i)=>`<li><span><b>${PN[t.plan]||t.plan}</b> · ฿${(+t.amt||0).toLocaleString()}<small>${th(t.time)} · ${no(t)}</small></span><button class="btn" type="button" data-r="${T.length-1-i}">⬇️ ใบเสร็จ</button></li>`).join('');
+  L.onclick=async e=>{const b=e.target.closest('button[data-r]');if(!b)return;const t=T[+b.dataset.r];const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+   const F=(w,s)=>`${w} ${s}px Prompt, "IBM Plex Sans Thai", sans-serif`;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#ffd400';g.fillRect(0,0,W,190);g.fillStyle='#0d0f14';g.font=F(800,58);g.fillText('ใบเสร็จรับเงิน',70,105);g.font=F(600,32);g.fillText('สมองสะดุ้ง AI Studio',70,155);
+   const row=(k,v,y,big)=>{g.fillStyle='#6b7280';g.font=F(500,30);g.fillText(k,70,y);g.fillStyle='#0d0f14';g.font=F(big?800:600,big?44:32);g.textAlign='right';g.fillText(v,W-70,y);g.textAlign='left'};
+   let y=290;[['เลขที่',no(t)],['วันที่',th(t.time)],['ลูกค้า',C.customer&&C.customer!=='🔒'?C.customer:'-'],['เลขออเดอร์',t.ref||'-'],['ชำระโดย','พร้อมเพย์ (PromptPay)']].forEach(([k,v])=>{row(k,v,y);y+=70});
+   g.strokeStyle='#e5e7eb';g.lineWidth=3;g.beginPath();g.moveTo(70,y-20);g.lineTo(W-70,y-20);g.stroke();y+=50;
+   row('รายการ',PN[t.plan]||t.plan,y);y+=70;if(t.bonus)row('เครดิตโบนัส','+'+t.bonus+' เครดิต',y),y+=70;row('รวมเครดิตที่ได้',t.credits+' เครดิต',y);y+=90;
+   g.fillStyle='#fff7cc';g.fillRect(70,y-60,W-140,120);row('ยอดชำระ','฿'+(+t.amt||0).toLocaleString()+'.00',y+15,1);y+=150;
+   g.fillStyle=C.verified?'#15803d':'#b45309';g.font=F(700,32);g.fillText(C.verified?'✔ ร้านยืนยันยอดเงินแล้ว':'⏳ รอร้านตรวจยืนยันยอดเงิน',70,y);y+=80;
+   g.fillStyle='#6b7280';g.font=F(400,26);['เอกสารนี้ไม่ใช่ใบกำกับภาษี','เครดิตใช้ได้ 90 วันนับจากซื้อครั้งล่าสุด (แพ็กรายเดือน 30 วัน)','ข้อกำหนด: otop121za-glitch.github.io/ai-reels-bot/docs/shop/terms.html'].forEach(l=>{g.fillText(l,70,y);y+=44});
+   const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=no(t)+'.png';document.body.appendChild(a);a.click();a.remove();b.textContent='✅ บันทึกแล้ว'}};if(window.SS_CUSTOMER)ssReceipts(window.SS_CUSTOMER)})();
 </script>
 </body>
 </html>
