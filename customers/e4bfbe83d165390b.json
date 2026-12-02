@@ -2,7 +2,7 @@
  "id": "e4bfbe83d165390b",
  "customer": "030 ธนาวุฒ",
  "plan": "c10",
- "credits": 12,
+ "credits": 11,
  "expires": 1803963203.264535,
  "created": 1796187203.2645361,
  "paid": true,
@@ -10,7 +10,17 @@
  "notice": "",
  "test": false,
  "clips": [],
- "queue": [],
+ "queue": [
+  {
+   "rid": "eXkl40Q39Vd3",
+   "topic": "นครสวรรค์",
+   "style": "top5",
+   "char": "c:ff8a1f:ffd400:chef:m",
+   "voice": "",
+   "time": 1796188000.4015985,
+   "status": "working"
+  }
+ ],
  "referred_by": "",
  "topups": [
   {
