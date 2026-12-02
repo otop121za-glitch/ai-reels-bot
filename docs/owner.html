@@ -129,7 +129,7 @@ function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue|
  <div class="edit" hidden><label>ชื่อลูกค้า<input name="customer" value="${esc(c.customer)}"></label><label>เครดิต<input name="credits" type="number" min="0" max="999" value="${+c.credits||0}"></label><label>ใช้ได้ถึง<input name="expires" type="date" value="${new Date((c.expires||Date.now()/1000)*1000).toISOString().slice(0,10)}"></label>
   <div class="full"><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn y" data-a="save">💾 บันทึก</button></div></div>
  <details><summary>ประวัติการจ่าย ${tops.length} ครั้ง · งาน ${q.length} รายการ · สมัคร ${dt(c.created)}</summary>
-  <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต${t.bonus?` (โบนัส ${t.bonus})`:''} · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
+  <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต${t.bonus?` (โบนัส ${t.bonus})`:''} · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}${t.slip?(t.slip.ok?' · ✅ สลิปผ่าน':t.slip.ok===false?' · ❌ '+esc(t.slip.why):' · ⚠️ '+esc(t.slip.why)):''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
   <ul class="list">${q.slice(0,15).map(x=>`<li>${dt(x.time)} · ${esc(x.status)} · ${esc((x.topic||'').slice(0,60))}${x.note?' · '+esc(x.note):''}</li>`).join('')||'<li>ยังไม่มีงาน</li>'}</ul></details></article>`}
 
 /* โควตา AI วันนี้ -> ทำคลิปได้อีกกี่คลิป (อ่าน docs/quota/<วันที่แปซิฟิก>/ ที่แต่ละรอบบันทึกไว้ · โควตารีเซ็ตเที่ยงคืนเวลาแปซิฟิก) */
@@ -180,11 +180,11 @@ $('list').addEventListener('click',async e=>{const b=e.target.closest('button[da
    toast('🔑 ออกรหัสใหม่แล้ว')}catch(err){toast('⚠️ '+err.message);b.disabled=false}return}
  if(a==='revoke'&&!confirm(`ระงับ "${c.customer}"? ลูกค้าจะสั่งงานไม่ได้ และเครดิตจะเป็น 0 (เปิดคืนได้ภายหลัง)`))return;
  b.disabled=true;try{
-  if(a==='verify')await update(id,x=>{x.verified=true;x.revoked=false},'verify');
+  if(a==='verify')await update(id,x=>{x.verified=true;x.revoked=false;x.notice=''},'verify');
   if(a==='revoke')await update(id,x=>{x.revoked=true;x._credits_before=x.credits;x.credits=0},'revoke');
   if(a==='unrevoke')await update(id,x=>{x.revoked=false;if(!x.credits&&x._credits_before)x.credits=x._credits_before;delete x._credits_before},'unrevoke');
   if(a==='save'){const g=n=>art.querySelector(`[name=${n}]`).value;const name=g('customer').trim().slice(0,60),cr=Math.max(0,Math.min(999,parseInt(g('credits'))||0)),ex=Date.parse(g('expires')+'T23:59:59+07:00')/1000;
-   await update(id,x=>{if(name)x.customer=name;x.credits=cr;if(ex)x.expires=ex},'edit')}
+   await update(id,x=>{x.notice='';if(name)x.customer=name;x.credits=cr;if(ex)x.expires=ex},'edit')}
   toast('✅ บันทึกแล้ว (ลูกค้าเห็นผลภายในประมาณ 1 นาที)')}catch(err){toast('⚠️ '+err.message);b.disabled=false}});
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;FILTER=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
 $('find').addEventListener('input',async()=>{const v=$('find').value.trim();CUST.forEach(c=>delete c._hit);if(/^ss-?\w{4}-?\w{4}$/i.test(v)){const id=await sha16(v.toUpperCase().replace(/^SS-?(\w{4})-?(\w{4})$/,'SS-$1-$2'));CUST.forEach(c=>{if(c.id===id)c._hit=true})}render()});

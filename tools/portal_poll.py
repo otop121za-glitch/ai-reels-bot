@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from bot import notify, youtube  # noqa: E402
 from tools.customer_add import cid  # noqa: E402
+from tools import slipcheck  # noqa: E402
 
 REQ = os.getenv("REQ_TOPIC", "req-7f3c91b2e4d05a68")
 STATE = ROOT / "customers" / "_state.json"
@@ -87,6 +88,15 @@ for m in msgs:
         st["seen"] = (st["seen"] + [m["id"]])[-300:]
         st["since"] = m["id"]
     # กันส่งข้อความเดิมซ้ำ (replay): จำลายนิ้วมือข้อความ + ไม่รับคำสั่งเก่าเกิน 3 วัน
+    if m.get("attachment"):  # คำสั่งที่มีรูปสลิป (ใหญ่) ส่งมาเป็นไฟล์แนบ (เข้ารหัสแล้ว)
+        try:
+            a = m["attachment"]
+            if int(a.get("size") or 0) > 4_000_000:
+                raise ValueError("ใหญ่เกิน")
+            m["message"] = requests.get(a["url"], timeout=30).text
+        except Exception as e:
+            print(f"⚠️ โหลดไฟล์แนบไม่ได้: {type(e).__name__}", flush=True)
+            continue
     hsh = hashlib.sha256(m.get("message", "").encode()).hexdigest()[:20]
     if hsh in st.setdefault("h", []):
         print("⚠️ ข้ามข้อความที่ทำไปแล้ว", flush=True)
@@ -105,8 +115,28 @@ for m in msgs:
         continue
     i = cid(req.get("c", ""))
     f = ROOT / "customers" / f"{i}.json"
-    if req.get("type") == "signup":  # ซื้อแพ็กเกจในหน้าชำระเงิน -> เปิดใช้ทันที (เจ้าของตรวจยอดเงินทีหลัง)
+    if req.get("type") == "signup":  # ซื้อแพ็กเกจในหน้าชำระเงิน -> ตรวจสลิปอัตโนมัติ -> เปิดใช้ทันที
         pl = PLANS.get(req.get("plan"))
+        sv = {"ok": None, "why": ""}
+        if pl and not req.get("test"):
+            try:
+                img = base64.b64decode(req.get("slip") or "") or None
+            except Exception:
+                img = None
+            used = set(st.setdefault("slips", []))
+            sv = slipcheck.check(img, PRICE.get(req["plan"], req.get("amt") or 0), used)
+            sref = hashlib.sha256(str(sv.get("ref") or "").encode()).hexdigest()[:16] if sv.get("ref") else ""
+            if sref and sref in used and sv["ok"] is not False:
+                sv = {**sv, "ok": False, "why": "สลิปนี้เคยใช้แล้ว"}
+            if sv["ok"] and sref:
+                st["slips"] = (st["slips"] + [sref])[-5000:]
+            print(f"🧾 ตรวจสลิป: {sv['ok']} · {sv['why']}", flush=True)
+        SV = {"ok": sv["ok"], "why": sv["why"]} if sv.get("why") else None
+        BAD = sv["ok"] is False
+        stag = ("\n✅ ตรวจสลิปอัตโนมัติผ่าน ไม่ต้องเช็กเอง" if sv["ok"] else
+                f"\n❌ สลิปไม่ผ่าน: {sv['why']} — ยังไม่ให้เครดิต (ถ้าเงินเข้าจริง แก้เครดิตในหลังร้าน)" if BAD else
+                (f"\n⚠️ {sv['why']}" if sv.get("why") else "") + "\n⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า กด ⛔ ระงับ ในหน้าหลังร้าน")
+        NOTE = f"การชำระเงินล่าสุดไม่ผ่านการตรวจสลิป: {sv['why']} · ถ้าโอนเงินจริงแล้ว ร้านจะตรวจและเติมเครดิตให้" if BAD else ""
         if pl and f.exists():  # เติมเครดิตเข้าบัญชีเดิม
             c = json.loads(f.read_text("utf-8"))
             if any(t.get("ref") == req.get("ref") for t in c.get("topups", [])):
@@ -114,25 +144,29 @@ for m in msgs:
             elif c.get("revoked"):
                 notify.send("⚠️ บัญชีที่ถูกระงับพยายามเติมเครดิต", f"{c['customer']} · ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nตรวจสอบแล้วคืนเงินถ้าจำเป็น", priority=4)
             else:
-                bn = bonus(req["plan"])
+                bn = 0 if BAD else bonus(req["plan"])
+                add = 0 if BAD else pl[1] + bn
                 again = req["plan"] == "t1" and any(t.get("plan") == "t1" for t in c.get("topups", []))
-                c["credits"] = c.get("credits", 0) + pl[1] + bn
-                c["expires"] = max(c.get("expires", 0), time.time() + pl[2] * 86400)
-                c.setdefault("topups", []).append({"plan": req["plan"], "credits": pl[1] + bn, "bonus": bn, "amt": req.get("amt"),
-                                                  "ref": req.get("ref"), "time": time.time(), "test": bool(req.get("test"))})
+                c["credits"] = c.get("credits", 0) + add
+                if not BAD:
+                    c["expires"] = max(c.get("expires", 0), time.time() + pl[2] * 86400)
+                c["notice"] = NOTE
+                c.setdefault("topups", []).append({"plan": req["plan"], "credits": add, "bonus": bn, "amt": req.get("amt"),
+                                                  "ref": req.get("ref"), "time": time.time(), "test": bool(req.get("test")),
+                                                  **({"slip": SV} if SV else {})})
                 f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
-                notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"💳 {c['customer']} เติม {pl[0]}" + (f" +โบนัส {bn}" if bn else "") + " แล้ว",
-                            ("⚠️ ซื้อแพ็กทดลอง 19 บาทซ้ำ\n" if again else "") + f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}\n"
-                            "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า กด ⛔ ระงับ ในหน้าหลังร้าน", priority=5, tags="credit_card")
+                notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + ("❌ สลิปไม่ผ่าน · " if BAD else "") + f"💳 {c['customer']} เติม {pl[0]}" + (f" +โบนัส {bn}" if bn else "") + ("" if BAD else " แล้ว"),
+                            ("⚠️ ซื้อแพ็กทดลอง 19 บาทซ้ำ\n" if again else "") + f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}" + stag,
+                            priority=3 if sv["ok"] else 5, tags="credit_card")
             STATE.write_text(json.dumps(st))
             git_save(f"portal: topup {i}")
         elif pl and not f.exists():
             name = str(req.get("name", "ลูกค้า"))[:60]
-            bn = bonus(req["plan"])
+            bn = 0 if BAD else bonus(req["plan"])
             # ชวนเพื่อน: เพื่อนซื้อแพ็กแรกตั้งแต่ ref_min บาท -> ได้เครดิตฟรีทั้งคู่ (ครั้งเดียวต่อบัญชีใหม่)
             rb, rinfo = 0, ""
             rc = str(req.get("rf") or "")[:8].lower()
-            if re.fullmatch(r"[0-9a-f]{8}", rc) and PRICE.get(req["plan"], 0) >= PROMO.get("ref_min", 179):
+            if not BAD and re.fullmatch(r"[0-9a-f]{8}", rc) and PRICE.get(req["plan"], 0) >= PROMO.get("ref_min", 179):
                 rf, rx = find_ref(rc)
                 if rx and not rx.get("revoked") and rx.get("id") != i:
                     rb = int(PROMO.get("ref_bonus", 3))
@@ -141,17 +175,16 @@ for m in msgs:
                     rx.setdefault("referrals", []).append({"name": name[:20], "time": time.time(), "bonus": rb, "test": bool(req.get("test"))})
                     rf.write_text(json.dumps(rx, ensure_ascii=False, indent=1), "utf-8")
                     rinfo = f"\n🤝 ชวนโดย {rx.get('customer')} (ได้ +{rb} ทั้งคู่)"
-            f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": pl[1] + bn + rb,
-                                     "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": True,
-                                     "verified": False, "test": bool(req.get("test")), "clips": [], "queue": [],
+            f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb,
+                                     "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": not BAD,
+                                     "verified": bool(sv["ok"]), "notice": NOTE, "test": bool(req.get("test")), "clips": [], "queue": [],
                                      "referred_by": rc if rb else "",
-                                     "topups": [{"plan": req["plan"], "credits": pl[1] + bn + rb, "bonus": bn + rb, "amt": req.get("amt"), "ref": req.get("ref"),
-                                                 "time": time.time(), "test": bool(req.get("test"))}]},
+                                     "topups": [{"plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb, "bonus": bn + rb, "amt": req.get("amt"), "ref": req.get("ref"),
+                                                 "time": time.time(), "test": bool(req.get("test")), **({"slip": SV} if SV else {})}]},
                                     ensure_ascii=False, indent=1), "utf-8")
-            notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}" + (f" +โบนัส {bn}" if bn else ""),
-                        f"รหัส: {req.get('c')}\nยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}{rinfo}\n"
-                        "⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า กด ⛔ ระงับ ในหน้าหลังร้าน",
-                        priority=5, tags="shopping_bags")
+            notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + ("❌ สลิปไม่ผ่าน · " if BAD else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}" + (f" +โบนัส {bn}" if bn else ""),
+                        f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}{rinfo}" + stag,
+                        priority=3 if sv["ok"] else 5, tags="shopping_bags")
             STATE.write_text(json.dumps(st))
             git_save(f"portal: signup {i}")
         continue

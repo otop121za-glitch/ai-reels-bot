@@ -79,6 +79,7 @@ nav{border-bottom:1px solid #1d2230}
 .vsel span i{font-style:normal;font-size:24px}.vsel span em{font-style:normal;font-size:11px;color:#9aa3b5;font-weight:400}
 .vsel input:checked+span{border-color:var(--yl);background:rgba(255,212,0,.1);box-shadow:0 6px 18px rgba(255,212,0,.18)}
 .vsel input:focus-visible+span{outline:3px solid var(--yl);outline-offset:2px}
+.pend.bad{border-color:#ff5d5d!important;color:#ffd0d0;background:rgba(255,93,93,.12)!important}
 .crow{display:grid;grid-auto-flow:column;grid-auto-columns:96px;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 .ch{margin:0;display:block;cursor:pointer;scroll-snap-align:start;position:relative}
 .ch input{position:absolute;left:8px;top:8px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
@@ -111,7 +112,7 @@ nav{border-bottom:1px solid #1d2230}
     <p class="tip">ยังไม่มีบัญชี? <a href="./#plans">เพิ่มเครดิตครั้งแรก เริ่ม 19 บาท</a> แล้วได้รหัสทันที</p>
   </section>
   <section id="app" hidden>
-    <div class="pend" id="pend" hidden>✅ ได้รับเงินแล้ว เครดิตพร้อมใช้ สั่งคลิปได้เลย (ระบบกำลังบันทึกบัญชี ไม่เกิน 2 นาที)</div>
+    <div class="pend bad" id="notice" role="alert" hidden></div><div class="pend" id="pend" hidden>✅ ได้รับเงินแล้ว เครดิตพร้อมใช้ สั่งคลิปได้เลย (ระบบกำลังบันทึกบัญชี ไม่เกิน 2 นาที)</div>
     <div class="hello"><small style="color:var(--mute);font:600 14px Prompt,sans-serif">สวัสดีครับ</small><h1 id="name"></h1>
       <div class="kpi"><div><b id="cr">0</b><small>เครดิตคงเหลือ</small></div><div><b id="nc">0</b><small>คลิปของฉัน</small></div><div><b id="ex">-</b><small>เครดิตใช้ได้ถึง</small></div></div>
       <a class="topup" id="topup" href="./#plans">💳 เพิ่มเครดิต <small>โปรแถมเครดิตถึง 31 ธ.ค.</small></a></div>
@@ -152,7 +153,7 @@ function topupPending(){try{const s=JSON.parse(localStorage.getItem('ss_topup')|
  if(Date.now()-s.t>6*3600e3||(C.topups||[]).some(x=>x.time*1000>=s.t-120e3)){localStorage.removeItem('ss_topup');return 0}return s.add}catch(e){return 0}}
 async function refSetup(){const rc=(await sha('ref:'+ID)).slice(0,8),u='https://otop121za-glitch.github.io/ai-reels-bot/shop/?ref='+rc;$('rlink').value=u;
  $('rcopy').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'สมองสะดุ้ง AI Studio',text:'หุ่นยนต์ AI ทำคลิปสั้นให้ร้าน เริ่ม 19 บาท สมัครผ่านลิงก์นี้รับเครดิตฟรี',url:u});return}await navigator.clipboard.writeText(u);$('rcopy').textContent='คัดลอกแล้ว ✓'}catch(e){$('rlink').select()}}}
-function render(){const tp=topupPending();if(ID&&!$('rlink').value)refSetup();{const n=(C.referrals||[]).length;$('rcount').textContent=n?`ชวนสำเร็จแล้ว ${n} คน · ได้เครดิตฟรี ${(C.referrals||[]).reduce((a,x)=>a+(x.bonus||0),0)} เครดิต 🎉`:''}$('pend').hidden=!C.pending&&!tp;if(tp&&!C.pending)$('pend').textContent=`✅ ได้รับเงินแล้ว +${tp} เครดิต ใช้สั่งคลิปได้เลย (ระบบกำลังบันทึก ไม่เกิน 2 นาที)`;const CR=(C.credits||0)+tp;
+function render(){const tp=topupPending();$('notice').hidden=!C.notice;$('notice').textContent=C.notice?'❌ '+C.notice:'';if(ID&&!$('rlink').value)refSetup();{const n=(C.referrals||[]).length;$('rcount').textContent=n?`ชวนสำเร็จแล้ว ${n} คน · ได้เครดิตฟรี ${(C.referrals||[]).reduce((a,x)=>a+(x.bonus||0),0)} เครดิต 🎉`:''}$('pend').hidden=!C.pending&&!tp;if(tp&&!C.pending)$('pend').textContent=`✅ ได้รับเงินแล้ว +${tp} เครดิต ใช้สั่งคลิปได้เลย (ระบบกำลังบันทึก ไม่เกิน 2 นาที)`;const CR=(C.credits||0)+tp;
  $('topup').classList.toggle('empty0',CR<1);$('name').textContent=C.customer;$('cr').textContent=CR;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
  const q=(C.queue||[]).slice().reverse(),seen=new Set(q.map(x=>x.topic));pending=pending.filter(p=>!seen.has(p.topic)&&Date.now()-p.time<3600e3);
  const rows=[...pending.map(p=>({...p,status:'queued',time:p.time/1000})),...q];
