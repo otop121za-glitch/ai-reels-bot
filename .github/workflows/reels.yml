@@ -74,7 +74,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.pages != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       max-parallel: 1        # ทีละเพจ: ไม่แย่งโควตา AI และไม่ชนกันตอนบันทึกประวัติ
       fail-fast: false
