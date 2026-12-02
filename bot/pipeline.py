@@ -42,7 +42,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         else [t.strip() for t in str(sc.get("theme", "")).split(",") if t.strip()]
     tts.reset_voice()
     from . import drama
-    cast = drama.normalize_cast(sc.get("cast")) if (config.VIDEO_STYLE == "drama" or sc.get("cast")) else None
+    cast = drama.normalize_cast(sc.get("cast")) if (config.VIDEO_STYLE == "drama" or (sc.get("cast") and config.VIDEO_STYLE != "footage")) else None
     editor.DRAMA = None
     if cast:
         _log(job, "🎭 นักแสดง: " + ", ".join(f"{c['name']}({'ช' if c['gender'] == 'male' else 'ญ'}·{c['accessory']})"
