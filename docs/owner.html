@@ -98,7 +98,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
       <p class="muted" style="font-size:13px">ระบบเรียนรู้เพดานจริงเองทุกครั้งที่รุ่นไหนโควตาหมด · ตัวที่ยังไม่รู้เพดานใช้ค่าประมาณ <input id="qdef" type="number" min="5" max="2000" style="width:70px"> ครั้ง/วัน</p></details>
     </section>
     <section class="sales" id="sales" aria-labelledby="salesh"><h2 id="salesh">📈 ยอดขาย 14 วันล่าสุด</h2>
-      <div class="tiles"><div><b id="s1">฿0</b><small>วันนี้</small></div><div><b id="s7">฿0</b><small>7 วันล่าสุด</small></div><div><b id="sr">—</b><small>คะแนนคลิปเฉลี่ย</small></div><div><b id="sf">0</b><small>คลิปที่ลูกค้าขอแก้</small></div></div>
+      <div class="tiles"><div><b id="s1">฿0</b><small>วันนี้</small></div><div><b id="s7">฿0</b><small>7 วันล่าสุด</small></div><div><b id="sr">—</b><small>คะแนนคลิปเฉลี่ย</small></div><div><b id="sfx">0</b><small>คลิปที่ลูกค้าขอแก้</small></div></div>
       <div class="bars" id="bars" role="img" aria-label="กราฟยอดขายรายวัน"></div><div class="xl" id="xl"></div>
       <details><summary class="muted">ดูเป็นตาราง</summary><table class="muted" id="stab" style="width:100%;font-size:13px"></table></details>
     </section>
@@ -207,7 +207,7 @@ function sales(){const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e
  const v=days.map(d=>sum[d].a),mx=Math.max(1,...v),th=d=>new Date(d+'T12:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
  $('s1').textContent='฿'+v[13].toLocaleString();$('s7').textContent='฿'+v.slice(7).reduce((a,b)=>a+b,0).toLocaleString();
  const rs=CUST.filter(c=>!c.test).flatMap(c=>(c.clips||[]).map(x=>x.rate).filter(Boolean));$('sr').textContent=rs.length?'⭐ '+(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1)+` (${rs.length})`:'—';
- $('sf').textContent=CUST.reduce((a,c)=>a+(c.clips||[]).filter(x=>x.fixof).length,0);
+ $('sfx').textContent=CUST.reduce((a,c)=>a+(c.clips||[]).filter(x=>x.fixof).length,0);
  $('bars').innerHTML=days.map((d,i)=>`<button type="button" data-i="${i}" ${v[i]?'':'data-zero'} aria-label="${th(d)} ฿${v[i].toLocaleString()} (${sum[d].n} รายการ)"><i style="height:${v[i]/mx*100}%"></i></button>`).join('')+'<div class="tip" id="btip" hidden></div>';
  $('xl').innerHTML=`<span>${th(days[0])}</span><span>${th(days[7])}</span><span>วันนี้</span>`;
  $('stab').innerHTML='<tr><th align="left">วันที่</th><th align="right">ยอดขาย</th><th align="right">รายการ</th></tr>'+days.slice().reverse().map(d=>`<tr><td>${th(d)}</td><td align="right">฿${sum[d].a.toLocaleString()}</td><td align="right">${sum[d].n}</td></tr>`).join('')}
