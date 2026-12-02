@@ -19,8 +19,9 @@ jobs:
     steps:
       - run: echo "::add-mask::${{ inputs.code }}"
       - uses: actions/checkout@v4
-      - run: pip install -q requests
+      - run: pip install -q requests cryptography
       - env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           CODE: ${{ inputs.code }}
           ACTION: ${{ inputs.action }}
         run: python tools/customer_revoke.py

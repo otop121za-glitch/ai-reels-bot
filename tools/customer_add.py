@@ -25,8 +25,9 @@ if __name__ == "__main__":
     i = cid(code)
     f = ROOT / "customers" / f"{i}.json"
     f.parent.mkdir(exist_ok=True)
-    f.write_text(json.dumps({"id": i, "customer": name, "credits": credits, "expires": time.time() + days * 86400,
-                             "created": time.time(), "paid": True, "clips": [], "queue": []}, ensure_ascii=False, indent=1), "utf-8")
+    from tools import custstore as CS
+    CS.save(f, {"id": i, "customer": name, "credits": credits, "expires": time.time() + days * 86400,
+                "created": time.time(), "paid": True, "clips": [], "queue": []}, code)
     url = "https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/app.html"
     ok = notify.send(f"🔑 รหัสลูกค้าใหม่ · {name}",
                      f"รหัสเข้าใช้: {code}\n{credits} คลิป · ใช้ได้ {days} วัน\n\nส่งให้ลูกค้า:\nเข้าใช้ที่ {url}\nรหัส {code}",

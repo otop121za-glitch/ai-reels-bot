@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from bot import notify, youtube  # noqa: E402
 from tools.customer_add import cid  # noqa: E402
 from tools import slipcheck  # noqa: E402
+from tools import custstore as CS  # noqa: E402
 
 REQ = os.getenv("REQ_TOPIC", "req-7f3c91b2e4d05a68")
 STATE = ROOT / "customers" / "_state.json"
@@ -55,7 +56,7 @@ def find_ref(code: str):
         except Exception:
             continue
         if refcode(x.get("id", g.stem)) == code:
-            return g, x
+            return g, CS.load(g)
     return None, None
 
 
@@ -107,7 +108,7 @@ for m in msgs:
         st["h"] = (st["h"] + [hsh])[-2000:]
         print("⚠️ ข้ามคำสั่งที่อ่านไม่ได้", flush=True)
         continue
-    if ACCOUNTS_ONLY and req.get("type") != "signup":
+    if ACCOUNTS_ONLY and req.get("type") not in ("signup", "key"):
         continue  # รอบเร็ว: เปิดบัญชี/เพิ่มเครดิตก่อน งานทำคลิปรอรอบหลัก
     st["h"] = (st["h"] + [hsh])[-2000:]
     if abs(time.time() - (req.get("ts") or 0) / 1000) > 3 * 86400:
@@ -115,6 +116,12 @@ for m in msgs:
         continue
     i = cid(req.get("c", ""))
     f = ROOT / "customers" / f"{i}.json"
+    if req.get("type") == "key":  # หน้าลูกค้าขอกุญแจฝั่งลูกค้า (บัญชีเก่าก่อนเข้ารหัส) -> ลูกค้าเปิดอ่านข้อมูลตัวเองได้
+        if f.exists():
+            CS.save(f, CS.load(f), req.get("c"))
+            STATE.write_text(json.dumps(st))
+            git_save(f"portal: key {i}")
+        continue
     if req.get("type") == "signup":  # ซื้อแพ็กเกจในหน้าชำระเงิน -> ตรวจสลิปอัตโนมัติ -> เปิดใช้ทันที
         pl = PLANS.get(req.get("plan"))
         sv = {"ok": None, "why": ""}
@@ -138,7 +145,7 @@ for m in msgs:
                 (f"\n⚠️ {sv['why']}" if sv.get("why") else "") + "\n⚠️ เช็กเงินเข้าในแอปธนาคาร ถ้าไม่เข้า กด ⛔ ระงับ ในหน้าหลังร้าน")
         NOTE = f"การชำระเงินล่าสุดไม่ผ่านการตรวจสลิป: {sv['why']} · ถ้าโอนเงินจริงแล้ว ร้านจะตรวจและเติมเครดิตให้" if BAD else ""
         if pl and f.exists():  # เติมเครดิตเข้าบัญชีเดิม
-            c = json.loads(f.read_text("utf-8"))
+            c = CS.load(f)
             if any(t.get("ref") == req.get("ref") for t in c.get("topups", [])):
                 print("⚠️ ออเดอร์นี้เติมไปแล้ว", flush=True)
             elif c.get("revoked"):
@@ -154,7 +161,7 @@ for m in msgs:
                 c.setdefault("topups", []).append({"plan": req["plan"], "credits": add, "bonus": bn, "amt": req.get("amt"),
                                                   "ref": req.get("ref"), "time": time.time(), "test": bool(req.get("test")),
                                                   **({"slip": SV} if SV else {})})
-                f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+                CS.save(f, c, req.get("c"))
                 notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + ("❌ สลิปไม่ผ่าน · " if BAD else "") + f"💳 {c['customer']} เติม {pl[0]}" + (f" +โบนัส {bn}" if bn else "") + ("" if BAD else " แล้ว"),
                             ("⚠️ ซื้อแพ็กทดลอง 19 บาทซ้ำ\n" if again else "") + f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')} · เครดิตคงเหลือ {c['credits']}" + stag,
                             priority=3 if sv["ok"] else 5, tags="credit_card")
@@ -173,15 +180,15 @@ for m in msgs:
                     rx["credits"] = rx.get("credits", 0) + rb
                     rx["expires"] = max(rx.get("expires", 0), time.time() + 90 * 86400)
                     rx.setdefault("referrals", []).append({"name": name[:20], "time": time.time(), "bonus": rb, "test": bool(req.get("test"))})
-                    rf.write_text(json.dumps(rx, ensure_ascii=False, indent=1), "utf-8")
+                    CS.save(rf, rx)
                     rinfo = f"\n🤝 ชวนโดย {rx.get('customer')} (ได้ +{rb} ทั้งคู่)"
-            f.write_text(json.dumps({"id": i, "customer": name, "plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb,
+            CS.save(f, {"id": i, "customer": name, "plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb,
                                      "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": not BAD,
                                      "verified": bool(sv["ok"]), "notice": NOTE, "test": bool(req.get("test")), "clips": [], "queue": [],
                                      "referred_by": rc if rb else "",
                                      "topups": [{"plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb, "bonus": bn + rb, "amt": req.get("amt"), "ref": req.get("ref"),
                                                  "time": time.time(), "test": bool(req.get("test")), **({"slip": SV} if SV else {})}]},
-                                    ensure_ascii=False, indent=1), "utf-8")
+                    req.get("c"))
             notify.send(("🧪 [ทดสอบ] " if req.get("test") else "") + ("❌ สลิปไม่ผ่าน · " if BAD else "") + f"🛍️ ลูกค้าใหม่ {name} ซื้อ {pl[0]}" + (f" +โบนัส {bn}" if bn else ""),
                         f"ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nติดต่อ: {str(req.get('contact', ''))[:80]}{rinfo}" + stag,
                         priority=3 if sv["ok"] else 5, tags="shopping_bags")
@@ -191,7 +198,7 @@ for m in msgs:
     if not f.exists():
         print("⚠️ รหัสไม่ถูกต้อง", flush=True)
         continue
-    c = json.loads(f.read_text("utf-8"))
+    c = CS.load(f)
     topic = str(req.get("t", ""))[:600].strip()
     style = req.get("s") if req.get("s") in STYLES else "sara"
     ch = str(req.get("m") or "")[:80]
@@ -212,11 +219,11 @@ for m in msgs:
         q["status"], q["note"] = "rejected", "ไม่มีรายละเอียดงาน"
     c["queue"] = [x for x in c.get("queue", []) if x["rid"] != q["rid"]] + [q]
     if q["status"] == "rejected":
-        f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+        CS.save(f, c, req.get("c"))
         continue
     q["status"] = "working"
     c["credits"] -= 1
-    f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+    CS.save(f, c, req.get("c"))
     STATE.write_text(json.dumps(st))
     git_save(f"portal: start {i}")
     notify.send(f"🤖 ลูกค้าสั่งคลิป · {c['customer']}", f"{topic[:120]}\nเครดิตเหลือ {c['credits']}", priority=3, tags="robot")
@@ -230,14 +237,14 @@ for m in msgs:
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
            "CHARACTER": ch}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
-    c = json.loads(f.read_text("utf-8"))
+    c = CS.load(f)
     for x in c["queue"]:
         if x["rid"] == q["rid"]:
             x["status"] = "done" if ok and len(c["clips"]) > n0 else "failed"
             if x["status"] == "failed":
                 x["note"] = "ทำไม่สำเร็จ คืนเครดิตให้แล้ว ลองสั่งใหม่ได้"
                 c["credits"] += 1
-    f.write_text(json.dumps(c, ensure_ascii=False, indent=1), "utf-8")
+    CS.save(f, c, req.get("c"))
     jobs += 1
 STATE.write_text(json.dumps(st))
 print(f"✅ ทำไป {jobs} งาน", flush=True)

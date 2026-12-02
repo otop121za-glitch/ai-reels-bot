@@ -49,7 +49,8 @@ def thumb(src: Path, dst: Path):
 
 
 f = ROOT / ODIR / f"{OID}.json"
-order = json.loads(f.read_text("utf-8")) if f.exists() else {
+from tools import custstore as CS  # noqa: E402
+order = CS.load(f) if f.exists() else {
     "id": OID, "customer": CUSTOMER, "created": time.time(), "price": PRICE, "deposit": DEPOSIT,
     "paid": False, "revisions": 2, "clips": []}
 if PRICE:
@@ -82,12 +83,12 @@ for i in range(COUNT):
     done.append(clip["title"])
     print(f"✅ คลิปที่ {n}: {clip['title']}", flush=True)
 f.parent.mkdir(exist_ok=True)
-f.write_text(json.dumps(order, ensure_ascii=False, indent=1), "utf-8")
+CS.save(f, order) if ODIR == "customers" else f.write_text(json.dumps(order, ensure_ascii=False, indent=1), "utf-8")
 url = f"{SITE}/docs/shop/order.html?id={OID}"
 print(f"\n🔗 หน้าส่งงาน: {url}", flush=True)
 gh = os.getenv("GITHUB_STEP_SUMMARY")
 if gh:
-    open(gh, "a").write(f"## งานของ {CUSTOMER}\n\nหน้าส่งงาน: {url}\n\n" + "\n".join(f"- {t}" for t in done))
+    open(gh, "a").write(("## งานลูกค้า\n\n" if ODIR == "customers" else f"## งานของ {CUSTOMER}\n\nหน้าส่งงาน: {url}\n\n") + "\n".join(f"- {t}" for t in done))
 if os.getenv("NOTIFY") != "0":
     notify.send(f"✅ คลิปลูกค้าเสร็จ · {CUSTOMER}" if done else f"❌ ทำคลิปลูกค้าไม่สำเร็จ · {CUSTOMER}",
     (f"{len(done)} คลิป: " + ", ".join(done) + "\nแตะเพื่อเปิดหน้าส่งงาน แล้วแชร์ลิงก์ให้ลูกค้า") if done

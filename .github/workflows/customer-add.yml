@@ -19,8 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q requests
+      - run: pip install -q requests cryptography
       - env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           CUSTOMER: ${{ inputs.customer }}
           CREDITS: ${{ inputs.credits }}
           DAYS: ${{ inputs.days }}
