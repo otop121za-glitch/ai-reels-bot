@@ -122,6 +122,15 @@ let triedT1=false;try{triedT1=!!OLD}catch(x){}
 function fillItems(){ITEMS=SHOW.filter(k=>!(k==='t1'&&triedT1)).map(k=>[PLANS[k].n,PLANS[k].p,k]);if(q.get('item')&&q.get('amt'))ITEMS.unshift([q.get('item'),+q.get('amt')||0]);$('item').innerHTML=ITEMS.map(([n,p,k],i)=>`<option value="${i}">${n.replace(/[<&]/g,'')} — ${p.toLocaleString()} บาท${bonusOf(k)?` (+${bonusOf(k)} ฟรี)`:''}</option>`).join('')}
 fillItems();if(triedT1&&q.get('plan')==='t1')$('t1note').hidden=false;
 $('anew').onclick=()=>{OLD='';triedT1=false;$('acct').hidden=true;fillItems();render()};
+/* เช็กบัญชีที่เครื่องจำไว้กับข้อมูลจริง: บัญชีถูกลบ = ล้างรหัสเก่า · ซ่อนแพ็ก 19 บาทเฉพาะบัญชีที่เคยซื้อแพ็กทดลองแล้ว */
+async function ssAcct(code){try{code=String(code||'').trim().toUpperCase();if(!code)return {exists:false,usedT1:false};
+ try{const s=JSON.parse(localStorage.getItem('ss_signup')||'null');if(s&&s.code===code&&Date.now()-s.t<6*3600e3)return {exists:true,usedT1:s.plan==='t1'}}catch(e){}
+ const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
+ const r=await fetch(`../../customers/${id}.json?t=${Date.now()}`,{cache:'no-store'});
+ if(r.status===404){['ss_code','ss_name','ss_topup'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});return {exists:false,usedT1:false}}
+ const j=await r.json();return {exists:true,usedT1:j.plan==='t1'||(j.topups||[]).some(t=>t.plan==='t1')}}catch(e){return {exists:true,usedT1:true}}}
+if(OLD)ssAcct(OLD).then(a=>{if(a.exists&&a.usedT1)return;if(!a.exists&&!q.get('code')){OLD='';$('acct').hidden=true}
+ triedT1=false;$('t1note').hidden=true;fillItems();const pl=q.get('plan');if(pl&&ITEMS.some(x=>x[2]===pl))$('item').value=String(ITEMS.findIndex(x=>x[2]===pl));render()});
 if(q.get('plan')&&PLANS[q.get('plan')]&&!ITEMS.some(x=>x[2]===q.get('plan'))&&q.get('plan')!=='t1'){ITEMS.push([PLANS[q.get('plan')].n,PLANS[q.get('plan')].p,q.get('plan')]);$('item').insertAdjacentHTML('beforeend',`<option value="${ITEMS.length-1}">${PLANS[q.get('plan')].n} — ${PLANS[q.get('plan')].p} บาท</option>`)}
 if(q.get('plan')&&ITEMS.some(x=>x[2]===q.get('plan')))$('item').value=String(ITEMS.findIndex(x=>x[2]===q.get('plan')));
 function segVis(){const plan=isPlan();document.querySelector('.seg').hidden=plan||!!q.get('full');if(plan||q.get('full'))deposit=false;else if(!q.get('full'))deposit=document.getElementById('dep').getAttribute('aria-pressed')==='true'}

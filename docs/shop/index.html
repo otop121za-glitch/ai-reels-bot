@@ -463,8 +463,15 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
 /* โปรโมชั่น: หมดเขตแล้วซ่อนเอง · เก็บรหัสชวนเพื่อนจากลิงก์ ?ref= */
 {const UNTIL=1798736399;if(Date.now()/1000>UNTIL){document.querySelectorAll('[data-promo]').forEach(e=>e.remove());document.querySelectorAll('[data-per]').forEach(e=>e.textContent=e.dataset.per)}
  const r=new URLSearchParams(location.search).get('ref');if(r&&/^[0-9a-f]{8}$/i.test(r)){try{localStorage.setItem('ss_ref',r.toLowerCase())}catch(_){}}
- try{if(localStorage.getItem('ss_code')){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}}catch(_){}}
+ ssAcct(localStorage.getItem('ss_code')).then(a=>{if(a.usedT1){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}if(!a.exists){const n=document.getElementById('navLogin');if(n)n.textContent='เข้าสู่ระบบ'}})}
 
+/* เช็กบัญชีที่เครื่องจำไว้กับข้อมูลจริง: บัญชีถูกลบ = ล้างรหัสเก่า · ซ่อนแพ็ก 19 บาทเฉพาะบัญชีที่เคยซื้อแพ็กทดลองแล้ว */
+async function ssAcct(code){try{code=String(code||'').trim().toUpperCase();if(!code)return {exists:false,usedT1:false};
+ try{const s=JSON.parse(localStorage.getItem('ss_signup')||'null');if(s&&s.code===code&&Date.now()-s.t<6*3600e3)return {exists:true,usedT1:s.plan==='t1'}}catch(e){}
+ const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
+ const r=await fetch(`../../customers/${id}.json?t=${Date.now()}`,{cache:'no-store'});
+ if(r.status===404){['ss_code','ss_name','ss_topup'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});return {exists:false,usedT1:false}}
+ const j=await r.json();return {exists:true,usedT1:j.plan==='t1'||(j.topups||[]).some(t=>t.plan==='t1')}}catch(e){return {exists:true,usedT1:true}}}
 {try{if(localStorage.getItem('ss_code')){const a=document.getElementById('navLogin');a.textContent='👤 ห้องของฉัน'}}catch(_){}}
 
 /* แตะการ์ดตัวละคร -> ตัวละครพูดแนะนำตัว */
