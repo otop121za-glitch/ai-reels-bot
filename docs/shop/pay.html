@@ -90,7 +90,7 @@ nav{border-bottom:1px solid #1d2230}
 </main>
 <script>
 /* ตั้งค่า: ใส่เบอร์ PromptPay (มือถือ 10 หลัก หรือเลขบัตร 13 หลัก) และชื่อบัญชี แล้วโหมดทดสอบจะปิดเอง */
-const PROMPTPAY = "";
+const PROMPTPAY = "0621252620";
 const ACCOUNT_NAME = "";
 const ORDERS = "orders-05a7e2c0476859d0";
 const TEST_ID = "0000000000000";   // เลขไม่มีอยู่จริง สแกนแล้วธนาคารจะไม่ให้โอน
@@ -127,7 +127,7 @@ function payload(id,amount){id=id.replace(/\D/g,'');const acc=id.length>=13?f2('
 const test=!PROMPTPAY;$('testBar').hidden=!test;
 function render(){segVis();const [n,p]=ITEMS[+$('item').value],a=deposit?Math.ceil(p/2):p;
  {const k=ITEMS[+$('item').value][2],bn=bonusOf(k);$('bon').hidden=!bn;if(bn)$('bon').innerHTML=`🎁 ${PROMO.name}: รับฟรีเพิ่ม +${bn} เครดิต (ได้ทั้งหมด ${PLANS[k].c+bn})<small>ถึง ${PROMO.until_text} เท่านั้น</small>`}
- $('amt').textContent='฿'+a.toLocaleString();$('who').textContent=(test?'บัญชีตัวอย่าง (ทดสอบ)':(ACCOUNT_NAME||'')) +' · '+(isPlan()?'จ่ายแล้วใช้งานได้ทันที':deposit?'มัดจำ 50%':'ชำระเต็มจำนวน');
+ $('amt').textContent='฿'+a.toLocaleString();$('who').textContent=(test?'บัญชีตัวอย่าง (ทดสอบ)':(ACCOUNT_NAME||('พร้อมเพย์ '+PROMPTPAY.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1-$2-$3')))) +' · '+(isPlan()?'จ่ายแล้วใช้งานได้ทันที':deposit?'มัดจำ 50%':'ชำระเต็มจำนวน');
  const pl=payload(test?TEST_ID:PROMPTPAY,a);$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=0&ecc=M&data='+encodeURIComponent(pl);return {n,a}}
 $('item').onchange=render;
 $('dep').onclick=()=>{deposit=true;$('dep').setAttribute('aria-pressed',true);$('full').setAttribute('aria-pressed',false);render()};
