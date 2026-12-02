@@ -1,0 +1,41 @@
+{
+ "id": "e238605ede0f3fbc",
+ "customer": "🔒",
+ "plan": "t1",
+ "credits": 1,
+ "expires": 1803993630.4494886,
+ "created": 1796217630.4494896,
+ "paid": true,
+ "verified": false,
+ "notice": "",
+ "test": false,
+ "clips": [],
+ "queue": [],
+ "referred_by": "",
+ "topups": [
+  {
+   "plan": "t1",
+   "credits": 1,
+   "bonus": 0,
+   "amt": 19,
+   "ref": "SS261202-NUAK",
+   "time": 1796217630.4494922,
+   "test": false,
+   "agree": "2026-12-02"
+  }
+ ],
+ "referrals": [],
+ "reissued": 1,
+ "enc": {
+  "iv": "7JbRm77pYcX9PaxU",
+  "d": "sihcSoHW1udIV5HijYkK+STF7qetvmSfyj1sUUZiyDaRCYhJibqwO8UP3cjTowG84H384P2XSnPpaBT0pUmOGYrKQCNZDQY8PuwtEqchkLr/FWU="
+ },
+ "ko": {
+  "iv": "quDe3hArYtCPf25z",
+  "d": "6bIEA9xZNth4qqWZ6Ap0Lu2k820DQyf+HMjLm9fmlHHmUWSgLmOgZhMhqEG5/h95"
+ },
+ "kc": {
+  "iv": "IDIHiifrcj83kopR",
+  "d": "w1kX7DF6KlSjuZUhoFx08CMhxN9sX1o5mKl1z8JYfgW4D0Wfkqjxtd/+dPECj2tM"
+ }
+}
