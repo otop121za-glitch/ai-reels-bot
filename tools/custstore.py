@@ -76,6 +76,10 @@ def load(path: Path) -> dict:
         q["topic"] = qt.get(q.get("rid"), q.get("topic", ""))
     for r, n in zip(c.get("referrals", []), p.get("rn", [])):
         r["name"] = n
+    if p.get("msgs"):
+        c["msgs"] = p["msgs"]
+    if p.get("nt"):
+        c["nt"] = p["nt"]
     cap = p.get("cap", {})
     for cl in c.get("clips", []):
         if str(cl.get("n")) in cap:
@@ -103,6 +107,13 @@ def dump(c: dict, code: str | None = None) -> str:
     for cl in c.get("clips", []):
         if cl.get("caption"):
             p["cap"][str(cl.get("n"))] = cl.pop("caption")
+    if c.get("msgs"):
+        p["msgs"] = c.pop("msgs")[-60:]
+        c["msgw"] = p["msgs"][-1].get("f") == "c"  # มีข้อความลูกค้ารอร้านตอบ (ไม่บอกเนื้อหา)
+    else:
+        c.pop("msgs", None)
+    if c.get("nt"):
+        p["nt"] = c.pop("nt")
     c["enc"] = _wrap(dk, json.dumps(p, ensure_ascii=False).encode())
     c["ko"] = _wrap(key, dk)
     if code:
@@ -114,3 +125,22 @@ def dump(c: dict, code: str | None = None) -> str:
 
 def save(path: Path, c: dict, code: str | None = None):
     Path(path).write_text(dump(c, code), "utf-8")
+
+
+INBOX = ROOT / "customers" / "_inbox.json"
+
+
+def inbox_load() -> list:
+    """ข้อความจากผู้ที่ยังไม่มีบัญชี (แชทบอท -> ส่งถึงร้าน) เข้ารหัสด้วยกุญแจร้านทั้งไฟล์"""
+    if not INBOX.exists():
+        return []
+    j = json.loads(INBOX.read_text("utf-8"))
+    key = mk()
+    return json.loads(_unwrap(key, j["enc"])) if key and j.get("enc") else []
+
+
+def inbox_save(items: list):
+    key = mk()
+    if not key:
+        return
+    INBOX.write_text(json.dumps({"enc": _wrap(key, json.dumps(items[-200:], ensure_ascii=False).encode())}), "utf-8")

@@ -41,6 +41,11 @@ label{display:grid;gap:6px;font:600 14px Prompt,sans-serif}
 .xl{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
 .tip{position:absolute;pointer-events:none;background:#0d0f14;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%)}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.inbox{background:var(--card);border:1px solid var(--yl);border-radius:16px;padding:14px 16px;margin:0 0 14px}.inbox h2{font:800 18px Prompt,sans-serif;margin:0 0 8px}
+.ibi{border-top:1px solid var(--line);padding:10px 0}.ibi p{margin:4px 0;white-space:pre-wrap}.ibi small{color:var(--mute)}
+.chat{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:10px}.chat .m{max-width:88%;padding:6px 10px;border-radius:12px;margin:4px 0;white-space:pre-wrap;font-size:14px}
+.chat .c{background:#1c2130}.chat .o{background:#123b2a;margin-left:auto}.chat textarea{width:100%;box-sizing:border-box;margin-top:6px}
+.tag.msg{background:rgba(255,212,0,.15);color:var(--yl)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .kpis div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .kpis b{display:block;font:800 26px Prompt,sans-serif;color:var(--yl);line-height:1.1}.kpis small{color:var(--mute);font-size:13px}
@@ -92,6 +97,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
     <section class="quota" id="unlock" hidden><b>🔐 ข้อมูลลูกค้าถูกเข้ารหัสแล้ว (PDPA)</b>
       <p class="muted">ชื่อ ช่องทางติดต่อ และรายละเอียดงานของลูกค้า คนอื่นเปิดอ่านไม่ได้ กดปลดล็อกครั้งเดียวต่อเครื่อง (รอประมาณ 1 นาที)</p>
       <div class="bar"><button class="btn y" id="unlockBtn" type="button">🔓 ปลดล็อกข้อมูลลูกค้าในเครื่องนี้</button><span class="muted" id="umsg" role="status"></span></div></section>
+    <section class="inbox" id="inbox" hidden aria-labelledby="inboxh"><h2 id="inboxh">💬 ข้อความรอตอบ <span id="inboxn"></span></h2><div id="inboxl"></div></section>
     <section class="quota" id="quota" aria-live="polite"><div class="big"><b id="qn">…</b><span>คลิปที่ยังทำได้วันนี้ (ประมาณ)</span></div>
       <p class="muted" id="qsub">กำลังคำนวณโควตา AI…</p>
       <details><summary class="muted">ดูโควตาแต่ละรุ่น AI</summary><ul class="qbars" id="qbars"></ul>
@@ -149,7 +155,7 @@ $('unlockBtn').onclick=unlock;
 async function load(){$('list').innerHTML='<p class="muted">กำลังโหลด…</p>';
  const r=await gh('/contents/customers');if(!r.ok)throw new Error('โหลดรายชื่อไม่ได้ ('+r.status+')');
  const files=(await r.json()).filter(f=>/^[0-9a-f]{16}\.json$/.test(f.name));
- CUST=(await Promise.all(files.map(f=>getFile(f.name.slice(0,16)).then(x=>x.c).catch(()=>null)))).filter(Boolean).sort((a,b)=>(b.created||0)-(a.created||0));render()}
+ CUST=(await Promise.all(files.map(f=>getFile(f.name.slice(0,16)).then(x=>x.c).catch(()=>null)))).filter(Boolean).sort((a,b)=>(b.created||0)-(a.created||0));render();await inboxLoad();inboxRender();if(new URLSearchParams(location.search).get('msg')==='1')$('inbox').scrollIntoView({behavior:'smooth'})}
 const st=c=>c.revoked?'rev':c.verified?'ok':'wait';
 const money=c=>(c.topups||[]).reduce((a,t)=>a+(+t.amt||PRICE[t.plan]||0),0)||(PRICE[c.plan]||0);
 const dt=t=>t?new Date(t*1000).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'-';
@@ -165,6 +171,7 @@ function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue|
  <div class="acts">${s!=='ok'&&!c.revoked?`<button class="btn g" data-a="verify">✅ เงินเข้าแล้ว</button>`:''}${c.revoked?`<button class="btn g" data-a="unrevoke">♻️ เปิดใช้คืน</button>`:`<button class="btn r" data-a="revoke">⛔ ระงับ</button>`}<button class="btn" data-a="edit">✏️ แก้ไข</button><button class="btn" data-a="newcode">🔑 ออกรหัสใหม่</button><button class="btn r" data-a="del">🗑️ ลบบัญชี</button></div><div class="nc" hidden></div>
  <div class="edit" hidden><label>ชื่อลูกค้า<input name="customer" value="${esc(c.customer)}"></label><label>เครดิต<input name="credits" type="number" min="0" max="999" value="${+c.credits||0}"></label><label>ใช้ได้ถึง<input name="expires" type="date" value="${new Date((c.expires||Date.now()/1000)*1000).toISOString().slice(0,10)}"></label>
   <div class="full"><button class="btn" data-a="cancel">ยกเลิก</button><button class="btn y" data-a="save">💾 บันทึก</button></div></div>
+ ${(c.msgs&&c.msgs.length)||c.msgw?`<details class="chat" ${c.msgw?'open':''}><summary>💬 แชทกับลูกค้า ${c.msgw?'<span class="tag msg">รอตอบ</span>':''}</summary>${(c.msgs||[]).slice(-12).map(m=>`<div class="m ${m.f==='o'?'o':'c'}">${esc(m.t)}<br><small class="muted">${m.f==='o'?'ร้าน':'ลูกค้า'} · ${new Date(m.ts*1000).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}<textarea rows="2" maxlength="500" placeholder="พิมพ์ตอบลูกค้า… (ลูกค้าเห็นในแชทห้องทำงาน + แจ้งเตือนถ้าเปิดไว้)"></textarea><button class="btn y" data-a="reply">ส่งคำตอบ</button></details>`:''}
  <details><summary>ประวัติการจ่าย ${tops.length} ครั้ง · งาน ${q.length} รายการ · สมัคร ${dt(c.created)}</summary>
   <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต${t.bonus?` (โบนัส ${t.bonus})`:''} · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}${t.slip?(t.slip.ok?' · ✅ สลิปผ่าน':t.slip.ok===false?' · ❌ '+esc(t.slip.why):' · ⚠️ '+esc(t.slip.why)):''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
   <ul class="list">${(c.clips||[]).slice().reverse().slice(0,10).map(x=>`<li>🎬 ${esc(x.title||'')}${x.rate?' · '+'⭐'.repeat(x.rate):''}${x.fixof?' · ✏️ ฉบับแก้':''}</li>`).join('')}</ul>
@@ -214,12 +221,29 @@ function sales(){const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e
 $('bars').addEventListener('pointerover',e=>{const b=e.target.closest('button');const t=$('btip');if(!b||!t)return;t.textContent=b.getAttribute('aria-label');t.hidden=false;
  const r=b.getBoundingClientRect(),p=$('bars').getBoundingClientRect(),i=b.querySelector('i').getBoundingClientRect();t.style.left=Math.min(p.width-60,Math.max(60,r.left-p.left+r.width/2))+'px';t.style.top=(i.top-p.top-4)+'px'});
 $('bars').addEventListener('pointerleave',()=>{const t=$('btip');if(t)t.hidden=true});
+
+/* กล่องข้อความ: ลูกค้าที่รอตอบ + คนทั่วไปที่ถามผ่านแชทบอท (customers/_inbox.json เข้ารหัสด้วยกุญแจร้าน) */
+let INBOX={items:[],sha:null};
+async function inboxLoad(){if(!MK){try{const r=await gh('/contents/customers/_inbox.json');if(r.ok){$('unlock').hidden=false;$('inbox').hidden=false;$('inboxl').innerHTML='<p class="muted">มีข้อความใหม่ กดปลดล็อกข้อมูลลูกค้าด้านบนเพื่ออ่าน</p>'}}catch(e){}return}try{const r=await gh('/contents/customers/_inbox.json');if(!r.ok){INBOX={items:[],sha:null};return}const j=await r.json(),raw=JSON.parse(b64d(j.content));
+ INBOX={items:raw.enc?JSON.parse(new TextDecoder().decode(await CustCrypt.unwrap(MK,raw.enc))):[],sha:j.sha}}catch(e){INBOX={items:[],sha:null}}}
+function inboxRender(){if(!MK&&INBOX.items.length===0&&!CUST.some(c=>c.msgw))return;const wait=CUST.filter(c=>c.msgw),anon=INBOX.items.filter(x=>!x.done);const n=wait.length+anon.length;$('inbox').hidden=!n;$('inboxn').textContent=n?`(${n})`:'';
+ $('inboxl').innerHTML=wait.map(c=>`<div class="ibi"><b>👤 ${esc(c.customer)}</b> <small>ลูกค้า · ตอบในการ์ดลูกค้าด้านล่าง</small><p>${esc(((c.msgs||[]).filter(m=>m.f==='c').pop()||{}).t||'')}</p><button class="btn" data-go="${esc(c.id)}">ไปตอบ ↓</button></div>`).join('')+
+  anon.map(x=>`<div class="ibi"><b>🙋 คนทั่วไป</b> <small>${new Date(x.ts*1000).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · จากหน้า ${esc(x.pg)}</small><p>${esc(x.t)}</p><small>ติดต่อกลับ: <b>${esc(x.ct||'-')}</b></small><br><button class="btn g" data-done="${esc(x.id)}">✅ ติดต่อกลับแล้ว</button></div>`).join('')}
+$('inboxl').addEventListener('click',async e=>{const g=e.target.closest('[data-go]'),d=e.target.closest('[data-done]');
+ if(g){const el=document.querySelector(`.cust[data-id="${g.dataset.go}"]`);if(el){el.scrollIntoView({behavior:'smooth'});const ch=el.querySelector('.chat');if(ch){ch.open=true;const t=ch.querySelector('textarea');setTimeout(()=>t&&t.focus(),400)}}return}
+ if(d){d.disabled=true;try{await inboxLoad();const it=INBOX.items.find(x=>x.id===d.dataset.done);if(it)it.done=true;
+  const r=await gh('/contents/customers/_inbox.json',{method:'PUT',body:JSON.stringify({message:'owner: inbox done',content:b64e(JSON.stringify({enc:await CustCrypt.wrap(MK,new TextEncoder().encode(JSON.stringify(INBOX.items)))})),sha:INBOX.sha})});
+  if(!r.ok)throw new Error('บันทึกไม่สำเร็จ ('+r.status+') ลองโหลดใหม่');INBOX.sha=(await r.json()).content.sha;inboxRender();toast('✅ เรียบร้อย')}catch(err){toast('⚠️ '+err.message);d.disabled=false}}});
 /* แก้ไฟล์ลูกค้า: อ่านล่าสุด -> แก้ -> บันทึก (ชนกับระบบอัตโนมัติ = ลองใหม่ 1 ครั้ง) */
 async function update(id,fn,msg){for(let k=0;k<2;k++){const {c,sha}=await getFile(id);fn(c);
  const r=await gh(`/contents/customers/${id}.json`,{method:'PUT',body:JSON.stringify({message:`owner: ${msg} ${id}`,content:b64e(JSON.stringify(await toFile(c),null,1)),sha})});
  if(r.ok){const i=CUST.findIndex(x=>x.id===id);if(i>=0)CUST[i]=c;render();return}if(r.status!==409&&r.status!==422)throw new Error('บันทึกไม่สำเร็จ ('+r.status+')')}throw new Error('ข้อมูลเพิ่งถูกแก้พร้อมกัน ลองอีกครั้ง')}
 $('list').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const art=b.closest('.cust'),id=art.dataset.id,a=b.dataset.a,c=CUST.find(x=>x.id===id);
- if(a==='edit'){art.querySelector('.edit').hidden=false;return}if(a==='cancel'){art.querySelector('.edit').hidden=true;return}
+ if(a==='edit'){art.querySelector('.edit').hidden=false;return}
+ if(a==='reply'){const ta=b.parentElement.querySelector('textarea'),t=ta.value.trim();if(!t){ta.focus();return}b.disabled=true;
+  try{await update(id,x=>{x.msgs=(x.msgs||[]).concat({f:'o',t,ts:Math.floor(Date.now()/1000)})},'reply');const cc=CUST.find(x=>x.id===id);
+   if(cc&&cc.nt)fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify({topic:cc.nt,priority:4,tags:['speech_balloon'],title:'💬 ร้านตอบกลับแล้ว',message:'แตะเพื่อดูคำตอบในห้องทำงาน',click:'https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/app.html?chat=1'})}).catch(()=>{});
+   toast('✅ ส่งคำตอบแล้ว');inboxRender()}catch(err){toast('⚠️ '+err.message);b.disabled=false}return}if(a==='cancel'){art.querySelector('.edit').hidden=true;return}
  if(a==='del'){if(!confirm(`ลบบัญชี "${c.customer}" ถาวร?\n\n• รหัสของลูกค้าคนนี้จะใช้เข้าห้องทำงานไม่ได้อีก\n• เครดิตที่เหลือ ${c.credits??0} เครดิตจะหายไป\n• คลิปที่ทำไปแล้วจะไม่แสดงในห้องทำงาน\n\n(ถ้าแค่สลิปปลอม แนะนำกด "ระงับ" แทน เปิดคืนได้)`))return;
   b.disabled=true;try{const {sha}=await getFile(id);const r=await gh(`/contents/customers/${id}.json`,{method:'DELETE',body:JSON.stringify({message:`owner: delete ${id}`,sha})});
    if(!r.ok)throw new Error('ลบไม่สำเร็จ ('+r.status+')');CUST=CUST.filter(x=>x.id!==id);render();toast('🗑️ ลบบัญชีแล้ว')}catch(err){toast('⚠️ '+err.message);b.disabled=false}return}

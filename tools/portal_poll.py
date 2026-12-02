@@ -108,7 +108,7 @@ for m in msgs:
         st["h"] = (st["h"] + [hsh])[-2000:]
         print("⚠️ ข้ามคำสั่งที่อ่านไม่ได้", flush=True)
         continue
-    if ACCOUNTS_ONLY and req.get("type") not in ("signup", "key", "rate"):
+    if ACCOUNTS_ONLY and req.get("type") not in ("signup", "key", "rate", "ask"):
         continue  # รอบเร็ว: เปิดบัญชี/เพิ่มเครดิตก่อน งานทำคลิปรอรอบหลัก
     st["h"] = (st["h"] + [hsh])[-2000:]
     if abs(time.time() - (req.get("ts") or 0) / 1000) > 3 * 86400:
@@ -116,6 +116,31 @@ for m in msgs:
         continue
     i = cid(req.get("c", ""))
     f = ROOT / "customers" / f"{i}.json"
+    if req.get("type") == "ask":  # แชทบอท -> ส่งถึงเจ้าของร้าน
+        msg = str(req.get("m", ""))[:500].strip()
+        OWN = "https://otop121za-glitch.github.io/ai-reels-bot/docs/owner.html"
+        if msg and req.get("c") and f.exists():
+            c = CS.load(f)
+            c.setdefault("msgs", []).append({"f": "c", "t": msg, "ts": int(time.time())})
+            c["nt"] = "ssc-" + hashlib.sha256(("ntfy:" + CS.norm(req["c"])).encode()).hexdigest()[:20]
+            CS.save(f, c, req.get("c"))
+            STATE.write_text(json.dumps(st))
+            git_save(f"portal: msg {i}")
+            notify.send(f"💬 ลูกค้าถาม · {c.get('customer', '')}", msg[:300] + "\n\nแตะเพื่อตอบในหน้าหลังร้าน", url=OWN + "?msg=1",
+                        priority=4, tags="speech_balloon")
+        elif msg:
+            box = CS.inbox_load()
+            recent = sum(1 for x in box if time.time() - x.get("ts", 0) < 3600)
+            if recent < 30:  # กันสแปม: ชั่วโมงละไม่เกิน 30 ข้อความ
+                box.append({"id": m["id"], "t": msg, "ct": str(req.get("ct", ""))[:80], "pg": str(req.get("pg", ""))[:30],
+                            "ts": int(time.time()), "done": False})
+                CS.inbox_save(box)
+                STATE.write_text(json.dumps(st))
+                subprocess.run('git add customers/_inbox.json && git commit -qm "portal: inbox" && '
+                               'for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done', shell=True)
+                notify.send("💬 มีคนถามจากหน้าเว็บ", msg[:300] + f"\nติดต่อกลับ: {str(req.get('ct', ''))[:80]}", url=OWN + "?msg=1",
+                            priority=4, tags="speech_balloon")
+        continue
     if req.get("type") == "key":  # หน้าลูกค้าขอกุญแจฝั่งลูกค้า (บัญชีเก่าก่อนเข้ารหัส) -> ลูกค้าเปิดอ่านข้อมูลตัวเองได้
         if f.exists():
             CS.save(f, CS.load(f), req.get("c"))

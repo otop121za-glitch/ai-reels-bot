@@ -185,6 +185,7 @@ $('qsave').onclick=async()=>{const b=$('qsave');try{const a=document.createEleme
 $('qcopy').onclick=async()=>{const n=(PROMPTPAY||TEST_ID);try{await navigator.clipboard.writeText(n);$('qcopy').textContent='✅ คัดลอก '+n+' แล้ว'}catch(e){$('qcopy').textContent='เบอร์: '+n}};
 </script>
 <script src="bgfx.js"></script>
+<script src="chatbot.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
