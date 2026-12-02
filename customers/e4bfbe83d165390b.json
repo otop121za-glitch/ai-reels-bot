@@ -42,6 +42,5 @@
    "test": false
   }
  ],
- "revoked": true,
- "_credits_before": 0
+ "revoked": false
 }
