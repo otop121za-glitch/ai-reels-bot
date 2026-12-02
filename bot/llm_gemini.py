@@ -240,14 +240,16 @@ def loop(system: str, tools: list[dict], task: str, tool_fn, log, max_turns: int
 
 VISION_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite",
                  "gemini-3.1-flash-lite-preview"]
-_VISION = {"ok": True}
+_VISION = {"ok": True, "n": 0}
+VISION_MAX = int(os.getenv("VISION_MAX", "0") or 0)  # จำกัดครั้งที่ให้ AI ดูภาพต่อคลิป (0 = ไม่จำกัด) ประหยัดโควตาฟรี
 
 
 def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> list[int] | None:
     """ให้ AI ดูภาพตัวอย่างครั้งเดียว แล้วจัดอันดับทุกภาพที่ใช้ได้ (ใช้ซ้ำกับช็อตถัดไปของฉากเดียวกัน = ประหยัดโควตา)
     คืน [index เรียงจากดีสุด], [] = ไม่มีภาพไหนเหมาะ, None = ใช้งานไม่ได้ (โควตา/ผิดพลาด)"""
-    if not _VISION["ok"] or not thumbs:
-        return None
+    if not _VISION["ok"] or not thumbs or (VISION_MAX and _VISION["n"] >= VISION_MAX):
+        return None  # เกินโควตาที่ตั้ง -> ใช้ภาพที่แท็กตรงที่สุดแทน
+    _VISION["n"] += 1
     import base64
     parts = [{"text": f"ประโยคที่พากย์ในฉากนี้: \"{sentence}\"\nคำค้นภาพ: {keywords}\n"
                       f"ภาพตัวอย่างจากคลิปวิดีโอ {len(thumbs)} ภาพ (หมายเลข 0-{len(thumbs) - 1}) ด้านล่าง\n"
