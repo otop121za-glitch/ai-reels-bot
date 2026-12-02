@@ -298,7 +298,7 @@ for m in msgs:
             continue
         note = str(req.get("note", ""))[:300].strip()
         req = {**req, "t": f"{src.get('topic', '')}\n\n[ลูกค้าขอแก้ไขคลิปเดิม \"{cl.get('title', '')}\"]: {note}",
-               "s": src.get("style"), "m": src.get("char"), "v": src.get("voice")}
+               "s": src.get("style"), "m": src.get("char"), "v": src.get("voice"), "vs": src.get("vs")}
         cl["rev"] = True
         FREE = n
     topic = str(req.get("t", ""))[:900].strip()
@@ -307,8 +307,9 @@ for m in msgs:
     if ch not in CHARS and not CUSTOM.fullmatch(ch) and ch != "face":
         ch = ""
     vg = req.get("v") if req.get("v") in ("m", "f") else ""
+    vs = "footage" if req.get("vs") == "footage" else ""  # ภาพในคลิป: วิดีโอจริง (ไม่ระบุ = การ์ตูนหุ่นยนต์)
     K = 1 if FREE else (3 if req.get("n") == 3 else 1)  # สั่งเป็นชุด 3 คลิป (คนละมุม)
-    q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "voice": vg, "time": time.time(), "status": "queued",
+    q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "voice": vg, **({"vs": vs} if vs else {}), "time": time.time(), "status": "queued",
          **({"fix": FREE} if FREE else {}), **({"count": K} if K > 1 else {})}
     if c.get("expires", 0) < time.time():
         q["status"], q["note"] = "rejected", "เครดิตหมดอายุแล้ว เพิ่มเครดิตเพื่อใช้ต่อ"
@@ -398,7 +399,8 @@ for m in msgs:
            "COUNT": str(K), "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
            "CAST_NAMES": ",".join(re.sub(r"[^\w\u0E00-\u0E7F .'-]", "", x).strip()[:14] for x in str(req.get("cn") or "").split(",")[:3] if x.strip()),
-           "CHARACTER": chx, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn, "CHANNEL_NAME": chn}
+           "CHARACTER": chx, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn, "CHANNEL_NAME": chn,
+           **({"VIDEO_STYLE": "footage"} if q.get("vs") == "footage" else {})}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = CS.load(f)
     for x in c["queue"]:

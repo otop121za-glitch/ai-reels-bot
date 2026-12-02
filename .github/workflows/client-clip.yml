@@ -30,6 +30,10 @@ on:
       images:
         description: "ภาพประกอบในคลิป (path ใน repo คั่นด้วย , · เช่น ภาพหน้าจอสอนใช้ เรียงตามลำดับ)"
         default: ""
+      real:
+        description: "ภาพในคลิปเป็นวิดีโอจริง (ไม่ใช่การ์ตูนหุ่นยนต์)"
+        type: boolean
+        default: false
       own:
         description: "งานของร้านเอง (ใช้โควตาช่องเรา · ไฟล์เต็มไม่มีลายน้ำ · ใส่โลโก้ร้านท้ายคลิป)"
         type: boolean
@@ -68,6 +72,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ inputs.own && secrets.GEMINI_KEY_CHANNELS || secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
           PAID: ${{ inputs.own && '1' || '' }}
+          VIDEO_STYLE: ${{ inputs.real && 'footage' || 'drama' }}
           CLIENT_IMAGES: ${{ inputs.images }}
           CLIENT_IMAGES_MODE: ${{ inputs.images && 'steps' || '' }}
           BRAND_LOGO: ${{ inputs.own && 'docs/brand/sara.png' || '' }}
