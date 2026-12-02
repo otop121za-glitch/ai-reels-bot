@@ -87,6 +87,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     if prod and os.getenv("CLIENT_IMAGES_MODE") == "steps":  # ภาพหน้าจอสอนใช้: เรียงตามลำดับ กระจายทั้งคลิป
         m = min(len(prod), n)
         prod_at = {round(x * (n - 1) / max(1, m - 1)): prod[x] for x in range(m)}
+    elif prod and os.getenv("CLIENT_IMAGES_MODE") == "dense":  # ขายของ/รีวิวชุด: รูปสินค้าจริงเกือบทุกฉาก (ฉากเว้นฉาก)
+        prod_at = {k: prod[x % len(prod)] for x, k in enumerate(sorted({0, n - 1, *range(2, n - 1, 2)}))}
     else:
         prod_at = {k: prod[x % len(prod)] for x, k in enumerate(sorted({0, n - 1, *range(3, n - 1, 3)}))} if prod else {}
 
