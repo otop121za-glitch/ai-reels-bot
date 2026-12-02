@@ -118,7 +118,7 @@ for m in msgs:
     if req.get("type") == "signup":  # ซื้อแพ็กเกจในหน้าชำระเงิน -> ตรวจสลิปอัตโนมัติ -> เปิดใช้ทันที
         pl = PLANS.get(req.get("plan"))
         sv = {"ok": None, "why": ""}
-        if pl and not req.get("test"):
+        if pl and not req.get("test") and slipcheck.enabled():  # ยังไม่ได้ใส่คีย์ = ทำงานแบบเดิม
             try:
                 img = base64.b64decode(req.get("slip") or "") or None
             except Exception:
