@@ -34,6 +34,12 @@ def normalize_cast(cast) -> list[dict]:
     import os
     for c, nm in zip(out, [x.strip()[:14] for x in os.getenv("CAST_NAMES", "").split(",") if x.strip()]):
         c["name"] = nm
+    ch = os.getenv("CHARACTER", "").strip()
+    if ch:  # นักแสดงนำ = ตัวละครที่ลูกค้าเลือก · เพศตามเสียงที่เลือก
+        out[0]["src_key"], out[0]["accessory"] = ch, "none"
+        tv = os.getenv("TTS_VOICE", "")
+        if tv:
+            out[0]["gender"] = "female" if ("Premwadee" in tv or "Achara" in tv) else "male"
     # เสียง: เพศเดียวกันคนละโทน
     cnt = {"male": 0, "female": 0}
     for c in out:
@@ -90,8 +96,16 @@ def cast_track(narration_wav: Path, total: float, cast: list[dict], spans: list[
             who[i] = str(sp).lower()
 
     def parts(c, sc, dim):
+        src = None
+        if c.get("src_key"):  # ตัวละครที่ลูกค้าเลือก/สร้าง/จากรูปหน้า เป็นนักแสดงนำ
+            from . import editor
+            src = editor._mascot_src(c["src_key"])
+
         def ld(name):
-            im = Image.open(BASE / name).convert("RGBA")
+            if src:
+                im = src(name.replace(f"{c['palette']}_", "", 1).removesuffix(".png"))
+            else:
+                im = Image.open(BASE / name).convert("RGBA")
             im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
             if dim:
                 r, g, b, al = im.split()
@@ -101,7 +115,7 @@ def cast_track(narration_wav: Path, total: float, cast: list[dict], spans: list[
         p = c["palette"]
         d = {"head": {f"{e}{m}": ld(f"{p}_head_{e}{m}.png") for e in "oc" for m in "012"},
              "body": ld(f"{p}_body.png"), "arm": ld(f"{p}_arm.png")}
-        d["acc"] = ld(f"acc_{c['accessory']}.png") if c["accessory"] != "none" else None
+        d["acc"] = ld(f"acc_{c['accessory']}.png") if c["accessory"] != "none" and not src else None
         return d
     big, small = 0.95, 0.82
     P = {c["id"]: {"on": parts(c, big, False), "off": parts(c, small, True)} for c in cast}

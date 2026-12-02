@@ -304,7 +304,7 @@ for m in msgs:
     topic = str(req.get("t", ""))[:900].strip()
     style = req.get("s") if req.get("s") in STYLES else "sara"
     ch = str(req.get("m") or "")[:80]
-    if ch not in CHARS and not CUSTOM.fullmatch(ch):
+    if ch not in CHARS and not CUSTOM.fullmatch(ch) and ch != "face":
         ch = ""
     vg = req.get("v") if req.get("v") in ("m", "f") else ""
     K = 1 if FREE else (3 if req.get("n") == 3 else 1)  # สั่งเป็นชุด 3 คลิป (คนละมุม)
@@ -377,6 +377,18 @@ for m in msgs:
         pass
     if bn or bl:
         brief += "\n(ระบบจะใส่โลโก้และชื่อร้านของลูกค้าไว้ท้ายคลิปให้เอง ฉากสุดท้ายให้ชวนติดต่อหรือสั่งซื้อ)"
+    chx = ch
+    if ch == "face":  # ตัวละครจากรูปหน้าลูกค้า (แปลงเป็นการ์ตูนมาจากหน้าเว็บแล้ว) เก็บชั่วคราว ลบหลังทำคลิป
+        chx = ""
+        try:
+            raw = base64.b64decode(req.get("face") or "")
+            if 0 < len(raw) < 1_000_000 and raw[:3] == b"\xff\xd8\xff":
+                p_ = ROOT / "output" / "cimg" / q["rid"] / "face.jpg"
+                p_.parent.mkdir(parents=True, exist_ok=True)
+                p_.write_bytes(raw)
+                chx = "face:" + str(p_)
+        except Exception:
+            pass
     if imgs:
         brief += (f"\n\nลูกค้าแนบรูปสินค้าจริง {len(imgs)} รูป ระบบจะแทรกในฉากแรก ฉากสุดท้าย และทุก 3 ฉาก "
                   "ให้บทในฉากเหล่านั้นพูดถึงตัวสินค้าโดยตรง")
@@ -385,7 +397,7 @@ for m in msgs:
            "COUNT": str(K), "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
            "CAST_NAMES": ",".join(re.sub(r"[^\w\u0E00-\u0E7F .'-]", "", x).strip()[:14] for x in str(req.get("cn") or "").split(",")[:3] if x.strip()),
-           "CHARACTER": ch, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn}
+           "CHARACTER": chx, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = CS.load(f)
     for x in c["queue"]:

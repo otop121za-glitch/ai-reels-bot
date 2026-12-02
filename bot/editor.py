@@ -443,6 +443,51 @@ def contact_sheet(video: Path, out: Path, total: float, n: int = 8):
         raise RuntimeError(f"preview not written (rc={p.returncode}): {p.stderr[-600:]}")
 
 
+def _face_src(path: str):
+    """ตัวละครจากรูปหน้าลูกค้า (แปลงเป็นการ์ตูนมาแล้วจากหน้าเว็บ): ใส่หน้าแทนจอหน้าหุ่นยนต์ พูดแล้วคางขยับ"""
+    import numpy as np
+    from PIL import Image, ImageOps
+    if not Path(path).exists():
+        return None
+    base = config.BASE_DIR / "assets" / "cast"
+    head = np.array(Image.open(base / "white_head_c0.png").convert("RGBA")).astype(int)
+    lum = head[..., 0] * .3 + head[..., 1] * .59 + head[..., 2] * .11
+    dark = (lum < 70) & (head[..., 3] > 200)
+    ys, xs = np.where(dark)
+    x0, y0, x1, y1 = xs.min() - 6, ys.min() - 6, xs.max() + 6, ys.max() + 6
+    mk = np.zeros(dark.shape, np.uint8)
+    for y in range(y0, y1 + 1):  # เติมเต็มพื้นที่จอทีละแถว (รวมตาที่อยู่ในจอ)
+        row = np.where(dark[min(max(y, ys.min()), ys.max())])[0]
+        if len(row):
+            mk[y, max(row.min() - 6, 0):row.max() + 7] = 255
+    mask = Image.fromarray(mk, "L")
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    from PIL import ImageFilter
+    src = Image.open(path).convert("RGB")
+    face = ImageOps.fit(src, (w, h)).filter(ImageFilter.GaussianBlur(18))  # พื้นหลังจอ = สีจากรูปเบลอ
+    fs = int(h * 1.18)  # ทั้งหน้า (หน้าผาก-คาง) อยู่ในจอ ปากไม่โดนตัด
+    face.paste(src.resize((fs, fs)), ((w - fs) // 2, int(-h * 0.10)))
+
+    def jaw(m):  # ปากอ้า: ยืดครึ่งล่างของหน้าลงเล็กน้อยตามระดับเสียง
+        if not m:
+            return face
+        cut = int(h * 0.56)
+        low = face.crop((0, cut, w, h)).resize((w, int((h - cut) * (1 + 0.07 * m))))
+        out = face.copy()
+        out.paste(low, (0, cut))
+        return out
+    faces = {m: jaw(m) for m in range(3)}
+
+    def ld(name):
+        im = Image.open(base / f"white_{name}.png").convert("RGBA")
+        if name.startswith("head_"):
+            layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            layer.paste(faces[int(name[-1]) if name[-1].isdigit() else 0], (x0, y0))
+            im.paste(layer, (0, 0), mask)
+        return im
+    return ld
+
+
 def _custom_src(spec: str):
     """ตัวละครที่ลูกค้าสร้างเอง: "c:<สีหลัก>:<สีรอง>:<เครื่องประดับ+...>:<m|f>" (ย้อมสีแบบเดียวกับ docs/shop/charmaker.js)"""
     import re
@@ -512,6 +557,8 @@ def _mascot_src(key: str):
     key = "sara"/"adeet"/"kin" (assets/mascots2) หรือ "สี:เครื่องประดับ" เช่น "pink:bow" (assets/cast + หมวก/โบว์ทับหัว)"""
     from PIL import Image
     key = config.CHARACTER or key
+    if key.startswith("face:"):
+        return _face_src(key[5:])
     if key.startswith("c:"):
         return _custom_src(key)
     if ":" in key:
