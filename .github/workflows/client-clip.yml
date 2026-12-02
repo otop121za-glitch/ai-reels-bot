@@ -73,6 +73,7 @@ jobs:
           GEMINI_API_KEY: ${{ inputs.own && secrets.GEMINI_KEY_CHANNELS || secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
           PAID: ${{ inputs.own && '1' || '' }}
           VIDEO_STYLE: ${{ inputs.real && 'footage' || 'drama' }}
+          CHARACTER: ${{ inputs.real && 'none' || '' }}
           CLIENT_IMAGES: ${{ inputs.images }}
           CLIENT_IMAGES_MODE: ${{ inputs.images && 'steps' || '' }}
           BRAND_LOGO: ${{ inputs.own && 'docs/brand/sara.png' || '' }}

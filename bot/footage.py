@@ -99,6 +99,45 @@ def candidates_art(keywords: str, min_sec: float, used: set, strict: bool = True
     return out[:k]
 
 
+def candidates_pexels(keywords: str, min_sec: float, used: set, strict: bool = True, k: int = 6) -> list[dict]:
+    """วิดีโอถ่ายจริงจาก Pexels (ฟรี ใช้เชิงพาณิชย์ได้) · คลังภาพไลฟ์สไตล์/ร้านค้า/คนจริงดีกว่า Pixabay
+    แท็ก = ชื่อคลิปจากลิงก์ ใช้ให้ AI ดูภาพตัวอย่างตัดสินอีกชั้น"""
+    if not config.PEXELS_API_KEY:
+        return []
+    out = []
+    for orientation in ("portrait", None):
+        params = {"query": keywords[:100], "per_page": 20, "size": "medium"}
+        if orientation:
+            params["orientation"] = orientation
+        try:
+            r = requests.get(API, params=params, timeout=30, headers={"Authorization": config.PEXELS_API_KEY})
+            r.raise_for_status()
+        except requests.RequestException:
+            break
+        need = min_sec + 1.2 if strict else min(min_sec, 4)
+        for v in r.json().get("videos", []):
+            cid = f"px{v['id']}"
+            if cid in used or any(c["id"] == cid for c in out) or v.get("duration", 0) < need:
+                continue
+            link = _best_file(v)
+            if not link or not v.get("image"):
+                continue
+            slug = v.get("url", "").rstrip("/").rsplit("/", 1)[-1]
+            out.append({"id": cid, "url": link, "thumb": v["image"], "tags": " ".join(slug.split("-")[:-1]) or keywords,
+                        "vertical": v.get("height", 0) >= v.get("width", 0)})
+        if len(out) >= k:
+            break
+    out.sort(key=lambda c: c["vertical"], reverse=True)
+    return out[:k]
+
+
+def candidates_real(keywords: str, min_sec: float, used: set, strict: bool = True, k: int = 6) -> list[dict]:
+    """วิดีโอจริง: Pexels ก่อน (ภาพคน/ร้าน/สินค้าดีกว่า) แล้วเสริมด้วย Pixabay"""
+    a = candidates_pexels(keywords, min_sec, used, strict, k)
+    b = candidates_pixabay(keywords, min_sec, used, strict, k) if config.PIXABAY_API_KEY and len(a) < k else []
+    return (a + b)[:k]
+
+
 def search_pixabay(keywords: str, min_sec: float, used: set, strict: bool = True) -> str | None:
     c = candidates_pixabay(keywords, min_sec, used, strict, k=4)
     if not c:
@@ -159,7 +198,7 @@ _VCACHE: dict = {}  # (ประโยค, คำค้น) -> ภาพที�
 
 def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = (),
              theme: list[str] = (), context: str = "", log=print, art: bool = False) -> Path:
-    cand_fn = candidates_art if art else candidates_pixabay
+    cand_fn = candidates_art if art else candidates_real
     # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ธีมภาพของทั้งคลิป -> ตัวหลักคำเดียว (ไม่สุ่มภาพนอกเรื่อง)
     words = keywords.split()
     queries = [keywords, *[a for a in alts if a != keywords], *theme]
@@ -168,10 +207,10 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
     queries += [t.split()[0] for t in theme if t.split()]
     queries = list(dict.fromkeys(q for q in queries if q.strip()))
 
-    vision = bool(config.PIXABAY_API_KEY and config.GEMINI_API_KEY and context)
+    vision = bool((config.PIXABAY_API_KEY or config.PEXELS_API_KEY) and config.GEMINI_API_KEY and context)
     fallback, last = None, None
     for qi, q in enumerate(queries):
-        if config.PIXABAY_API_KEY:
+        if config.PIXABAY_API_KEY or (not art and config.PEXELS_API_KEY):
             cands = cand_fn(q, min_sec, used, True) or cand_fn(q, min_sec, used, False)
             if not cands:
                 continue
