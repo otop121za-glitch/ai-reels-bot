@@ -6,14 +6,14 @@
  "expires": 1803994553.5643494,
  "created": 1796218553.5643506,
  "paid": true,
- "verified": false,
+ "verified": true,
  "notice": "",
  "test": false,
  "clips": [
   {
    "n": 1,
    "title": "ความลับสองกระเพาะมด",
-   "duration": 61.0,
+   "duration": 61,
    "time": 1796219300.9571974,
    "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/0b9f5141b70be30e-1-45d1294b.mp4",
    "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/0b9f5141b70be30e-1.jpg",
@@ -45,13 +45,15 @@
    "agree": "2026-12-02"
   }
  ],
+ "referrals": [],
+ "revoked": false,
  "enc": {
-  "iv": "ZGxP3OUtl/PVepde",
-  "d": "ccyFSriHVtBysn6l/H3BXzyJu/Add7rIofEau/ekXWUNA3fnjOr8skAl1yAsVK/hMr6Dohbl+XPVlqPgY84Jj09oUb9okEzd8BICSaIaDetJBgY1LTBBTakxZZmLxWhlKHvOvcMzaNy0N2XshUZOkYbq5FjZZKSTEzuyWldjjz+nCIhWKimSEOxw8OBIj6f+BAQyhdv170Dnj5lv041TfXlWNHLm9S0Q9YaxWEnI3rGC4R3T3UpY4ENrpasTC4iAsMi1TecU0H64yI4gi6wCGhGRp4Z0uE7LeW48OqSNn0axDL7qVIkneq+tpf1Kerggbzx8nHipct90FeGSQ4sARM0rxis1oIjKxeGLqEEYYYWnaSAxKQfeTf1ZFwr5qf+6xGPm/4bFZl0ZIFJ7womvTFqQI+f1RW8aMYk+zOVHxh96xYNZjAJfNBRuaFs8f415G3+2e8kgXUKxSUOdrKls2gtfzE2gyTXBFaZNepuc4MpjsYRDz9mKKv43YsPb9e6BhjiXX0BVNIBIUmnkbfkUMRyMK5Edio0aIa6fwocObrY/eZ+VK/Uweyf8WIOEYhV4r6ak6B8QwmMBtRc9PtZETShGFo6tO1N6/561MpAhnbioVWG3OTV0X2A/phC8BmuDT00h4YrvT/FpM4Z4S/sl0LQN5yY/vfDDSebGVb/gdGL8BBPtyLp3RfPrvV6o6tbk90Mkj4X67MwHCRY9hCeekTwdDZj8VDpTQpMqkfaNqyr9hvhl2Mk4YqbrTqTVarPN0gufKF62EDZWetKvFuyosiEwn++RODTZMG0l24d0Fcs3WcfLzHvFLn5yU8IEXk/qpnLBCtHCZU3P6oRPo+76yjj9gRWCi/+F5C4qScG4SQGCjT23+OJL4LyS0oGhzRP9DuJQ6nKjLM+Cy0QqOpO4u32fh0AzJA0A4UrSlmnQ0SQULLIJgB/Jz45v1UTARtuqlQunkTJRdFL93pI+11rhVjxmblYXbH00sRctOKZxHgdXpF7VB5hiEhfoBCGMEleop3VizKdWQIiTOQVLu/EUMMjDrIlhHJaK7ISwjiXauXh8Me+ihSPlPQnQBLcnpaQKs41f/qjmReds/gtBQnRxdPHmwc9ahzEYNCdRNuq0kTfSLMXyaqLps2pnX6SiKmRmrsbmJiHnekxr0qCs3aJCkY9YUys6EoJ2UT8X59tZrYgdMZsfkTW/"
+  "iv": "XDGTY4pMxbMMgNdk",
+  "d": "wLqK4OwYqovpeM9U7q5HGD0vYTe4WaVhzJ2oKzlqDTZtbj+DxycWrSIbeYSXBwGQkyo+aVY12gc0Hj2MTf1721Mltj4O2/E728FzNZ6udRhUliEjerCH7bhma3s9/r8dqG7FXuWg1Mok94TlPUuam0bMa/Fdjm4sqrcmEUlcG7DXCHFEBbaWCMdtvBuXKbOt1PT7n4Xd/YtD6yvfB9MEde/wwaameIhUq11xDHda7sa+epZJhwttIPCLUHoOphKxfCYDYaZiOdV4foIZP2wOhxtVPq52byW1juIxViXcFQADZutfcxk4xUyh9LyN8Klt9UHQKIO4e9JqdlcAmPFYrZHBA+/LfzGbXcecULO9n3TGOl8g+RQYt0BHNYA+OeI6qYW9PWkIhyhxghKDGligR9yyWnaTAi+/EvyJxL4+gWa92uf6ZPBvizLbnaMLuOVW3y7p6qlP9uNxeFydVsDh1+O9L2Uvirp7eoZoReVpsZoCpJvNt3TITp99hUpsPSQIPUshUw2cKt2Rmh2fehf24qBOnzrpFTJCC3bW2OC/0EUc6E4hlrg6j8HPNKzpm+QHHHvZJKXiokbN3ssuEzAifn33Oxu4b7c6miYW8WVqJmMtpLrVvnT63dZuC/hmC3Br7iTOCWNJAaEgSSVJ55WgHVJ3c8muSciWEEPQ/dgib+dmMJvHtEG8o+rKNHoyiLddsSTSgnkutxkBxy15y1IAs5tjLyP8VjZTdIUcNsRCjrQx8LPfKIUiit02Vc4HXMoKFN842hU205/jjgvNpvKtF7dvCKQ8DcpKBaJWegDH7yX3dACtz2R1h1T+0c5zUDjzpzW2YsB1CgJwl9VlAEjoyPw1XgsTQhgN5BOMLk3RXUpGFpw9STA3qi8voMCVrOYpVzXW/ZZNKnAx/BGyP4yJDZPnrVE2WoBTXkHQ3J8g1ijwYQIk/BA4OgBHSSUGeBEVOaNCZq9SCJ2483owpzvlY+14i0oT9r0HQATMMXapFIVjrX5zyCTC94VoZrhvwxy37UcEy+8DDGp9B/Gc/4IN2qZjCEBWTTO37vX6edVRehKFBgfg0+wBFIO6puQOd+PsElfMrL27SGiAioabzKRWRoeNWxvgy7pBSDjlj7c+5x8OxBReDrlB4J2jSQpbXjWoGibykrPPos5U8H6kJ/HXRK2p+DaCEr2v16BHnw=="
  },
  "ko": {
-  "iv": "VLOBNefRxI2Ch/+d",
-  "d": "zv1k3EsHMcy/06coHWAVKJfLnsbh9GsQ8SWcnFFBEI+ATavzOBUVMeisFpEvzu81"
+  "iv": "ihA2B0ozIu8HEsXY",
+  "d": "Awbc2aBKnh7ZJGfQUoUhlK8APfSegmWrq7Zxu9L1Dxo6KXSyiiuI50cCY0vsdmQa"
  },
  "kc": {
   "iv": "EACx2lJ1UXlAKFt7",
