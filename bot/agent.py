@@ -161,6 +161,11 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         task = (f"เพจนี้ชื่อ {config.PAGE_NAME} ทำคลิปแนว: {config.NICHE} เท่านั้น — "
                 "ถ้าเทรนด์ไหนเข้ากับแนวนี้ให้ใช้ ถ้าไม่มีให้เลือกเรื่องน่าสนใจในแนวนี้ที่ยังไม่เคยทำ (ดู get_history)")
     task += f"\nอนุญาตให้โพสต์: {'ใช่' if publish else 'ไม่ (ทำคลิปอย่างเดียว)'}"
+    tools = TOOLS
+    if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: หัวข้อมาแล้ว ไม่ต้องดูเทรนด์/ประวัติ ค้นสั้นๆ ให้เร็ว
+        tools = [t for t in TOOLS if t["name"] not in ("get_trends", "get_history")]
+        task += ("\nนี่คืองานลูกค้า: ข้ามขั้นเลือกหัวข้อ (ไม่มี get_trends/get_history) "
+                 "web_search แค่ 1-2 ครั้งพร้อมกันในเทิร์นเดียว แล้วเรียก make_video ทันที")
     messages = [{"role": "user", "content": task}]
     log(f"🚀 เริ่มงาน — {task.replace(chr(10), ' | ')}")
 
@@ -223,7 +228,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
 
     try:
         if provider == "gemini":
-            done = llm_gemini.loop(SYSTEM, TOOLS, task, tool, log, MAX_TURNS)
+            done = llm_gemini.loop(SYSTEM, tools, task, tool, log, MAX_TURNS)
             if done is not None:
                 log(f"🏁 จบงาน: {done}")
                 _summary(f"\n## 🏁 สรุป\n{done}")
@@ -231,7 +236,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 log("⏱️ ครบจำนวนรอบสูงสุด หยุดงาน")
         for _ in range(MAX_TURNS if provider == "claude" else 0):
             resp = client.messages.create(model=config.CLAUDE_MODEL, max_tokens=8000,
-                                          system=SYSTEM, tools=TOOLS, messages=messages)
+                                          system=SYSTEM, tools=tools, messages=messages)
             messages.append({"role": "assistant", "content": resp.content})
             results, done = [], None
             for b in resp.content:

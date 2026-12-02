@@ -78,6 +78,10 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
                 if m and int(m.group(1)) <= 8 and attempt == 0:
                     time.sleep(int(m.group(1)) + 1)
                     continue
+                if "PerDay" not in r.text:  # เต็มแค่รายนาที: ข้ามรุ่นเฉพาะครั้งนี้ ไม่ลดรุ่นถาวร
+                    last = f"{model}: 429 per-minute"
+                    print(f"[gemini] {last} -> ใช้รุ่นถัดไปชั่วคราว", flush=True)
+                    model = None
                 break
             if r.status_code in (500, 503):  # เซิร์ฟเวอร์ยุ่งชั่วคราว: ลองซ้ำครั้งเดียวแล้วเปลี่ยนรุ่น
                 if attempt == 0:
@@ -85,6 +89,8 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
                     continue
                 break
             break  # 404/400 -> ลองรุ่นถัดไป
+        if model is None:
+            continue
         state["mi"] = MODELS.index(model) + 1
         print(f"[gemini] เปลี่ยนรุ่น: {last}", flush=True)
     raise RuntimeError(f"Gemini ใช้ไม่ได้: {last}")

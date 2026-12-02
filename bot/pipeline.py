@@ -50,18 +50,28 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     spans = []
     # ขั้น 1: พากย์เสียงทุกฉากก่อน (เร็ว และต้องเรียงลำดับเพื่อล็อกเสียงตัวละคร) -> รู้ความยาวทุกฉาก
     plans = []
-    for i, s in enumerate(sc["scenes"]):
-        _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง" + (f" ({s.get('speaker', 'narrator')})" if cast else ""))
+
+    def voice(i):
+        s = sc["scenes"][i]
         raw = work / f"a{i}.mp3"
         if cast:
             v, pitch, rate = drama.voice_for(cast, s.get("speaker", ""))
-            spoken = tts.speak_as(tts.speakable(s), raw, v, pitch, rate, key=str(s.get("speaker", "narrator")))
-        else:
-            spoken = tts.speak(tts.speakable(s), raw)
+            return tts.speak_as(tts.speakable(s), raw, v, pitch, rate, key=str(s.get("speaker", "narrator")))
+        return tts.speak(tts.speakable(s), raw)
+
+    # ฉากแรกพากย์ก่อนเพื่อล็อกเสียง ที่เหลือพากย์พร้อมกัน 4 ฉาก
+    _log(job, f"🎙️ พากย์เสียง {n} ฉาก")
+    spoken_all = [voice(0)] if n else []
+    if n > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=1 if cast else max(1, int(os.getenv("TTS_WORKERS", "4")))) as ex:
+            spoken_all += list(ex.map(voice, range(1, n)))
+    for i, s in enumerate(sc["scenes"]):
+        spoken = spoken_all[i]
         dur = round(spoken + (0.12 if i < n - 1 else 1.4), 3)  # พูดต่อเนื่อง, ท้ายคลิปเผื่อการ์ดปิด
         spans.append((t, t + spoken, str(s.get("speaker", "")).lower()))
         pad = work / f"a{i}.wav"
-        editor.pad_audio(raw, dur, pad)
+        editor.pad_audio(work / f"a{i}.mp3", dur, pad)
         lens = editor.plan_shots(dur)
         if i < n - 1:
             lens[-1] += editor.T  # เผื่อช่วงทรานซิชัน
@@ -106,7 +116,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         return out, first
 
     from concurrent.futures import ThreadPoolExecutor
-    workers = max(1, int(os.getenv("SCENE_WORKERS", "2")))
+    workers = max(1, int(os.getenv("SCENE_WORKERS", "3")))
     with ThreadPoolExecutor(max_workers=workers) as ex:
         results = list(ex.map(visuals, plans))  # ผลเรียงตามลำดับฉากเสมอ
     scene_files = [r[0] for r in results]
