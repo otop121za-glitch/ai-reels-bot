@@ -9,7 +9,18 @@
  "verified": false,
  "notice": "",
  "test": false,
- "clips": [],
+ "clips": [
+  {
+   "n": 1,
+   "title": "ความลับทะเลดอง ขายดีอันดับ 1",
+   "duration": 52.8,
+   "time": 1796209781.4281518,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/02d4e2db6310342d-1-d7d5b1f6.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/02d4e2db6310342d-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/02d4e2db6310342d-1-d7d5b1f6.mp4"
+  }
+ ],
  "queue": [
   {
    "rid": "bl8UQ0vzpa8i",
@@ -17,7 +28,8 @@
    "char": "c:dark::none:m",
    "voice": "m",
    "time": 1796209056.492919,
-   "status": "working"
+   "status": "done",
+   "clip": 1
   }
  ],
  "referred_by": "",
@@ -33,15 +45,15 @@
   }
  ],
  "enc": {
-  "iv": "7M0AUz9cKoemYfo7",
-  "d": "piA71SO8kxLYziomdlKAtPEOKaeRFyBtAcZ6L2WBx9Wa4l7aBNTBkFmmNNiZOfEcMuK5Vq+ImsEWN2Q+BbDqCqCELOTEUnLPF+UEHBppJgouGDdZ/2aRk47OZtTtu0RCuzN9Dr1CkoZ1KX5C8MwqEcFbqgEfm65tDSyRTwSFfPZ4dz8gVvhlST+36oySQAXbE+8h+lkOvRaUTzaml0XmZpENkCzTNIS6M2UTNxYO2zJPi4XrEAU39DLAkT/XYbxZqSvy3cqfssOlIgN02WW4y8Plhg8JzguTiIU6ZexbBsqOfCfga38las/4mXwGMiTLI6oovP1x2M2DB3x57Hu3oJ0VoVobrysmT7qVHMXvd0DKiMtmi4+BHuVbw0aKh0EvoCwXaNsSqdr07UZCQ7HTU5yfTRx4"
+  "iv": "3U//UFtRP2zx4k/4",
+  "d": "njdIIUdzGSU3VsXrs3+ar3kt0Otu+Fwi3dc79j6/oKRRjjaxMtuc+GXaRMBpeA+ZVmWyuK4E+N3PSH66iNEmnDdjpHRVXF0D+n3dTki1EAKchYIE6daMUuQcz2CLd/vU+Vab7+0d7Ips4/cWh7RQNrfmXM6DlW/EnD6/L9+TaH4mtB+GbR8r9uYjk3M+hck6uCRHPtLOn2g4mUZ+UmLMdFmVUTuom3B6+NbfuLWjB/JnsW+yCXg0nWS4HmKPK/M5/i3rfDkWhHamY/OV4DgafSOavLhlXnj1BbfoUyqbwvFgW4VXeeiKtR1DlxkkLWFUW/bCuKl6LtvuIlbnjtCnfQ/pzSH3trfvaykzWFlOuxDP0b/PkkrXk2+FIv1NvJi5JSOSkNG68mIa7ZeaROsfWqgddIlN6BWtZkRKbEvusKoN9kjUgZlIUCiD2GdxZzdSrE6GmgnbnrBEh3KRKdaMS48xYZsjbGMbgAQYjazTMep3gRctMwd8YHsxmqyhECjRbqIbClxJ4ClOU7P6Q8EHaZkEvapkvlt66fUFr6sNf66EKDS5nta+U3sy/V9B8e6nE3hJJTr3M4f8FFW2TNAvUA/xlQbbrms3gcamW5mQpn70AMvYAtp6VeJ2FZGrEhweIXrrJ6WrcQEJqocFbbfmA9PtYB9DtuWYCf84zwfJLnsgJNJmfSBjtLwWQcMldphT5/7mBpko//3aDukGP/0NTaQ9okJNzEEIV0Wbt8Tm1FwggVSPA7XwNiElKHSj+4ySbng1hPIPm/MkgdHwGEIft/INrcyByLtQ65kUbzX9+pvCh/4Yjs1FLXlR9SRNM0F47pizT45KtcujJ+ItoYrn+8jFmli/mz0lpI8RhFtbN+bEEINqUQAGU4G4XxWl7cDksTAHQBXaRaUkw54KBeJIR5JPkjOWDwK+A7aO57HAJxJLC/35+Sd8NtbVahByP8fBbPHXRwlDdAa6MSSpvYtg6C3tMByEjhVu8CtqXWsUWtzNzvU++hCF6jia20BEQTy9DSWh40jeppzzYKV3uzCT/3lgv2dPbM4uI5LpoC1jGZbiPzPpXutFLJnqh7YiEmIY9nZvUxdsa2JzDcLHaXKdbfXe8dsSRH3sBWndIiCwcgRC1rq5WTQLy6rfo8Z2SecEsEQ0otMJPAme1Qw610GUwmgFnVP2bLMKe72esnJFqRQSMgeFG1S2PGwZi0JanQYLFogAlIlhmWhCbaQ8rOKi1D/70fVNvl1RpKhTjLxWMhIrWymcciO587GNsGGDqm0mT5RXEnb0diacPvl0YCgAVcQIJek="
  },
  "ko": {
-  "iv": "l72eOnUDBCE5vcw5",
-  "d": "bZ6TqbHsC00VF7ASgeUTfNgGmHbuXVE4N6gcT0lkyOlPY2Tq5Z4OW2E76weTr89r"
+  "iv": "pWvT3vbC/jmrJq/e",
+  "d": "PeJQailCnyfSHjRhKXFDTaR1RszemEK6K8oNSBKecBLpbNDrfXUJFTtQSqn577Wv"
  },
  "kc": {
-  "iv": "AGw2+1D1yHsrAHLJ",
-  "d": "q0f7NTv35JfQY0cprGGwdna0VEqlvX0Mqaikq41UhRVdP0lDHtEp36mkJu2FHorH"
+  "iv": "a4fp6I5TmEbwcod9",
+  "d": "wHi7+h35czCAjoyjlDOvMq/aAV0tJ6FFGui6qprAsTyZIygTnOsrOWvkhyhTioQX"
  }
 }
