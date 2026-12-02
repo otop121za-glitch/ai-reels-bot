@@ -360,7 +360,17 @@ const FACE=(()=>{let src=null,out='';const cv=document.getElementById('fprev'),c
    g.fillStyle='#fff7cc';g.fillRect(70,y-60,W-140,120);row('ยอดชำระ','฿'+(+t.amt||0).toLocaleString()+'.00',y+15,1);y+=150;
    g.fillStyle=C.verified?'#15803d':'#b45309';g.font=F(700,32);g.fillText(C.verified?'✔ ร้านยืนยันยอดเงินแล้ว':'⏳ รอร้านตรวจยืนยันยอดเงิน',70,y);y+=80;
    g.fillStyle='#6b7280';g.font=F(400,26);['เอกสารนี้ไม่ใช่ใบกำกับภาษี','เครดิตใช้ได้ 90 วันนับจากซื้อครั้งล่าสุด (แพ็กรายเดือน 30 วัน)','ข้อกำหนด: otop121za-glitch.github.io/ai-reels-bot/docs/shop/terms.html'].forEach(l=>{g.fillText(l,70,y);y+=44});
-   const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=no(t)+'.png';document.body.appendChild(a);a.click();a.remove();b.textContent='✅ บันทึกแล้ว'}};if(window.SS_CUSTOMER)ssReceipts(window.SS_CUSTOMER)})();
+   const name=no(t)+'.png',blob=await new Promise(r=>c.toBlob(r,'image/png')),url=URL.createObjectURL(blob);ssShowReceipt(url,name,blob)}};
+ /* มือถือหลายรุ่น (แอป Facebook/LINE, iPhone) ไม่ยอมโหลดไฟล์ตรงๆ -> เปิดรูปใบเสร็จเต็มจอ ให้กดแชร์/บันทึก หรือกดค้างที่รูปเพื่อบันทึก */
+ window.ssShowReceipt=function(url,name,blob){let o=document.getElementById('rcpov');if(o)o.remove();o=document.createElement('div');o.id='rcpov';o.setAttribute('role','dialog');o.setAttribute('aria-label','ใบเสร็จ');
+  o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,10,14,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto';
+  const f=new File([blob],name,{type:'image/png'}),canShare=!!(navigator.canShare&&navigator.canShare({files:[f]}));
+  o.innerHTML=`<img src="${url}" alt="ใบเสร็จ ${name}" style="max-width:100%;max-height:68vh;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5)">
+   <p style="margin:0;color:#fff;font:600 15px Prompt,sans-serif;text-align:center">📌 กดค้างที่รูป แล้วเลือก "บันทึกรูปภาพ" ได้เลย</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${canShare?'<button type="button" class="btn" data-a="share">📤 บันทึก / แชร์</button>':''}<a class="btn" href="${url}" download="${name}" data-a="dl">⬇️ ดาวน์โหลด</a><button type="button" class="btn" data-a="x">ปิด</button></div>`;
+  o.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(e.target===o||(a&&a.dataset.a==='x')){o.remove();return}
+   if(a&&a.dataset.a==='share'){try{await navigator.share({files:[f],title:'ใบเสร็จ สมองสะดุ้ง AI Studio'})}catch(_){}}});
+  document.body.appendChild(o)};if(window.SS_CUSTOMER)ssReceipts(window.SS_CUSTOMER)})();
 </script>
 </body>
 </html>
