@@ -165,7 +165,10 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
     if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: หัวข้อมาแล้ว ไม่ต้องดูเทรนด์/ประวัติ ค้นสั้นๆ ให้เร็ว
         tools = [t for t in TOOLS if t["name"] not in ("get_trends", "get_history")]
         task += ("\nนี่คืองานลูกค้า: ข้ามขั้นเลือกหัวข้อ (ไม่มี get_trends/get_history) "
-                 "web_search แค่ 1-2 ครั้งพร้อมกันในเทิร์นเดียว แล้วเรียก make_video ทันที")
+                 "web_search แค่ 1-2 ครั้งพร้อมกันในเทิร์นเดียว (เฉพาะความรู้ทั่วไปประกอบ) แล้วเรียก make_video ทันที\n"
+                 "ข้อมูลร้าน/สินค้า/ราคา/โปรโมชั่นที่ลูกค้าให้มาในหัวข้อ ถือเป็นข้อเท็จจริงใช้ได้เลย ไม่ต้องค้นยืนยัน "
+                 "แต่ห้ามแต่งตัวเลข ราคา โปร หรือสรรพคุณเพิ่มเองเด็ดขาด")
+        state["facts"] += "\n[ข้อมูลจากลูกค้า เชื่อถือได้ ใช้ได้ตามนี้]\n" + (topic or "")
     messages = [{"role": "user", "content": task}]
     log(f"🚀 เริ่มงาน — {task.replace(chr(10), ' | ')}")
 
@@ -183,7 +186,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         if name == "get_history":
             return [h.get("topic") for h in pipeline.load_history()][-40:]
         if name == "make_video":
-            if provider == "gemini" and not state["sources"]:
+            if provider == "gemini" and not state["sources"] and not os.getenv("CLIENT_ORDER"):
                 return {"error": "ห้ามทำคลิปโดยไม่มีข้อมูลยืนยัน: ต้อง web_search สำเร็จก่อนอย่างน้อย 1 ครั้ง "
                                  "ถ้าค้นหัวข้อนี้ไม่เจอ ให้เปลี่ยนไปหัวข้ออื่นที่ค้นเจอ"}
             chars = sum(len(x.get("text", "").replace(" ", "")) for x in inp.get("scenes", []))

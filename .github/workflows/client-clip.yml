@@ -27,6 +27,10 @@ on:
       order_id:
         description: "เลขออเดอร์เดิม (เว้นว่าง = สร้างใหม่ · ใส่เลขเดิม = เพิ่มคลิปในออเดอร์นั้น)"
         default: ""
+      own:
+        description: "งานของร้านเอง (ใช้โควตาช่องเรา · ไฟล์เต็มไม่มีลายน้ำ · ใส่โลโก้ร้านท้ายคลิป)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: client-clip
@@ -59,7 +63,10 @@ jobs:
           python3 -c "import json;p=[x for x in json.load(open('pages.json')) if x['key']=='$K'][0];print('niche='+p['niche'].replace(chr(10),' '))" >> "$GITHUB_OUTPUT"
       - name: 🎬 ทำคลิป
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
+          GEMINI_API_KEY: ${{ inputs.own && secrets.GEMINI_KEY_CHANNELS || secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
+          PAID: ${{ inputs.own && '1' || '' }}
+          BRAND_LOGO: ${{ inputs.own && 'docs/brand/sara.png' || '' }}
+          BRAND_NAME: ${{ inputs.own && 'สมองสะดุ้ง AI Studio · เริ่ม 19 บาท' || '' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELSAPIKEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
