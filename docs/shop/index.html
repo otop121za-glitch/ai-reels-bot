@@ -180,6 +180,7 @@ h1,h2,h3{font-family:Prompt,sans-serif;letter-spacing:-.2px}
 .pack.hot .go{background:var(--ink);color:var(--yl);box-shadow:0 4px 0 #000}.pack.hot .badge{background:var(--ink);color:var(--yl)}
 .incl{list-style:none;padding:0;margin:22px auto 0;max-width:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
 .incl li{position:relative;padding-left:26px;font-size:15.5px;color:#dfe3ec}.incl li::before{content:"✓";position:absolute;left:4px;color:var(--yl);font-weight:800}
+.pack.used{opacity:.55;filter:grayscale(.6);cursor:default}.pack.used:hover{transform:none}
 @media(max-width:560px){.pack{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px}.pack .go{grid-column:1/-1;text-align:center}.pack .cr{width:64px;height:64px}.pack .price{font-size:30px}.incl{grid-template-columns:minmax(0,1fr)}}
 .promo-box{display:inline-block;margin-top:12px;background:linear-gradient(90deg,#ffd400,#ffb300);color:var(--ink);border-radius:14px;padding:8px 14px;font:600 14.5px Prompt,sans-serif;box-shadow:0 8px 24px rgba(255,212,0,.25)}
 .pack .cr{position:relative}.pack .bn{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ff4d6d;color:#fff;font:800 11px Prompt,sans-serif;border-radius:999px;padding:2px 7px;box-shadow:0 3px 10px rgba(255,77,109,.4)}
@@ -467,7 +468,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
 /* โปรโมชั่น: หมดเขตแล้วซ่อนเอง · เก็บรหัสชวนเพื่อนจากลิงก์ ?ref= */
 {const UNTIL=1798736399;if(Date.now()/1000>UNTIL){document.querySelectorAll('[data-promo]').forEach(e=>e.remove());document.querySelectorAll('[data-per]').forEach(e=>e.textContent=e.dataset.per)}
  const r=new URLSearchParams(location.search).get('ref');if(r&&/^[0-9a-f]{8}$/i.test(r)){try{localStorage.setItem('ss_ref',r.toLowerCase())}catch(_){}}
- ssAcct(localStorage.getItem('ss_code')).then(a=>{if(a.usedT1){const t=document.querySelector('.pack[data-k=t1]');if(t)t.remove()}if(!a.exists){const n=document.getElementById('navLogin');if(n)n.textContent='เข้าสู่ระบบ'}})}
+ ssAcct(localStorage.getItem('ss_code')).then(a=>{if(a.usedT1){const t=document.querySelector('.pack[data-k=t1]');if(t){t.classList.add('used');t.removeAttribute('href');t.setAttribute('aria-disabled','true');const g=t.querySelector('.go');if(g)g.textContent='บัญชีนี้ใช้สิทธิ์แล้ว';const b=t.querySelector('.badge');if(b)b.textContent='✔ ใช้สิทธิ์แล้ว'}}if(!a.exists){const n=document.getElementById('navLogin');if(n)n.textContent='เข้าสู่ระบบ'}})}
 
 /* เช็กบัญชีที่เครื่องจำไว้กับข้อมูลจริง: บัญชีถูกลบ = ล้างรหัสเก่า · ซ่อนแพ็ก 19 บาทเฉพาะบัญชีที่เคยซื้อแพ็กทดลองแล้ว */
 async function ssAcct(code){try{code=String(code||'').trim().toUpperCase();if(!code)return {exists:false,usedT1:false};
@@ -475,7 +476,7 @@ async function ssAcct(code){try{code=String(code||'').trim().toUpperCase();if(!c
  const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
  const r=await fetch(`../../customers/${id}.json?t=${Date.now()}`,{cache:'no-store'});
  if(r.status===404){['ss_code','ss_name','ss_topup'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});return {exists:false,usedT1:false}}
- const j=await r.json();return {exists:true,usedT1:j.plan==='t1'||(j.topups||[]).some(t=>t.plan==='t1')}}catch(e){return {exists:true,usedT1:true}}}
+ const j=await r.json();return {exists:true,usedT1:j.plan==='t1'||(j.topups||[]).some(t=>t.plan==='t1')}}catch(e){return {exists:true,usedT1:false}}}
 {try{if(localStorage.getItem('ss_code')){const a=document.getElementById('navLogin');a.textContent='👤 ห้องของฉัน'}}catch(_){}}
 
 /* แตะการ์ดตัวละคร -> ตัวละครพูดแนะนำตัว */

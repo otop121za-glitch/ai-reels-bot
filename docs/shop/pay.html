@@ -132,7 +132,7 @@ async function ssAcct(code){try{code=String(code||'').trim().toUpperCase();if(!c
  const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
  const r=await fetch(`../../customers/${id}.json?t=${Date.now()}`,{cache:'no-store'});
  if(r.status===404){['ss_code','ss_name','ss_topup'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});return {exists:false,usedT1:false}}
- const j=await r.json();return {exists:true,usedT1:j.plan==='t1'||(j.topups||[]).some(t=>t.plan==='t1')}}catch(e){return {exists:true,usedT1:true}}}
+ const j=await r.json();return {exists:true,usedT1:j.plan==='t1'||(j.topups||[]).some(t=>t.plan==='t1')}}catch(e){return {exists:true,usedT1:false}}}
 if(OLD)ssAcct(OLD).then(a=>{if(a.exists&&a.usedT1)return;if(!a.exists&&!q.get('code')){OLD='';$('acct').hidden=true}
  triedT1=false;$('t1note').hidden=true;fillItems();const pl=q.get('plan');if(pl&&ITEMS.some(x=>x[2]===pl))$('item').value=String(ITEMS.findIndex(x=>x[2]===pl));render()});
 if(q.get('plan')&&PLANS[q.get('plan')]&&!ITEMS.some(x=>x[2]===q.get('plan'))&&q.get('plan')!=='t1'){ITEMS.push([PLANS[q.get('plan')].n,PLANS[q.get('plan')].p,q.get('plan')]);$('item').insertAdjacentHTML('beforeend',`<option value="${ITEMS.length-1}">${PLANS[q.get('plan')].n} — ${PLANS[q.get('plan')].p} บาท</option>`)}
