@@ -1,5 +1,5 @@
 {
- "updated": 1796165728.7368445,
+ "updated": 1796178674.6147735,
  "rpm_usd": [
   0.02,
   0.05
@@ -11,8 +11,17 @@
    "followers": 0,
    "reels": {
     "i5fD2C0COa8": {
-     "views": 472,
+     "views": 474,
      "likes": 8,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    },
+    "mfqPQ4VDUVo": {
+     "views": 0,
+     "likes": 0,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -24,11 +33,11 @@
     "title": "สมองสะดุ้ง",
     "subs": 0,
     "views": 0,
-    "videos": 2,
+    "videos": 3,
     "id": "UC_O-cCauzyty32GypOQP6SQ",
     "url": "https://www.youtube.com/@samongsadung"
    },
-   "total_views": 472,
+   "total_views": 474,
    "engagement": 8,
    "est_thb": [
     0.33,
@@ -43,8 +52,17 @@
    "followers": 1,
    "reels": {
     "fVmddf4cW-k": {
-     "views": 176,
+     "views": 179,
      "likes": 3,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    },
+    "dwEWGOXOALk": {
+     "views": 0,
+     "likes": 0,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -56,14 +74,14 @@
     "title": "อดีตไม่ลับ",
     "subs": 1,
     "views": 0,
-    "videos": 2,
+    "videos": 3,
     "id": "UCN87WcL9GfxnNKdMlqU1iQw",
     "url": "https://www.youtube.com/@adeetmailabth"
    },
-   "total_views": 176,
+   "total_views": 179,
    "engagement": 3,
    "est_thb": [
-    0.12,
+    0.13,
     0.31
    ],
    "notes": [
@@ -75,7 +93,7 @@
    "followers": 0,
    "reels": {
     "B61hfZTtsxI": {
-     "views": 151,
+     "views": 152,
      "likes": 1,
      "comments": 0,
      "shares": 0,
@@ -92,11 +110,11 @@
     "id": "UCsVSBHGXa8RluKKTNoDgaoQ",
     "url": "https://www.youtube.com/@janneemeeteema-c5s"
    },
-   "total_views": 151,
+   "total_views": 152,
    "engagement": 1,
    "est_thb": [
     0.11,
-    0.26
+    0.27
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
