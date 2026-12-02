@@ -56,18 +56,18 @@ def brand_end(src: Path, dst: Path, logo: str, name: str) -> bool:
         return False
     t0 = d - 3.0
     en = f"enable='gte(t,{t0:.2f})'"
-    chain = f"[0:v]drawbox=x=0:y=ih*0.28:w=iw:h=ih*0.44:color=black@0.62:t=fill:{en}[b0]"
+    chain = f"[0:v]drawbox=x=0:y=ih*0.14:w=iw:h=ih*0.40:color=black@0.62:t=fill:{en}[b0]"
     inputs = ["-i", str(src)]
     last = "[b0]"
     if logo and Path(logo).exists():
         inputs += ["-loop", "1", "-t", f"{d:.2f}", "-i", logo]
         chain += (f";[1:v]scale='min(420,iw)':-1,format=rgba,fade=in:st={t0:.2f}:d=0.5:alpha=1[lg]"
-                  f";{last}[lg]overlay=(W-w)/2:H*0.34-h/2+H*0.06:shortest=1:{en}[b1]")
+                  f";{last}[lg]overlay=(W-w)/2:H*0.29-h/2:shortest=1:{en}[b1]")
         last = "[b1]"
     if name:
         tf = dst.with_suffix(".txt")
         tf.write_text(name[:60], "utf-8")
-        y = "h*0.60" if logo else "(h-text_h)/2"
+        y = "h*0.45" if logo else "h*0.32"
         chain += (f";{last}drawtext=fontfile={font}:textfile={tf}:fontsize=58:fontcolor=white:borderw=4:bordercolor=black@0.8:"
                   f"x=(w-text_w)/2:y={y}:alpha='min(1,(t-{t0:.2f})/0.5)':{en}[b2]")
         last = "[b2]"
