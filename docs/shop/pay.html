@@ -100,7 +100,7 @@ const SHOW=['t1','c10','c20','c50'];
 const bonusOf=k=>Date.now()/1000<PROMO.until?(PROMO.bonus[k]||0):0;
 let ITEMS=SHOW.map(k=>[PLANS[k].n,PLANS[k].p,k]);
 const REQ="req-7f3c91b2e4d05a68";
-const KICK="";  // ลิงก์ Google Apps Script (ปุ่มสตาร์ทหุ่นยนต์ทันที) ว่าง = รอรอบปกติทุก 10 นาที
+const KICK="https://script.google.com/macros/s/AKfycbzkREawr0K7KiIhd1RQdULKvnI5tohyfq3Xxx2QsP0HP_q5zK_pssD1nCkordqeKkVq2A/exec";  // ลิงก์ Google Apps Script (ปุ่มสตาร์ทหุ่นยนต์ทันที) ว่าง = รอรอบปกติทุก 10 นาที
 const kick=()=>{if(KICK)fetch(KICK,{method:"POST",mode:"no-cors",body:"go"}).catch(()=>{})};
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
