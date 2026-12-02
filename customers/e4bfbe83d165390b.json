@@ -6,7 +6,7 @@
  "expires": 1803963203.264535,
  "created": 1796187203.2645361,
  "paid": true,
- "verified": false,
+ "verified": true,
  "notice": "",
  "test": false,
  "clips": [],
@@ -22,5 +22,6 @@
    "time": 1796187203.2645378,
    "test": false
   }
- ]
+ ],
+ "revoked": false
 }
