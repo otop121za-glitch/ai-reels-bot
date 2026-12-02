@@ -201,6 +201,10 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
     cand_fn = candidates_art if art else candidates_real
     # คำค้นหลัก -> คำค้นอื่นของฉากเดียวกัน -> ธีมภาพของทั้งคลิป -> ตัวหลักคำเดียว (ไม่สุ่มภาพนอกเรื่อง)
     words = keywords.split()
+    import os
+    client = bool(os.getenv("BRIEF", "").strip())
+    if client:  # คลิปร้านลูกค้า: ไม่ใช้คำธีมกว้างๆ (เช่น nature) ที่พาไปเจอภาพป่า/สัตว์ ไม่เกี่ยวกับร้าน
+        theme = ()
     queries = [keywords, *[a for a in alts if a != keywords], *theme]
     if len(words) > 1:
         queries += [" ".join(words[:2]), words[0]]
