@@ -231,7 +231,22 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 @media(prefers-reduced-motion:reduce){.guide .gbot::after,.guide.talk .gbot img{animation:none}}
 @media(max-width:860px){.hero .w,.contact{grid-template-columns:minmax(0,1fr)}.steps,.plans,.styles{grid-template-columns:minmax(0,1fr)}.plan.hot{transform:none}.more{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:1fr}nav .hide{display:none}.hero{padding-top:34px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bot{animation:none}.btn,.reel img{transition:none}}
+.livebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.livebar span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,212,0,.1);border:1px solid rgba(255,212,0,.35);border-radius:999px;padding:6px 14px;font:600 15px "Chakra Petch",Prompt,sans-serif}
+.livebar b{color:var(--yl);font:800 17px Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.livebar .dot{width:8px;height:8px;border-radius:50%;background:#2fd27a;box-shadow:0 0 0 0 rgba(47,210,122,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(47,210,122,0)}100%{box-shadow:0 0 0 0 rgba(47,210,122,0)}}
+.ba{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 26px}
+.ba article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ba .say{background:#0d0f14;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:15px;line-height:1.5}
+.ba .say small{display:block;color:var(--mute);font:600 12px "Chakra Petch",sans-serif;margin-bottom:2px}
+.ba .arr{text-align:center;color:var(--yl);font:800 15px Prompt,sans-serif}
+.ba button{position:relative;border:0;padding:0;background:#000;border-radius:14px;overflow:hidden;cursor:pointer;aspect-ratio:9/12}
+.ba button img{width:100%;height:100%;object-fit:cover;display:block}.ba button span{position:absolute;inset:auto 0 0 0;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font:700 14px Prompt,sans-serif;text-align:left}
+.ba button::after{content:"▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,212,0,.92);color:#0d0f14;display:grid;place-items:center;font-size:20px}
+@media(max-width:760px){.ba{grid-template-columns:minmax(0,1fr)}.ba article{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}.ba .arr{display:none}}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14"><link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
 <div class="topbar" data-promo>🎁 โปรเปิดร้าน: เพิ่มเครดิตรับฟรีเพิ่มสูงสุด +15 · ลองแค่ 19 บาท · ถึง 31 ธ.ค. 2569 <a href="#plans">ดูโปร →</a></div>
@@ -243,6 +258,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <h1>พิมพ์เรื่องที่อยากได้<br><em>หุ่นยนต์ AI</em> <span class="nw">ทำคลิปให้</span></h1>
     <p>คลิปสั้นพากย์ไทย ซับตัวใหญ่ ภาพประกอบสวย พร้อมลง TikTok · Reels · Shorts ไม่ต้องถ่าย ไม่ต้องตัดต่อ ไม่ต้องพากย์เอง</p>
     <div class="cta"><a class="btn y" href="#plans">เริ่มแค่ 19 บาท →</a><a class="btn ghost" href="#work">ดูผลงานจริง</a></div>
+    <div class="livebar" aria-live="polite"><span><i class="dot"></i>หุ่นยนต์ทำคลิปไปแล้ว <b id="cnt">…</b> คลิป</span><span data-promo>⏳ โปรหมดใน <b id="cd">…</b></span></div>
     <div class="ticks"><span>พากย์เสียงไทย</span><span>ซับตัวใหญ่</span><span>ดาวน์โหลดได้ทันที</span><span>ใช้เชิงพาณิชย์ได้</span></div>
   </div>
   <div class="stagepic" aria-hidden="true">
@@ -282,6 +298,9 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 
 <section id="work" class="dark"><div class="w">
   <div class="sh"><small>ผลงานจริง</small><h2>ทุกคลิปนี้ หุ่นยนต์ทำเองทั้งหมด</h2><p>ตั้งแต่เขียนบท พากย์เสียง หาภาพ จนถึงตัดต่อ ไม่มีคนแตะเลย</p></div>
+  <h3 style="text-align:center;margin:0 0 14px;color:var(--yl)">พิมพ์แค่นี้ → ได้คลิปนี้</h3>
+  <div class="ba" id="ba"></div>
+  <h3 style="text-align:center;margin:10px 0 14px">ผลงานล่าสุด</h3>
   <div class="reel" id="reel"></div>
   <p class="hint">← เลื่อนดู · แตะเพื่อเล่นคลิป →</p>
 </div></section>
@@ -293,6 +312,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <a class="pack" data-k="c10" href="pay.html?plan=c10"><div class="cr"><b>10</b><small>เครดิต</small><span class="bn" data-promo>🎁 +2 ฟรี</span></div><div class="pi"><div class="price">179 <small>บาท</small></div><div class="each">ร้านเล็ก ลองลงคลิปจริง · ตกคลิปละ <span data-per="18" data-pper="15">15</span> บาท</div></div><span class="go">เพิ่มเลย →</span></a>
     <a class="pack hot" data-k="c20" href="pay.html?plan=c20"><span class="badge">🔥 ขายดีที่สุด</span><div class="cr"><b>20</b><small>เครดิต</small><span class="bn" data-promo>🎁 +5 ฟรี</span></div><div class="pi"><div class="price">299 <small>บาท</small></div><div class="each">ลงคลิปวันเว้นวัน · ตกคลิปละ <span data-per="15" data-pper="12">12</span> บาท</div></div><span class="go">เพิ่มเลย →</span></a>
     <a class="pack" data-k="c50" href="pay.html?plan=c50"><span class="badge">💎 ถูกสุดต่อคลิป</span><div class="cr"><b>50</b><small>เครดิต</small><span class="bn" data-promo>🎁 +15 ฟรี</span></div><div class="pi"><div class="price">599 <small>บาท</small></div><div class="each">ลงคลิปทุกวัน · ตกคลิปละ <span data-per="12" data-pper="9">9</span> บาท</div></div><span class="go">เพิ่มเลย →</span></a>
+    <a class="pack" data-k="m30" href="pay.html?plan=m30"><span class="badge">📅 รายเดือน</span><div class="cr"><b>30</b><small>เครดิต</small></div><div class="pi"><div class="price">349 <small>บาท</small></div><div class="each">ลงคลิปทุกวัน 1 เดือน · ตกคลิปละ <span>11.6</span> บาท · ใช้ภายใน 30 วัน</div></div><span class="go">เพิ่มเลย →</span></a>
   </div>
   <ul class="incl"><li>เลือกได้ <b>18 สไตล์</b></li><li><b>12 ตัวละคร</b> หรือสร้างเอง</li><li>ดาวน์โหลดไฟล์เต็ม ไม่มีลายน้ำ</li><li>ห้องหุ่นยนต์ส่วนตัว ดูทำงานสด</li><li>เครดิตใช้ได้ <b>90 วัน</b> ซื้อเพิ่มแล้วยืดอายุให้ทั้งหมด</li><li>ทำไม่สำเร็จ คืนเครดิตอัตโนมัติ</li></ul>
 
@@ -351,10 +371,15 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <div class="sh"><small>คำถามที่พบบ่อย</small><h2>สงสัยตรงไหน ถามได้</h2></div>
   <details><summary>จ่ายแล้วใช้ได้เลยจริงไหม</summary><p>จริงครับ แนบสลิปแล้วได้รหัสทันที กดเข้าห้องทำงานแล้วสั่งคลิปแรกได้เลย ร้านจะตรวจยอดเงินอีกครั้งภายหลัง</p></details>
   <details><summary>เอาคลิปไปใช้ขายของได้ไหม</summary><p>ได้ครับ ภาพ เพลง และเสียงที่ใช้ เป็นแบบที่อนุญาตให้ใช้เชิงพาณิชย์ หรือสร้างใหม่ด้วย AI</p></details>
-  <details><summary>ไม่ถูกใจ แก้ได้ไหม</summary><p>สั่งใหม่ด้วยรายละเอียดที่ชัดขึ้นได้เลย ถ้าหุ่นยนต์ทำไม่สำเร็จ ระบบคืนเครดิตให้อัตโนมัติ</p></details>
+  <details><summary>ไม่ถูกใจ แก้ได้ไหม</summary><p>ได้ครับ ขอแก้ได้ฟรี 1 ครั้งต่อคลิป ภายใน 48 ชั่วโมง แค่พิมพ์ว่าอยากให้แก้ตรงไหน ไม่เสียเครดิตเพิ่ม · สั่งใหม่ด้วยรายละเอียดที่ชัดขึ้นได้เลย ถ้าหุ่นยนต์ทำไม่สำเร็จ ระบบคืนเครดิตให้อัตโนมัติ</p></details>
   <details><summary>ต้องเตรียมอะไรบ้าง</summary><p>แค่บอกชื่อร้าน สินค้า และเรื่องที่อยากเล่า ยิ่งละเอียด คลิปยิ่งตรงใจ (ไม่ต้องใส่ข้อมูลส่วนตัวหรือข้อมูลลับ)</p></details>
   <details><summary>โปรโมชั่นมีอะไรบ้าง</summary><p>โปรเปิดร้าน ถึง 31 ธ.ค. 2569: ซื้อ 10 เครดิตแถม 2 · ซื้อ 20 แถม 5 · ซื้อ 50 แถม 15 · แพ็กทดลอง 19 บาทใช้ได้คนละครั้ง · ชวนเพื่อนได้ฟรีทั้งคู่คนละ 3 เครดิต</p></details>
   <details><summary>เครดิตมีวันหมดอายุไหม</summary><p>เครดิตใช้ได้ 90 วันนับจากซื้อครั้งล่าสุด ซื้อเพิ่มเมื่อไหร่ เครดิตที่เหลืออยู่ยืดอายุไปด้วยทั้งหมด ไม่มีรายเดือน ไม่ตัดเงินอัตโนมัติ</p></details>
+  <details><summary>ใช้เวลาทำนานแค่ไหน</summary><p>หุ่นยนต์เริ่มงานภายใน 1–2 นาที และทำเสร็จประมาณ 10–15 นาทีต่อคลิป ปิดหน้าเว็บไปทำอย่างอื่นได้ เปิดแจ้งเตือนไว้ คลิปเสร็จจะเด้งบอก</p></details>
+  <details><summary>ใส่รูปสินค้าและโลโก้ร้านได้ไหม</summary><p>ได้ครับ แนบรูปสินค้าได้สูงสุด 3 รูปต่อคลิป หุ่นยนต์จะใส่ภาพสินค้าจริงในคลิป และใส่โลโก้กับชื่อร้านของคุณไว้ท้ายคลิปให้อัตโนมัติ</p></details>
+  <details><summary>ได้แคปชันไว้โพสต์ด้วยไหม</summary><p>ได้ครับ ทุกคลิปมีแคปชันและแฮชแท็กที่ AI เขียนให้ กดคัดลอกไปโพสต์ได้เลย</p></details>
+  <details><summary>ข้อมูลของฉันปลอดภัยไหม</summary><p>ชื่อ ช่องทางติดต่อ และรายละเอียดงานถูกเข้ารหัสด้วยกุญแจเฉพาะบัญชี เปิดอ่านได้แค่คุณกับเจ้าของร้าน รูปที่แนบใช้ทำคลิปแล้วลบทิ้ง อ่านเพิ่มที่ <a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p></details>
+  <details><summary>ไม่รู้จะทำคลิปเรื่องอะไรดี</summary><p>ในห้องทำงานมีปุ่มเลือกประเภทร้าน และปุ่ม "💡 ขอไอเดีย" กดแล้วได้ไอเดียคลิปพร้อมใช้ทันที</p></details>
 </div></section>
 
 <section class="final"><div class="w">
@@ -363,7 +388,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <a class="btn k" href="#plans">เพิ่มเครดิต →</a>
 </div></section>
 
-<footer><div class="w">© 2026 สมองสะดุ้ง AI Studio · <a href="app.html">เข้าห้องทำงาน</a> · <a href="room.html">ห้องหุ่นยนต์</a> · <a href="pay.html">ชำระเงิน</a> · <a href="../privacy.html">ความเป็นส่วนตัว</a> · <a href="../terms.html">ข้อกำหนด</a></div></footer>
+<footer><div class="w">© 2026 สมองสะดุ้ง AI Studio · <a href="app.html">เข้าห้องทำงาน</a> · <a href="room.html">ห้องหุ่นยนต์</a> · <a href="pay.html">ชำระเงิน</a> · <a href="privacy.html">ความเป็นส่วนตัว</a> · <a href="terms.html">ข้อกำหนด</a></div></footer>
 
 <div class="guide" id="guide" hidden>
   <button class="gbot" id="gbot" aria-label="ฟังหุ่นยนต์แนะนำร้าน"><img src="../../assets/mascots/sara_o0.png" alt=""></button>
@@ -381,7 +406,16 @@ const drawReel=()=>{$('reel').innerHTML=CLIPS.map((c,i)=>`<button data-i="${i}" 
 /* ผลงานล่าสุดอัตโนมัติ: ดึงคลิปใหม่ที่หุ่นยนต์เพิ่งทำจาก history.json (ใหม่สุดก่อน) */
 fetch('../../history.json',{cache:'no-store'}).then(r=>r.json()).then(h=>{const seen=new Set(),out=[];
  for(const x of h.slice().reverse()){if(!x.media||!x.thumb||seen.has(x.media))continue;seen.add(x.media);out.push({t:x.title,th:x.thumb,m:x.media,d:x.duration});if(out.length>=12)break}
- if(out.length>=3){CLIPS=out;drawReel()}}).catch(()=>{});
+ if(out.length>=3){CLIPS=out;drawReel()}
+ /* ตัวนับจริงจากประวัติ + ตัวอย่าง "หัวข้อ -> คลิป" 3 อันล่าสุด */
+ countUp($('cnt'),h.length);
+ const ex=h.slice().reverse().filter(x=>x.topic&&x.media&&x.thumb).slice(0,3);BA=ex;
+ $('ba').innerHTML=ex.map((x,i)=>`<article><div class="say"><small>หัวข้อที่สั่ง</small>${esc(x.topic)}</div><div class="arr">⬇ หุ่นยนต์ทำให้</div><button type="button" data-b="${i}" aria-label="เล่นคลิป ${esc(x.title)}"><img src="../${esc(x.thumb)}" alt="" loading="lazy"><span>${esc(x.title)}</span></button></article>`).join('')}).catch(()=>{$('cnt').closest('span').hidden=true});
+let BA=[];$('ba').addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(!b)return;const v=$('ovv');v.src=BA[+b.dataset.b].media;$('ov').hidden=false;$('ovx').focus();v.play().catch(()=>{})});
+function countUp(el,n){if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=n.toLocaleString();return}let t0=null;const f=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/1200);el.textContent=Math.round(n*k*(2-k)).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+/* นับถอยหลังโปร (จาก promo.json) */
+fetch('promo.json',{cache:'no-store'}).then(r=>r.json()).then(P=>{const cd=$('cd');const tick=()=>{const s=Math.floor(P.until-Date.now()/1000);if(s<=0){cd.closest('span').hidden=true;return}
+ const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);cd.textContent=(d?d+' วัน ':'')+h+' ชม. '+String(m).padStart(2,'0')+' นาที'};tick();setInterval(tick,30000)}).catch(()=>{});
 const hv=$('hv');if(CLIPS.length){const c=CLIPS[CLIPS.length-1];hv.poster='../'+c.th;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hv.src=c.m}
 $('reel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=$('ovv');v.src=CLIPS[+b.dataset.i].m;$('ov').hidden=false;$('ovx').focus();v.play().catch(()=>{})});
 function closeOv(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();$('ov').hidden=true}
@@ -436,5 +470,6 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='ss-step'||e.source!=
 {const box=document.querySelector('.chas');const hear=async el=>{document.querySelectorAll('.cha.talk').forEach(x=>x.classList.remove('talk'));el.classList.add('talk');await CharMaker.say(el.dataset.k);el.classList.remove('talk')};
  if(box){box.addEventListener('click',e=>{const c=e.target.closest('.cha');if(c)hear(c)});box.addEventListener('keydown',e=>{const c=e.target.closest('.cha');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hear(c)}})}}
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

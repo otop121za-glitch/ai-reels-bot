@@ -51,6 +51,7 @@ nav{border-bottom:1px solid #1d2230}
 .qact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.qb{all:unset;cursor:pointer;background:#fff;color:#0d2a66;font:700 14px Prompt,sans-serif;border-radius:999px;padding:9px 14px}.qb:focus-visible{outline:3px solid var(--yl)}
 .qhelp{margin:10px 4px 0;font-size:13px;line-height:1.5;color:#dbe4ff}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14"><link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
 <nav><div class="w"><img src="../brand/sara.png" alt=""><a href="./">สมองสะดุ้ง AI Studio</a></div></nav>
@@ -100,8 +101,8 @@ const ACCOUNT_NAME = "";
 const ORDERS = "orders-05a7e2c0476859d0";
 const TEST_ID = "0000000000000";   // เลขไม่มีอยู่จริง สแกนแล้วธนาคารจะไม่ให้โอน
 const PROMO={"name": "โปรเปิดร้าน", "until": 1798736399, "until_text": "31 ธ.ค. 2569", "bonus": {"c10": 2, "c20": 5, "c50": 15}};
-const PLANS={t1:{n:'1 เครดิต (1 คลิป) · ทดลอง',p:19,c:1},c10:{n:'10 เครดิต (10 คลิป)',p:179,c:10},c20:{n:'20 เครดิต (20 คลิป) 🔥 คุ้มสุด',p:299,c:20},c50:{n:'50 เครดิต (50 คลิป)',p:599,c:50},c1:{n:'1 เครดิต',p:19,c:1},c3:{n:'3 เครดิต',p:49,c:3},c7:{n:'7 เครดิต',p:99,c:7},c15:{n:'15 เครดิต',p:199,c:15},c35:{n:'35 เครดิต',p:399,c:35}};
-const SHOW=['t1','c10','c20','c50'];
+const PLANS={t1:{n:'1 เครดิต (1 คลิป) · ทดลอง',p:19,c:1},m30:{n:'รายเดือน 30 เครดิต (ใช้ภายใน 30 วัน)',p:349,c:30},c10:{n:'10 เครดิต (10 คลิป)',p:179,c:10},c20:{n:'20 เครดิต (20 คลิป) 🔥 คุ้มสุด',p:299,c:20},c50:{n:'50 เครดิต (50 คลิป)',p:599,c:50},c1:{n:'1 เครดิต',p:19,c:1},c3:{n:'3 เครดิต',p:49,c:3},c7:{n:'7 เครดิต',p:99,c:7},c15:{n:'15 เครดิต',p:199,c:15},c35:{n:'35 เครดิต',p:399,c:35}};
+const SHOW=['t1','c10','c20','c50','m30'];
 const bonusOf=k=>Date.now()/1000<PROMO.until?(PROMO.bonus[k]||0):0;
 let ITEMS=SHOW.map(k=>[PLANS[k].n,PLANS[k].p,k]);
 const REQ="req-7f3c91b2e4d05a68";
@@ -184,5 +185,6 @@ $('qsave').onclick=async()=>{const b=$('qsave');try{const a=document.createEleme
 $('qcopy').onclick=async()=>{const n=(PROMPTPAY||TEST_ID);try{await navigator.clipboard.writeText(n);$('qcopy').textContent='✅ คัดลอก '+n+' แล้ว'}catch(e){$('qcopy').textContent='เบอร์: '+n}};
 </script>
 <script src="bgfx.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

@@ -76,6 +76,10 @@ def load(path: Path) -> dict:
         q["topic"] = qt.get(q.get("rid"), q.get("topic", ""))
     for r, n in zip(c.get("referrals", []), p.get("rn", [])):
         r["name"] = n
+    cap = p.get("cap", {})
+    for cl in c.get("clips", []):
+        if str(cl.get("n")) in cap:
+            cl["caption"] = cap[str(cl.get("n"))]
     return c
 
 
@@ -87,7 +91,7 @@ def dump(c: dict, code: str | None = None) -> str:
     if not key:  # ไม่มีกุญแจ (เช่น รันในเครื่องทดสอบ) -> เขียนแบบเดิม
         return json.dumps(c, ensure_ascii=False, indent=1)
     dk = dk or os.urandom(32)
-    p = {"customer": c.get("customer", ""), "qt": {}, "rn": []}
+    p = {"customer": c.get("customer", ""), "qt": {}, "rn": [], "cap": {}}
     if c.get("contact"):
         p["contact"] = c.pop("contact")
     c["customer"] = LOCK
@@ -96,6 +100,9 @@ def dump(c: dict, code: str | None = None) -> str:
             p["qt"][q.get("rid", "")] = q.pop("topic")
     for r in c.get("referrals", []):
         p["rn"].append(r.pop("name", ""))
+    for cl in c.get("clips", []):
+        if cl.get("caption"):
+            p["cap"][str(cl.get("n"))] = cl.pop("caption")
     c["enc"] = _wrap(dk, json.dumps(p, ensure_ascii=False).encode())
     c["ko"] = _wrap(key, dk)
     if code:

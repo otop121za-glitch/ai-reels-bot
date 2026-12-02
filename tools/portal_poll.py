@@ -31,7 +31,7 @@ CUSTOM = re.compile(rf"c:(?:[0-9a-f]{{6}}|gold|dark|white):(?:[0-9a-f]{{6}})?:(?
 MAX = int(os.getenv("MAX_JOBS", "3"))
 # แพ็กเครดิต + โปรโมชั่น: อ่านจาก docs/shop/promo.json (ไฟล์เดียวกับหน้าเว็บ) · 1 เครดิต = 1 คลิป · ใช้ได้ 90 วันนับจากเติมล่าสุด
 PROMO = json.load(open(ROOT / "docs/shop/promo.json", encoding="utf-8"))
-PLANS = {x["k"]: (f"{x['c']} เครดิต", x["c"], 90) for x in PROMO["packs"]}
+PLANS = {x["k"]: (f"{x['c']} เครดิต", x["c"], x.get("days", 90)) for x in PROMO["packs"]}
 PLANS.update({"c1": ("1 เครดิต", 1, 90), "c3": ("3 เครดิต", 3, 90), "c7": ("7 เครดิต", 7, 90), "c15": ("15 เครดิต", 15, 90),
               "c35": ("35 เครดิต", 35, 90), "start": ("เริ่มต้น", 3, 30), "shop": ("ร้านค้า", 12, 30), "pro": ("โปร", 30, 30)})
 PRICE = {x["k"]: x["p"] for x in PROMO["packs"]}
@@ -232,16 +232,18 @@ for m in msgs:
     if ch not in CHARS and not CUSTOM.fullmatch(ch):
         ch = ""
     vg = req.get("v") if req.get("v") in ("m", "f") else ""
+    K = 1 if FREE else (3 if req.get("n") == 3 else 1)  # สั่งเป็นชุด 3 คลิป (คนละมุม)
     q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "voice": vg, "time": time.time(), "status": "queued",
-         **({"fix": FREE} if FREE else {})}
+         **({"fix": FREE} if FREE else {}), **({"count": K} if K > 1 else {})}
     if c.get("expires", 0) < time.time():
         q["status"], q["note"] = "rejected", "เครดิตหมดอายุแล้ว เพิ่มเครดิตเพื่อใช้ต่อ"
-    elif not FREE and c.get("credits", 0) < 1:
-        q["status"], q["note"] = "rejected", "เครดิตหมดแล้ว เพิ่มเครดิตได้เลย (เริ่ม 19 บาท)"
+    elif not FREE and c.get("credits", 0) < K:
+        q["status"], q["note"] = "rejected", ("เครดิตไม่พอสำหรับชุด 3 คลิป สั่งทีละคลิปได้ หรือเพิ่มเครดิต" if K > 1
+                                              else "เครดิตหมดแล้ว เพิ่มเครดิตได้เลย (เริ่ม 19 บาท)")
     elif c.get("revoked"):
         q["status"], q["note"] = "rejected", "บัญชีถูกระงับ กรุณาติดต่อร้าน"
-    elif sum(1 for x in c.get("queue", []) if x.get("status") in ("done", "working")
-             and time.time() - x.get("time", 0) < 86400) >= DAILY:
+    elif sum(x.get("count", 1) for x in c.get("queue", []) if x.get("status") in ("done", "working")
+             and time.time() - x.get("time", 0) < 86400) + K > DAILY:
         q["status"], q["note"] = "rejected", f"สั่งได้วันละ {DAILY} คลิป พรุ่งนี้สั่งต่อได้เลย (ไม่เสียเครดิต)"
     elif not topic:
         q["status"], q["note"] = "rejected", "ไม่มีรายละเอียดงาน"
@@ -251,7 +253,7 @@ for m in msgs:
         continue
     q["status"] = "working"
     if not FREE:
-        c["credits"] -= 1
+        c["credits"] -= K
     CS.save(f, c, req.get("c"))
     STATE.write_text(json.dumps(st))
     git_save(f"portal: start {i}")
@@ -259,7 +261,11 @@ for m in msgs:
     page = json.load(open(ROOT / "pages.json", encoding="utf-8"))
     sty = STYLES[style]
     niche = next((p["niche"] for p in page if p["key"] == sty["base"]), "")
-    brief = f"{topic}\n\nสไตล์คลิปที่ลูกค้าเลือก: {sty['name']} — {sty['guide']}"
+    left = re.findall(r"\[[^\]\n]{1,30}\]", topic)  # ช่องตัวอย่างที่ลูกค้ายังไม่ได้แก้ เช่น [ชื่อร้าน]
+    clean = re.sub(r"\s*\[[^\]\n]{1,30}\]", "", topic).strip() if left else topic
+    brief = f"{clean}\n\nสไตล์คลิปที่ลูกค้าเลือก: {sty['name']} — {sty['guide']}"
+    if left:
+        brief += "\n(ลูกค้ายังไม่ได้กรอกบางส่วน เช่น ชื่อร้านหรือราคา ห้ามแต่งชื่อร้าน ราคา หรือข้อมูลติดต่อขึ้นเอง ให้เล่าแบบกลางๆ)"
     # รูปสินค้าที่ลูกค้าแนบ (สูงสุด 3) -> เก็บชั่วคราวในเครื่องหุ่นยนต์เท่านั้น ไม่ขึ้น repo
     imgs = []
     for k, b in enumerate((req.get("img") or [])[:3]):
@@ -273,14 +279,26 @@ for m in msgs:
                 imgs.append(str(p_))
         except Exception:
             pass
+    bl, bn = "", str((req.get("brand") or {}).get("name") or "").strip()[:60]
+    try:  # โลโก้ร้านลูกค้า (ใส่การ์ดท้ายคลิป) เก็บชั่วคราวเหมือนรูปสินค้า
+        raw = base64.b64decode((req.get("brand") or {}).get("logo") or "")
+        if 0 < len(raw) < 1_500_000 and raw[:3] in (b"\xff\xd8\xff", b"\x89PN"):
+            p_ = ROOT / "output" / "cimg" / q["rid"] / "logo.png"
+            p_.parent.mkdir(parents=True, exist_ok=True)
+            p_.write_bytes(raw)
+            bl = str(p_)
+    except Exception:
+        pass
+    if bn or bl:
+        brief += "\n(ระบบจะใส่โลโก้และชื่อร้านของลูกค้าไว้ท้ายคลิปให้เอง ฉากสุดท้ายให้ชวนติดต่อหรือสั่งซื้อ)"
     if imgs:
         brief += (f"\n\nลูกค้าแนบรูปสินค้าจริง {len(imgs)} รูป ระบบจะแทรกในฉากแรก ฉากสุดท้าย และทุก 3 ฉาก "
                   "ให้บทในฉากเหล่านั้นพูดถึงตัวสินค้าโดยตรง")
     n0 = len(c.get("clips", []))
     env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
-           "COUNT": "1", "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
+           "COUNT": str(K), "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
-           "CHARACTER": ch, "CLIENT_IMAGES": ",".join(imgs)}
+           "CHARACTER": ch, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = CS.load(f)
     for x in c["queue"]:
@@ -297,7 +315,11 @@ for m in msgs:
                         cl["rev"] = False
             else:
                 x["note"] = "ทำไม่สำเร็จ คืนเครดิตให้แล้ว ลองสั่งใหม่ได้"
-                c["credits"] += 1
+                c["credits"] += K
+            made = len(c["clips"]) - n0
+            if x["status"] == "done" and not x.get("fix") and made < K:  # ชุดทำได้ไม่ครบ -> คืนเครดิตส่วนที่ขาด
+                c["credits"] += K - made
+                x["note"] = f"ได้ {made} จาก {K} คลิป คืนเครดิต {K - made} แล้ว"
     CS.save(f, c, req.get("c"))
     git_save(f"portal: done {i}")  # บันทึกก่อน แล้วค่อยแจ้งลูกค้า (เปิดห้องมาจะเห็นคลิปทันที)
     st_done = next((x["status"] for x in c["queue"] if x["rid"] == q["rid"]), "failed")

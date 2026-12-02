@@ -43,6 +43,44 @@ def watermark(src: Path, dst: Path):
                     str(dst)], check=True)
 
 
+def brand_end(src: Path, dst: Path, logo: str, name: str) -> bool:
+    """การ์ดท้ายคลิป 3 วินาที: โลโก้ + ชื่อร้าน/ช่องทางติดต่อของลูกค้า (ค่อยๆ ปรากฏ)"""
+    if not (logo and Path(logo).exists()) and not name:
+        return False
+    font = ROOT / "web/fonts/Kanit-Bold.ttf"
+    font = str(font) if font.exists() else FONT
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)],
+                       capture_output=True, text=True)
+    d = float(r.stdout.strip() or 0)
+    if d < 6:
+        return False
+    t0 = d - 3.0
+    en = f"enable='gte(t,{t0:.2f})'"
+    chain = f"[0:v]drawbox=x=0:y=ih*0.28:w=iw:h=ih*0.44:color=black@0.62:t=fill:{en}[b0]"
+    inputs = ["-i", str(src)]
+    last = "[b0]"
+    if logo and Path(logo).exists():
+        inputs += ["-loop", "1", "-t", f"{d:.2f}", "-i", logo]
+        chain += (f";[1:v]scale='min(420,iw)':-1,format=rgba,fade=in:st={t0:.2f}:d=0.5:alpha=1[lg]"
+                  f";{last}[lg]overlay=(W-w)/2:H*0.34-h/2+H*0.06:shortest=1:{en}[b1]")
+        last = "[b1]"
+    if name:
+        tf = dst.with_suffix(".txt")
+        tf.write_text(name[:60], "utf-8")
+        y = "h*0.60" if logo else "(h-text_h)/2"
+        chain += (f";{last}drawtext=fontfile={font}:textfile={tf}:fontsize=58:fontcolor=white:borderw=4:bordercolor=black@0.8:"
+                  f"x=(w-text_w)/2:y={y}:alpha='min(1,(t-{t0:.2f})/0.5)':{en}[b2]")
+        last = "[b2]"
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", chain, "-map", last, "-map", "0:a?",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "copy", "-movflags", "+faststart",
+                        str(dst)], check=True, timeout=300)
+        return dst.exists() and dst.stat().st_size > 10000
+    except Exception as e:
+        print(f"⚠️ ใส่โลโก้ท้ายคลิปไม่สำเร็จ: {e}", flush=True)
+        return False
+
+
 def thumb(src: Path, dst: Path):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.5", "-i", str(src), "-frames:v", "1",
                     "-vf", "scale=360:-2", "-q:v", "4", str(dst)], check=True)
@@ -66,6 +104,11 @@ for i in range(COUNT):
         continue
     n = len(order["clips"]) + 1
     out = ROOT / "output"
+    if os.getenv("BRAND_LOGO") or os.getenv("BRAND_NAME"):
+        b = out / f"{OID}-{n}-brand.mp4"
+        if brand_end(path, b, os.getenv("BRAND_LOGO", ""), os.getenv("BRAND_NAME", "").strip()):
+            print("🏷️ ใส่โลโก้/ชื่อร้านท้ายคลิปแล้ว", flush=True)
+            path = b
     pv, th, enc = out / f"{OID}-{n}-preview.mp4", out / f"{OID}-{n}.jpg", out / f"{OID}-{n}-full.enc"
     thumb(path, th)
     if PAID:
@@ -73,7 +116,7 @@ for i in range(COUNT):
         full.write_bytes(path.read_bytes())
         u = media.upload(full)
         clip = {"n": n, "title": res.get("title") or f"คลิปที่ {n}", "duration": res.get("duration"), "time": time.time(),
-                "preview": u, "thumb": media.upload(th), "enc": None, "full": u}
+                "preview": u, "thumb": media.upload(th), "enc": None, "full": u, "caption": res.get("caption") or ""}
     else:
         watermark(path, pv)
         enc.write_bytes(youtube._fernet().encrypt(path.read_bytes()))

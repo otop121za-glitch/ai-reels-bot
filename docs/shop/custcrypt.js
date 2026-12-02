@@ -24,6 +24,7 @@
     o.customer = p.customer || ''; if (p.contact) o.contact = p.contact;
     const qt = p.qt || {}; o.queue = (c.queue || []).map(q => ({ ...q, topic: qt[q.rid] ?? q.topic ?? '' }));
     o.referrals = (c.referrals || []).map((r, i) => ({ ...r, name: (p.rn || [])[i] ?? r.name }));
+    const cap = p.cap || {}; o.clips = (c.clips || []).map(x => cap[String(x.n)] != null ? { ...x, caption: cap[String(x.n)] } : x);
     return o;
   }
 
@@ -36,6 +37,7 @@
     o.customer = '🔒';
     (o.queue || []).forEach(q => { if (q.topic) { p.qt[q.rid || ''] = q.topic; delete q.topic } });
     (o.referrals || []).forEach(r => { p.rn.push(r.name || ''); delete r.name });
+    p.cap = {}; (o.clips || []).forEach(x => { if (x.caption) { p.cap[String(x.n)] = x.caption; delete x.caption } });
     o.enc = await wrap(dk, te.encode(JSON.stringify(p)));
     o.ko = await wrap(mk, dk);
     const kc = code ? await wrap(await codeKey(code), dk) : (c._kc || null);
