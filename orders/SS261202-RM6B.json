@@ -1,0 +1,22 @@
+{
+ "id": "SS261202-RM6B",
+ "customer": "ตัวอย่าง ร้านคาเฟ่บ้านสวน",
+ "created": 1796224225.2206702,
+ "price": 0.0,
+ "deposit": 0.0,
+ "paid": false,
+ "revisions": 2,
+ "clips": [
+  {
+   "n": 1,
+   "title": "ลาเต้มะพร้าว 55 บาท",
+   "duration": 43.4,
+   "time": 1796224494.0384223,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261202-RM6B-1-8adbe7b4.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261202-RM6B-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261202-RM6B-1-8adbe7b4.mp4",
+   "caption": "หลบร้อนมานั่งชิลในสวนร่มรื่น ที่ร้านกาแฟบ้านสวน พร้อมลิ้มลองเมนูใหม่ ลาเต้มะพร้าว หอมมันกลมกล่อม ในราคาเบาๆ เพียง 55 บาท เปิดให้บริการทุกวันตั้งแต่ 8 โมงเช้า ถึง 5 โมงเย็นครับ"
+  }
+ ]
+}
