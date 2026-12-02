@@ -97,6 +97,18 @@ fieldset.pf,fieldset.vf{border:0;padding:0;margin:0 0 14px;min-width:0}fieldset.
 .linkb{background:none;border:0;color:#9aa3b5;text-decoration:underline;cursor:pointer;padding:4px 0;font-size:13px}
 .nsel{grid-template-columns:repeat(2,1fr)}
 .st.waiting{background:rgba(255,212,0,.15);color:var(--yl)}
+#ob{position:relative;min-height:72px;margin-top:10px;font:900 21px Prompt,sans-serif;letter-spacing:.2px;color:#0d0f14;
+ background:linear-gradient(180deg,#ffe766 0%,#ffd400 55%,#f0b800 100%);border:3px solid #0d0f14;
+ box-shadow:0 6px 0 #a87f00,0 0 0 4px rgba(255,212,0,.25),0 14px 34px rgba(255,212,0,.45);text-shadow:0 1px 0 rgba(255,255,255,.5);overflow:hidden;transition:transform .12s,box-shadow .12s}
+#ob{flex-direction:column;gap:0;line-height:1.2;padding:8px 18px}#ob span::before{content:"🚀 "}#ob small{font:700 13px "IBM Plex Sans Thai",sans-serif;opacity:.75}
+#ob::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:obshine 2.6s ease-in-out infinite}
+#ob:not(:disabled){animation:obpulse 1.8s ease-in-out infinite}
+#ob:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #a87f00,0 0 0 4px rgba(255,212,0,.25),0 6px 16px rgba(255,212,0,.35)}
+#ob:disabled{background:#2a3142;color:#9aa3b5;border-color:#2a3142;box-shadow:none;text-shadow:none;animation:none;font-size:17px}
+#ob:disabled::after{display:none}
+@keyframes obshine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes obpulse{0%,100%{box-shadow:0 6px 0 #a87f00,0 0 0 4px rgba(255,212,0,.25),0 14px 34px rgba(255,212,0,.45)}50%{box-shadow:0 6px 0 #a87f00,0 0 0 10px rgba(255,212,0,.12),0 18px 44px rgba(255,212,0,.65)}}
+@media (prefers-reduced-motion:reduce){#ob,#ob::after{animation:none!important}}
 .crow{display:grid;grid-auto-flow:column;grid-auto-columns:96px;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 .ch{margin:0;display:block;cursor:pointer;scroll-snap-align:start;position:relative}
 .ch input{position:absolute;left:8px;top:8px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
@@ -143,7 +155,7 @@ fieldset.pf,fieldset.vf{border:0;padding:0;margin:0 0 14px;min-width:0}fieldset.
 <div class="brand"><label class="blogo" for="blogo" id="blogoL">🏷️<span>แตะเพื่อใส่โลโก้</span></label><input id="blogo" type="file" accept="image/*" hidden>
 <input id="bname" maxlength="60" placeholder="เช่น ร้านป้าแดง · LINE @padaeng" aria-label="ชื่อร้านและช่องทางติดต่อท้ายคลิป"></div>
 <button type="button" class="linkb" id="bclear" hidden>ลบโลโก้</button></fieldset><fieldset class="vf"><legend>จำนวนคลิป <small>ชุด 3 คลิป = เรื่องเดียวกัน เล่า 3 มุม ไว้โพสต์ต่อเนื่อง 3 วัน</small></legend><div class="vsel nsel"><label><input type="radio" name="n" value="1" checked><span><i>🎬</i>1 คลิป<em>1 เครดิต</em></span></label><label><input type="radio" name="n" value="3"><span><i>🎞️</i>ชุด 3 คลิป<em>3 เครดิต</em></span></label></div></fieldset><fieldset class="vf"><legend>เสียงพากย์ <small>แตะเพื่อฟังตัวอย่าง</small></legend><div class="vsel"><label><input type="radio" name="v" value="" checked><span><i>🎭</i>ตามตัวละคร<em>อัตโนมัติ</em></span></label><label><input type="radio" name="v" value="m"><span><i>👨</i>ผู้ชาย<em>เสียงทุ้ม</em></span></label><label><input type="radio" name="v" value="f"><span><i>👩</i>ผู้หญิง<em>เสียงใส</em></span></label></div></fieldset>
-      <button class="btn d" id="ob">ส่งให้หุ่นยนต์ทำ (ใช้ 1 เครดิต)</button><div class="msg" id="omsg" role="status"></div>
+      <button class="btn d" id="ob"><span>ส่งให้หุ่นยนต์ทำเลย!</span><small>ใช้ 1 เครดิต · เสร็จใน 10–15 นาที</small></button><div class="msg" id="omsg" role="status"></div>
       <p class="tip" id="tip">หุ่นยนต์จะเริ่มงานภายใน 1–2 นาที และใช้เวลาทำประมาณ 10–15 นาทีต่อคลิป ปิดหน้านี้ได้เลย กลับมาดูทีหลังได้</p></form>
     <div class="card" id="installc" hidden><h3 style="margin:0 0 6px">📲 ติดตั้งเป็นแอปบนมือถือ</h3><p class="muted" style="margin:0 0 10px" id="installt">มีไอคอนร้านบนหน้าจอ เปิดสั่งคลิปได้ในแตะเดียว</p><button class="btn y" id="installb" type="button">ติดตั้งแอป</button></div>
 <div class="card" id="bellc"><h3 style="margin:0 0 6px">🔔 แจ้งเตือนเมื่อคลิปเสร็จ</h3><p class="muted" style="margin:0 0 10px">สั่งงานแล้วไปทำอย่างอื่นได้เลย คลิปเสร็จเมื่อไหร่จะเด้งบอก</p>
@@ -215,7 +227,7 @@ function render(){window.SS_CUSTOMER=C;if(window.ssChatRefresh)ssChatRefresh();c
  <div class="rate" data-n="${c.n}" role="group" aria-label="ให้คะแนนคลิปนี้">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${(RATED[c.n]||c.rate||0)>=i?'on':''}" aria-label="${i} ดาว">★</button>`).join('')}<small>${(RATED[c.n]||c.rate)?'ขอบคุณสำหรับคะแนน!':'ให้คะแนนคลิปนี้'}</small></div>
  ${!c.fixof&&!c.rev&&!FIXED[c.n]&&Date.now()/1000-(c.time||0)<172800?`<details class="fix"><summary>✏️ ขอแก้คลิปนี้ฟรี 1 ครั้ง</summary><textarea maxlength="300" rows="3" placeholder="เช่น อยากให้เน้นโปรโมชั่น 1 แถม 1 มากขึ้น / เปลี่ยนเสียงเป็นผู้หญิง / ตัดช่วงท้ายให้สั้นลง"></textarea><button class="btn y" type="button" data-fix="${c.n}">ส่งให้หุ่นยนต์แก้</button></details>`:(c.rev||FIXED[c.n])?'<small class="muted">✏️ ส่งขอแก้แล้ว คลิปใหม่จะขึ้นด้านบน</small>':''}
  ${c.fixof?`<small class="muted">✏️ ฉบับแก้ไขของคลิปที่ ${c.fixof}</small>`:''}</div></div>`).join(''):'<p class="empty">คลิปที่หุ่นยนต์ทำเสร็จจะขึ้นที่นี่</p>';
- const ob=$('ob'),exp=C.expires*1000<Date.now()&&!tp;const NK=+((document.querySelector('input[name=n]:checked')||{}).value||1);ob.disabled=CR<NK||exp;ob.textContent=exp?'เครดิตหมดอายุแล้ว กดเพิ่มเครดิตด้านบน':CR<1?'เครดิตหมดแล้ว กดเพิ่มเครดิตด้านบน':CR<NK?'เครดิตไม่พอสำหรับชุด 3 คลิป':`ส่งให้หุ่นยนต์ทำ (ใช้ ${NK} เครดิต)`}
+ const ob=$('ob'),exp=C.expires*1000<Date.now()&&!tp;const NK=+((document.querySelector('input[name=n]:checked')||{}).value||1);ob.disabled=CR<NK||exp;const why=exp?'เครดิตหมดอายุแล้ว กดเพิ่มเครดิตด้านบน':CR<1?'เครดิตหมดแล้ว กดเพิ่มเครดิตด้านบน':CR<NK?'เครดิตไม่พอสำหรับชุด 3 คลิป':'';if(why)ob.textContent=why;else ob.innerHTML=`<span>ส่งให้หุ่นยนต์ทำเลย!</span><small>ใช้ ${NK} เครดิต · เสร็จใน 10–15 นาที</small>`}
 let PUB=null;
 async function enc(obj){PUB=PUB||await crypto.subtle.importKey('jwk',await (await fetch('req_pub.json',{cache:'no-store'})).json(),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
  const key=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
