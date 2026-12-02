@@ -366,6 +366,7 @@ for m in msgs:
         except Exception:
             pass
     bl, bn = "", str((req.get("brand") or {}).get("name") or "").strip()[:60]
+    chn = re.sub(r"[\x00-\x1f<>\\`$\"]", "", str((req.get("brand") or {}).get("ch") or "")).strip()[:30]  # ชื่อช่องบนหัวคลิป
     try:  # โลโก้ร้านลูกค้า (ใส่การ์ดท้ายคลิป) เก็บชั่วคราวเหมือนรูปสินค้า
         raw = base64.b64decode((req.get("brand") or {}).get("logo") or "")
         if 0 < len(raw) < 1_500_000 and raw[:3] in (b"\xff\xd8\xff", b"\x89PN"):
@@ -397,7 +398,7 @@ for m in msgs:
            "COUNT": str(K), "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
            "CAST_NAMES": ",".join(re.sub(r"[^\w\u0E00-\u0E7F .'-]", "", x).strip()[:14] for x in str(req.get("cn") or "").split(",")[:3] if x.strip()),
-           "CHARACTER": chx, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn}
+           "CHARACTER": chx, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn, "CHANNEL_NAME": chn}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = CS.load(f)
     for x in c["queue"]:
