@@ -98,8 +98,8 @@ for i in range(COUNT):
     topic = BRIEF + (f" (คลิปที่ {len(order['clips']) + 1}: เล่ามุมใหม่ ไม่ซ้ำคลิปก่อน)" if i or order["clips"] else "")
     job = agent.run_agent(f"{OID}-{i}", topic=topic, publish=False)
     res = (job or {}).get("result") or {}
-    path = Path(res.get("client_path", ""))
-    if not path.exists():
+    path = Path(res.get("client_path") or "/nonexistent")
+    if not path.is_file():
         print(f"❌ คลิปที่ {i + 1} ทำไม่สำเร็จ", flush=True)
         continue
     n = len(order["clips"]) + 1

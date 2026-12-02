@@ -92,6 +92,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
 
     def visuals(plan):
         i, s, lens = plan
+        full = sum(lens)  # ความยาวฉากเต็ม (ต้องเท่าเดิมเสมอ ไม่งั้นทรานซิชันตอนรวมคลิปเพี้ยน)
         if i in prod_at:
             _log(job, f"🛍️ ฉาก {i + 1}: ใช้รูปสินค้าของลูกค้า")
             shot0 = work / f"shot{i}_p.mp4"
@@ -99,7 +100,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             if len(lens) == 1:
                 out = work / f"s{i}.mp4"
                 editor.concat([shot0], out, work, f"scene{i}")
-                editor.fit_length(out, sum(lens), work)
+                editor.fit_length(out, full, work)
                 return out, prod_at[i]
             lens = lens[1:]
         else:
@@ -130,9 +131,9 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             parts.append(shot)
         out = work / f"s{i}.mp4"
         editor.concat(parts, out, work, f"scene{i}")
-        got = editor.fit_length(out, sum(lens), work)
-        if abs(got - sum(lens)) > 0.1:
-            _log(job, f"⚠️ ฉาก {i + 1} ภาพยาว {got:.2f}/{sum(lens):.2f} วิ")
+        got = editor.fit_length(out, full, work)
+        if abs(got - full) > 0.1:
+            _log(job, f"⚠️ ฉาก {i + 1} ภาพยาว {got:.2f}/{full:.2f} วิ")
         return out, first
 
     from concurrent.futures import ThreadPoolExecutor
