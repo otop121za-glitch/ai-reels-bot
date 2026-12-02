@@ -6,13 +6,13 @@
  "expires": 1803960949.407795,
  "created": 1796184949.4077961,
  "paid": true,
- "verified": false,
+ "verified": true,
  "test": false,
  "clips": [
   {
    "n": 1,
    "title": "ความลับของเสียง ASMR",
-   "duration": 51.0,
+   "duration": 51,
    "time": 1796185804.7351525,
    "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-1-47f2285a.mp4",
    "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/e4bfbe83d165390b-1.jpg",
@@ -41,5 +41,6 @@
    "time": 1796184949.407798,
    "test": false
   }
- ]
+ ],
+ "revoked": false
 }
