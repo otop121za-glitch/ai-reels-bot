@@ -92,6 +92,7 @@ nav{border-bottom:1px solid #1d2230}
     <p style="margin:12px 0 0;color:var(--mute);font-size:13.5px">ร้านจะตรวจยอดเงินอีกครั้ง หากยอดไม่ถูกต้อง บัญชีจะถูกระงับ</p>
   </section>
 </main>
+<script src="qr.js"></script>
 <script>
 /* ตั้งค่า: ใส่เบอร์ PromptPay (มือถือ 10 หลัก หรือเลขบัตร 13 หลัก) และชื่อบัญชี แล้วโหมดทดสอบจะปิดเอง */
 const PROMPTPAY = "0621252620";
@@ -125,6 +126,15 @@ if(q.get('plan')&&ITEMS.some(x=>x[2]===q.get('plan')))$('item').value=String(ITE
 function segVis(){const plan=isPlan();document.querySelector('.seg').hidden=plan||!!q.get('full');if(plan||q.get('full'))deposit=false;else if(!q.get('full'))deposit=document.getElementById('dep').getAttribute('aria-pressed')==='true'}
 /* --- PromptPay EMV QR payload (มาตรฐาน ธปท.) --- */
 const f2=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+
+/* วาด QR ในเครื่องลูกค้าเอง (ไม่พึ่งเว็บอื่น) เป็นรูป PNG ที่มีหัวพร้อมเพย์และยอดเงิน -> กดบันทึกเก็บในอัลบั้มได้ */
+function qrPng(text,amount){const {QRCode,ECL}=window.QRCodeLib;const q=new QRCode(-1,ECL.M);q.addData(text);q.make();
+ const n=q.getModuleCount(),cell=Math.max(8,Math.floor(560/(n+8))),qs=cell*(n+8),W=qs+80,H=qs+250,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0d2a66';x.fillRect(0,0,W,110);x.fillStyle='#fff';x.textAlign='center';x.font='700 40px Prompt,Kanit,sans-serif';x.fillText('PromptPay · พร้อมเพย์',W/2,70);
+ x.fillStyle='#000';const ox=40+4*cell,oy=130+4*cell;for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
+ x.fillStyle='#0d2a66';x.font='800 52px Prompt,Kanit,sans-serif';x.fillText('฿'+Number(amount).toLocaleString(),W/2,130+qs+70);
+ x.fillStyle='#555';x.font='500 26px Prompt,Kanit,sans-serif';x.fillText('สมองสะดุ้ง AI Studio · สแกนจ่ายแล้วกลับไปแนบสลิป',W/2,130+qs+110);
+ return c.toDataURL('image/png')}
 function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
 function payload(id,amount){id=id.replace(/\D/g,'');const acc=id.length>=13?f2('02',id):f2('01',('0000000000000'+id.replace(/^0/,'66')).slice(-13));
  let p=f2('00','01')+f2('01',amount?'12':'11')+f2('29',f2('00','A000000677010111')+acc)+f2('58','TH')+f2('53','764')+(amount?f2('54',amount.toFixed(2)):'')+'6304';return p+crc16(p)}
@@ -132,7 +142,7 @@ const test=!PROMPTPAY;$('testBar').hidden=!test;
 function render(){segVis();const [n,p]=ITEMS[+$('item').value],a=deposit?Math.ceil(p/2):p;
  {const k=ITEMS[+$('item').value][2],bn=bonusOf(k);$('bon').hidden=!bn;if(bn)$('bon').innerHTML=`🎁 ${PROMO.name}: รับฟรีเพิ่ม +${bn} เครดิต (ได้ทั้งหมด ${PLANS[k].c+bn})<small>ถึง ${PROMO.until_text} เท่านั้น</small>`}
  $('amt').textContent='฿'+a.toLocaleString();$('who').textContent=(test?'บัญชีตัวอย่าง (ทดสอบ)':(ACCOUNT_NAME||('พร้อมเพย์ '+PROMPTPAY.replace(/^(\d{3})(\d{3})(\d{4})$/,'$1-$2-$3')))) +' · '+(isPlan()?'จ่ายแล้วใช้งานได้ทันที':deposit?'มัดจำ 50%':'ชำระเต็มจำนวน');
- const pl=payload(test?TEST_ID:PROMPTPAY,a);$('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=0&ecc=M&data='+encodeURIComponent(pl);return {n,a}}
+ const pl=payload(test?TEST_ID:PROMPTPAY,a);$('qr').src=qrPng(pl,a);return {n,a}}
 $('item').onchange=render;
 $('dep').onclick=()=>{deposit=true;$('dep').setAttribute('aria-pressed',true);$('full').setAttribute('aria-pressed',false);render()};
 $('full').onclick=()=>{deposit=false;$('full').setAttribute('aria-pressed',true);$('dep').setAttribute('aria-pressed',false);render()};
@@ -167,11 +177,11 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('msg'),fd=new FormData(e.
    $('f').hidden=true;$('done').hidden=false;$('code').textContent=code;$('plan').textContent=(top?'เพิ่ม ':'')+PLANS[plan].n;if(top)$('doneh').textContent='เพิ่มเครดิตเรียบร้อย ใช้ได้เลย!';return}
   m.style.color='#1f9d55';m.textContent=`✅ แจ้งชำระเงินแล้ว (ออเดอร์ ${ref}) ร้านจะตรวจยอดและติดต่อกลับเร็วที่สุดครับ`;e.target.reset();$('prev').innerHTML='';slipBlob=null}
  catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ';$('send').disabled=false}};
-</script>
-<script src="bgfx.js">
+
 /* บันทึก QR เป็นรูป (ให้สแกนจากอัลบั้มในแอปธนาคารได้) · คัดลอกเบอร์ */
-$('qsave').onclick=async()=>{const b=$('qsave');try{const r=await fetch($('qr').src);const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='promptpay-'+($('amt').textContent.replace(/[^0-9]/g,''))+'baht.png';document.body.appendChild(a);a.click();a.remove();b.textContent='✅ บันทึกแล้ว (ดูในอัลบั้ม/ดาวน์โหลด)'}catch(e){window.open($('qr').src,'_blank');b.textContent='กดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"'}};
+$('qsave').onclick=async()=>{const b=$('qsave');try{const a=document.createElement('a');a.href=$('qr').src;a.download='promptpay-'+($('amt').textContent.replace(/[^0-9]/g,''))+'baht.png';document.body.appendChild(a);a.click();a.remove();b.textContent='✅ บันทึกแล้ว (ดูในอัลบั้ม/ดาวน์โหลด)'}catch(e){window.open($('qr').src,'_blank');b.textContent='กดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"'}};
 $('qcopy').onclick=async()=>{const n=(PROMPTPAY||TEST_ID);try{await navigator.clipboard.writeText(n);$('qcopy').textContent='✅ คัดลอก '+n+' แล้ว'}catch(e){$('qcopy').textContent='เบอร์: '+n}};
 </script>
+<script src="bgfx.js"></script>
 </body>
 </html>
