@@ -1,5 +1,6 @@
 """Google Gemini (ใช้ฟรี) สำหรับ AI agent: function calling + ค้นข้อมูลด้วย Google Search"""
 import json
+import os
 import re
 import time
 import requests
@@ -30,6 +31,32 @@ def _schema(s: dict) -> dict:
 
 
 USAGE: dict = {}  # model -> [ครั้ง, input tokens, output+thinking tokens]
+DAYFULL: set = set()  # รุ่นที่โควตารายวันหมดในรอบนี้
+CLIPS = [0]  # จำนวนคลิปที่ทำเสร็จในรอบนี้
+
+
+def _ledger():
+    """บันทึกโควตาที่ใช้ของรอบนี้ -> docs/quota/<วันที่ตามเวลาแปซิฟิก>/ (หลังร้านใช้คำนวณ "วันนี้ทำได้อีกกี่คลิป")
+    แยกไฟล์ต่อรอบ จะได้ไม่ชนกันตอนหลายงานรันพร้อมกัน · ไม่มีข้อมูลลับ"""
+    if not USAGE and not DAYFULL:
+        return
+    try:
+        import time as _t
+        from datetime import datetime
+        from pathlib import Path
+        from zoneinfo import ZoneInfo
+        day = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d")
+        d = Path(__file__).resolve().parents[1] / "docs" / "quota" / day
+        d.mkdir(parents=True, exist_ok=True)
+        rec = {"t": int(_t.time()), "use": {k: v[0] for k, v in USAGE.items()}, "full": sorted(DAYFULL),
+               "clips": CLIPS[0], "k": __import__("hashlib").sha256(config.GEMINI_API_KEY.encode()).hexdigest()[:6], "src": "client" if os.getenv("CLIENT_ORDER") else os.getenv("PAGE_KEY", "")}
+        (d / f"{rec['t']}-{os.getpid()}.json").write_text(json.dumps(rec), "utf-8")
+    except Exception as e:
+        print(f"[quota] บันทึกไม่ได้: {e}", flush=True)
+
+
+import atexit as _atexit  # noqa: E402
+_atexit.register(_ledger)
 
 
 def _count(model: str, data: dict):
@@ -78,7 +105,9 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
                 if m and int(m.group(1)) <= 8 and attempt == 0:
                     time.sleep(int(m.group(1)) + 1)
                     continue
-                if "PerDay" not in r.text:  # เต็มแค่รายนาที: ข้ามรุ่นเฉพาะครั้งนี้ ไม่ลดรุ่นถาวร
+                if "PerDay" in r.text:
+                    DAYFULL.add(model)
+                else:  # เต็มแค่รายนาที: ข้ามรุ่นเฉพาะครั้งนี้ ไม่ลดรุ่นถาวร
                     last = f"{model}: 429 per-minute"
                     print(f"[gemini] {last} -> ใช้รุ่นถัดไปชั่วคราว", flush=True)
                     model = None
@@ -250,6 +279,8 @@ def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> list[int] | N
         except requests.RequestException:
             continue
         if r.status_code != 200:
+            if r.status_code == 429 and "PerDay" in r.text:
+                DAYFULL.add(model)
             continue
         try:
             _count(model, r.json())

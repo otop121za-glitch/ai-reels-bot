@@ -164,7 +164,8 @@ for m in msgs:
     ch = str(req.get("m") or "")[:80]
     if ch not in CHARS and not CUSTOM.fullmatch(ch):
         ch = ""
-    q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "time": time.time(), "status": "queued"}
+    vg = req.get("v") if req.get("v") in ("m", "f") else ""
+    q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "voice": vg, "time": time.time(), "status": "queued"}
     if c.get("expires", 0) < time.time():
         q["status"], q["note"] = "rejected", "เครดิตหมดอายุแล้ว เพิ่มเครดิตเพื่อใช้ต่อ"
     elif c.get("credits", 0) < 1:
@@ -192,7 +193,7 @@ for m in msgs:
     brief = f"{topic}\n\nสไตล์คลิปที่ลูกค้าเลือก: {sty['name']} — {sty['guide']}"
     n0 = len(c.get("clips", []))
     env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
-           "COUNT": "1", "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": (CHARS[ch]["voice"] if ch in CHARS else
+           "COUNT": "1", "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
            "CHARACTER": ch}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0

@@ -145,8 +145,8 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      - name: บันทึกประวัติหัวข้อ (กันทำซ้ำ) + ภาพตัวอย่าง
-        if: success()
+      - name: บันทึกประวัติหัวข้อ (กันทำซ้ำ) + ภาพตัวอย่าง + โควตา AI
+        if: always()
         run: |
           ls -la output || true
           mkdir -p previews
@@ -158,6 +158,7 @@ jobs:
           [ -f history.json ] && git add history.json || true
           [ -d history ] && git add history || true
           git add docs/thumbs 2>/dev/null || true
+          git add docs/quota 2>/dev/null || true
           git commit -m "history($KEY): $(date +%F_%H%M)" || echo "nothing to commit"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done || echo "push skipped"
 

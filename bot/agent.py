@@ -328,6 +328,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                  f"{'✅ โพสต์แล้ว' if state['published'] else '⏸️ ยังไม่โพสต์'}\n\n"
                  "⬇️ ดาวน์โหลดคลิปได้ที่ Artifacts ด้านล่าง")
         job.update(status="done", result=result)
+        llm_gemini.CLIPS[0] += 1
         if llm_gemini.usage_report():
             log(llm_gemini.usage_report())
             _summary("\n" + llm_gemini.usage_report())

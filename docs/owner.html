@@ -26,6 +26,11 @@ input,select{font:16px "IBM Plex Sans Thai",sans-serif;padding:11px 13px;border:
 input:focus{outline:3px solid rgba(255,212,0,.45);border-color:var(--yl)}
 label{display:grid;gap:6px;font:600 14px Prompt,sans-serif}
 .muted{color:var(--mute);font-size:14px}
+.quota{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.quota .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.quota .big b{font:800 40px Prompt,sans-serif;color:var(--yl);line-height:1}
+.quota .big span{font-weight:700}.quota p{margin:6px 0 0}.qbars{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.qbars li{font-size:13px}.qbars i{display:block;height:6px;border-radius:4px;background:#2a3142;margin-top:3px;overflow:hidden}.qbars i u{display:block;height:100%;background:var(--yl)}
+.qbars li.full i u{background:#ff5d5d}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .kpis div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .kpis b{display:block;font:800 26px Prompt,sans-serif;color:var(--yl);line-height:1.1}.kpis small{color:var(--mute);font-size:13px}
@@ -74,6 +79,11 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
       <div><b id="kr">฿0</b><small>ยอดขาย (ไม่รวมทดสอบ)</small></div>
       <div><b id="kq">0</b><small>งานค้าง/กำลังทำ</small></div>
     </div>
+    <section class="quota" id="quota" aria-live="polite"><div class="big"><b id="qn">…</b><span>คลิปที่ยังทำได้วันนี้ (ประมาณ)</span></div>
+      <p class="muted" id="qsub">กำลังคำนวณโควตา AI…</p>
+      <details><summary class="muted">ดูโควตาแต่ละรุ่น AI</summary><ul class="qbars" id="qbars"></ul>
+      <p class="muted" style="font-size:13px">ระบบเรียนรู้เพดานจริงเองทุกครั้งที่รุ่นไหนโควตาหมด · ตัวที่ยังไม่รู้เพดานใช้ค่าประมาณ <input id="qdef" type="number" min="5" max="2000" style="width:70px"> ครั้ง/วัน</p></details>
+    </section>
     <div class="bar">
       <input id="find" placeholder="ค้นชื่อ หรือวางรหัส SS-XXXX-XXXX" aria-label="ค้นหาลูกค้า">
       <button class="btn" id="reload">🔄 โหลดใหม่</button>
@@ -121,6 +131,36 @@ function card(c){const s=st(c),tops=(c.topups||[]).slice().reverse(),q=(c.queue|
  <details><summary>ประวัติการจ่าย ${tops.length} ครั้ง · งาน ${q.length} รายการ · สมัคร ${dt(c.created)}</summary>
   <ul class="list">${tops.map(t=>`<li>${dt(t.time)} · +${t.credits} เครดิต${t.bonus?` (โบนัส ${t.bonus})`:''} · ฿${t.amt??PRICE[t.plan]??'-'} · ออเดอร์ ${esc(t.ref||'-')}${t.test?' · ทดสอบ':''}</li>`).join('')||'<li>ไม่มีข้อมูล</li>'}</ul>
   <ul class="list">${q.slice(0,15).map(x=>`<li>${dt(x.time)} · ${esc(x.status)} · ${esc((x.topic||'').slice(0,60))}${x.note?' · '+esc(x.note):''}</li>`).join('')||'<li>ยังไม่มีงาน</li>'}</ul></details></article>`}
+
+/* โควตา AI วันนี้ -> ทำคลิปได้อีกกี่คลิป (อ่าน docs/quota/<วันที่แปซิฟิก>/ ที่แต่ละรอบบันทึกไว้ · โควตารีเซ็ตเที่ยงคืนเวลาแปซิฟิก) */
+const QMODELS=['gemini-3.5-flash','gemini-flash-latest','gemini-3-flash-preview','gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-3.1-flash-lite','gemini-3.1-flash-lite-preview'];
+const ptDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(d);
+function nextReset(){const now=new Date(),p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(now).map(x=>[x.type,+x.value]));
+ return new Date(now.getTime()+(86400-((p.hour%24)*3600+p.minute*60+p.second))*1000)}
+async function quota(){try{
+ const def=+(ls.get('ss_qdef')||20);$('qdef').value=def;
+ const r=await gh('/contents/docs/quota');if(r.status===404){$('qn').textContent='—';$('qsub').textContent='ยังไม่มีข้อมูล จะเริ่มนับหลังทำคลิปรอบถัดไป';return}
+ const days=(await r.json()).filter(x=>x.type==='dir').map(x=>x.name).sort().slice(-4),today=ptDay(new Date());
+ const byDay={};await Promise.all(days.map(async d=>{const l=await gh('/contents/docs/quota/'+d);if(!l.ok)return;
+  byDay[d]=(await Promise.all((await l.json()).filter(f=>f.name.endsWith('.json')).map(f=>fetch(f.download_url,{cache:'no-store'}).then(x=>x.json()).catch(()=>null)))).filter(Boolean)}));
+ const recs=Object.values(byDay).flat(),key=(recs.filter(x=>x.src==='client').pop()||recs[recs.length-1]||{}).k;
+ const mine=x=>!key||!x.k||x.k===key;
+ const cap={};for(const [d,rs] of Object.entries(byDay)){const used={};rs.filter(mine).forEach(x=>Object.entries(x.use||{}).forEach(([m,n])=>used[m]=(used[m]||0)+n));
+  rs.filter(mine).forEach(x=>(x.full||[]).forEach(m=>cap[m]=Math.max(cap[m]||0,used[m]||0)))}
+ const tr=(byDay[today]||[]).filter(mine),used={},full=new Set();tr.forEach(x=>{Object.entries(x.use||{}).forEach(([m,n])=>used[m]=(used[m]||0)+n);(x.full||[]).forEach(m=>full.add(m))});
+ const all=recs.filter(mine),tc=all.reduce((a,x)=>a+(x.clips||0),0),tu=all.reduce((a,x)=>a+Object.values(x.use||{}).reduce((b,n)=>b+n,0),0);
+ const per=tc?Math.max(5,Math.round(tu/tc)):35;
+ const models=[...new Set([...QMODELS,...Object.keys(used),...Object.keys(cap)])];let left=0;
+ $('qbars').innerHTML=models.map(m=>{const c=cap[m]||def,u=used[m]||0,f=full.has(m),l=f?0:Math.max(0,c-u);left+=l;
+  return `<li class="${f?'full':''}">${esc(m)} · ใช้ ${u}/${cap[m]?c:'≈'+c}${f?' · ⛔ หมดวันนี้':''}<i><u style="width:${Math.min(100,f?100:u/c*100)}%"></u></i></li>`}).join('');
+ const reset=nextReset(),crons=[[23,40],[4,40],[11,40]];let own=0;
+ let pages=3;try{pages=(await (await fetch('../pages.json',{cache:'no-store'})).json()).length||3}catch(e){}
+ for(const [h,mi] of crons){const t=new Date();t.setUTCHours(h,mi,0,0);for(let k=0;k<2;k++){const x=new Date(t.getTime()+k*86400000);if(x>new Date()&&x<reset)own+=pages}}
+ const total=Math.floor(left/per),cust=Math.max(0,total-own),done=tr.reduce((a,x)=>a+(x.clips||0),0);
+ $('qn').textContent=cust;
+ $('qsub').innerHTML=`ลูกค้าสั่งได้อีก ~<b>${cust}</b> คลิป (เผื่อคลิปช่องเราที่ตั้งเวลาไว้อีก ${own} คลิปแล้ว) · วันนี้ทำไปแล้ว ${done} คลิป · คลิปละใช้ AI ~${per} ครั้ง<br>โควตารีเซ็ต ${reset.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',weekday:'short',hour:'2-digit',minute:'2-digit'})} น.`;
+}catch(e){$('qn').textContent='—';$('qsub').textContent='คำนวณโควตาไม่ได้: '+e.message}}
+$('qdef').addEventListener('change',()=>{ls.set('ss_qdef',Math.max(5,+$('qdef').value||20));quota()});
 /* แก้ไฟล์ลูกค้า: อ่านล่าสุด -> แก้ -> บันทึก (ชนกับระบบอัตโนมัติ = ลองใหม่ 1 ครั้ง) */
 async function update(id,fn,msg){for(let k=0;k<2;k++){const {c,sha}=await getFile(id);fn(c);
  const r=await gh(`/contents/customers/${id}.json`,{method:'PUT',body:JSON.stringify({message:`owner: ${msg} ${id}`,content:b64e(JSON.stringify(c,null,1)),sha})});
@@ -148,12 +188,12 @@ $('list').addEventListener('click',async e=>{const b=e.target.closest('button[da
   toast('✅ บันทึกแล้ว (ลูกค้าเห็นผลภายในประมาณ 1 นาที)')}catch(err){toast('⚠️ '+err.message);b.disabled=false}});
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;FILTER=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
 $('find').addEventListener('input',async()=>{const v=$('find').value.trim();CUST.forEach(c=>delete c._hit);if(/^ss-?\w{4}-?\w{4}$/i.test(v)){const id=await sha16(v.toUpperCase().replace(/^SS-?(\w{4})-?(\w{4})$/,'SS-$1-$2'));CUST.forEach(c=>{if(c.id===id)c._hit=true})}render()});
-$('reload').onclick=()=>load().catch(e=>toast('⚠️ '+e.message));
+$('reload').onclick=()=>{quota();load().catch(e=>toast('⚠️ '+e.message))};
 $('kick').onclick=async()=>{try{const r=await gh('/actions/workflows/portal-poll.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main'})});if(!r.ok)throw new Error('สั่งไม่สำเร็จ ('+r.status+')');toast('🤖 สั่งแล้ว หุ่นยนต์จะเริ่มเช็กงานภายใน 1 นาที')}catch(e){toast('⚠️ '+e.message)}};
 $('logout').onclick=()=>{ls.del('ss_owner_tok');location.reload()};
 $('sf').onsubmit=async e=>{e.preventDefault();TOK=$('tok').value.trim();$('smsg').textContent='กำลังตรวจ…';try{const r=await gh('');if(!r.ok)throw new Error('เข้าถึง repo ไม่ได้ ('+r.status+') ตรวจว่าเลือก repo ai-reels-bot แล้ว');
  ls.set('ss_owner_tok',TOK);$('tok').value='';start()}catch(err){$('smsg').textContent='⚠️ '+err.message;TOK=''}};
-function start(){$('setup').hidden=true;$('main').hidden=false;if(new URLSearchParams(location.search).get('kick')==='1'){history.replaceState(null,'',location.pathname);$('kick').click()}load().catch(e=>{toast('⚠️ '+e.message);if(/โทเคน/.test(e.message)){ls.del('ss_owner_tok');$('setup').hidden=false;$('main').hidden=true}})}
+function start(){$('setup').hidden=true;$('main').hidden=false;if(new URLSearchParams(location.search).get('kick')==='1'){history.replaceState(null,'',location.pathname);$('kick').click()}quota();load().catch(e=>{toast('⚠️ '+e.message);if(/โทเคน/.test(e.message)){ls.del('ss_owner_tok');$('setup').hidden=false;$('main').hidden=true}})}
 if(TOK)start();else $('setup').hidden=false;
 </script>
 <script src="shop/bgfx.js"></script>

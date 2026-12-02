@@ -65,5 +65,5 @@ jobs:
           python tools/portal_poll.py
       - if: always() && steps.chk.outputs.n != '0'
         run: |
-          git add customers 2>/dev/null; git commit -qm "portal: done" || exit 0
+          git add customers docs/quota 2>/dev/null; git add customers 2>/dev/null; git commit -qm "portal: done" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
