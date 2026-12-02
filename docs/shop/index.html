@@ -260,7 +260,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <h1>พิมพ์เรื่องที่อยากได้<br><em>หุ่นยนต์ AI</em> <span class="nw">ทำคลิปให้</span></h1>
     <p>คลิปสั้นพากย์ไทย ซับตัวใหญ่ ภาพประกอบสวย พร้อมลง TikTok · Reels · Shorts ไม่ต้องถ่าย ไม่ต้องตัดต่อ ไม่ต้องพากย์เอง</p>
     <div class="cta"><a class="btn y" href="#plans">เริ่มแค่ 19 บาท →</a><a class="btn ghost" href="#work">ดูผลงานจริง</a></div>
-    <div class="livebar" aria-live="polite"><span><i class="dot"></i>หุ่นยนต์ทำคลิปไปแล้ว <b id="cnt">…</b> คลิป</span><span data-promo>⏳ โปรหมดใน <b id="cd">…</b></span></div>
+    <div class="livebar" aria-live="polite"><span><i class="dot"></i>หุ่นยนต์ทำคลิปไปแล้ว <b id="cnt">…</b> คลิป</span><span id="rbadge" hidden>⭐ <b id="ravg">…</b> จากลูกค้าจริง <b id="rn" style="font-size:14px;color:inherit"></b></span><span data-promo>⏳ โปรหมดใน <b id="cd">…</b></span></div>
     <div class="ticks"><span>พากย์เสียงไทย</span><span>ซับตัวใหญ่</span><span>ดาวน์โหลดได้ทันที</span><span>ใช้เชิงพาณิชย์ได้</span></div>
   </div>
   <div class="stagepic" aria-hidden="true">
@@ -406,6 +406,8 @@ let CLIPS = [{"k": "sara", "t": "มนุษย์เรากำลังเ�
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const drawReel=()=>{$('reel').innerHTML=CLIPS.map((c,i)=>`<button data-i="${i}" aria-label="เล่นคลิป ${esc(c.t)}"><img src="../${esc(c.th)}" alt="" loading="lazy"><span class="play">▶</span><b>${esc(c.t)}</b></button>`).join('')};drawReel();
+/* ดาวจริงจากลูกค้า: โชว์เมื่อมีคะแนนอย่างน้อย 5 ครั้ง (ไม่มีการปั้นตัวเลข) */
+fetch('stats.json',{cache:'no-store'}).then(r=>r.json()).then(t=>{if(!(t.n>=5))return;$('ravg').textContent=(+t.avg).toFixed(1)+'/5';$('rn').textContent='('+t.n+' คะแนน)';$('rbadge').hidden=false}).catch(()=>{});
 /* ผลงานล่าสุดอัตโนมัติ: ดึงคลิปใหม่ที่หุ่นยนต์เพิ่งทำจาก history.json (ใหม่สุดก่อน) */
 fetch('../../history.json',{cache:'no-store'}).then(r=>r.json()).then(h=>{const seen=new Set(),out=[];
  for(const x of h.slice().reverse()){if(!x.media||!x.thumb||seen.has(x.media))continue;seen.add(x.media);out.push({t:x.title,th:x.thumb,m:x.media,d:x.duration});if(out.length>=12)break}

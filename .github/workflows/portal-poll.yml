@@ -24,6 +24,13 @@ jobs:
           W=$(python3 -c "import glob,os,time;print(sum(1 for f in glob.glob('customers/_pending/*.txt') if int(os.path.basename(f).split('-')[0])<=time.time()))" 2>/dev/null || echo 0)
           echo "งานรอคิวถึงเวลา: $W"; N=$((N + W))
           echo "n=$N" >> "$GITHUB_OUTPUT"; echo "คำสั่งใหม่: $N"
+      - name: 📊 สถิติหน้าร้าน (ดาว + คนเข้าชม · ทุกชั่วโมง หรือเมื่อมีงาน)
+        if: steps.chk.outputs.n != '0' || github.event.schedule == '*/10 * * * *'
+        run: |
+          M=$(date -u +%M); if [ "${{ steps.chk.outputs.n }}" = "0" ] && [ "${M#0}" -ge 10 ] 2>/dev/null; then exit 0; fi
+          python3 tools/pubstats.py || true
+          git config user.name "reels-bot"; git config user.email "reels-bot@users.noreply.github.com"
+          git add docs/shop/stats.json 2>/dev/null && git commit -qm "stats" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done || true
       - if: steps.chk.outputs.n != '0'
         name: ⚡ เปิดบัญชี / เพิ่มเครดิตก่อน (ไม่ต้องรอติดตั้ง)
         env:

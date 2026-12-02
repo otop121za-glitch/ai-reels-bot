@@ -443,4 +443,5 @@ for m in msgs:
         pass
     jobs += 1
 STATE.write_text(json.dumps(st))
+
 print(f"✅ ทำไป {jobs} งาน", flush=True)

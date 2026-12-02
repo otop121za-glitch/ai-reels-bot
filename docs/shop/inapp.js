@@ -36,3 +36,15 @@
     if (cp) { try { await navigator.clipboard.writeText(url); cp.textContent = 'คัดลอกแล้ว ✓' } catch (x) { cp.textContent = url } }
   });
 })();
+
+/* นับผู้เข้าชมแบบไม่ระบุตัวตน: ส่งแค่ชื่อหน้า 1 ครั้งต่อเครื่องต่อวัน (ไม่มีรหัส ไม่มีชื่อ ไม่มีข้อมูลเครื่อง) */
+(function () {
+  try {
+    const pg = /pay\.html/.test(location.pathname) ? 'pay' : /app\.html/.test(location.pathname) ? 'app' : 'index';
+    if (/^(localhost|127\.)/.test(location.hostname)) return;
+    const d = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), k = 'ss_v_' + pg;
+    if (localStorage.getItem(k) === d) return;
+    localStorage.setItem(k, d);
+    fetch('https://ntfy.sh/ssv-f8839dc10ebe867f', { method: 'POST', body: 'v:' + pg, headers: { 'Priority': '1' }, keepalive: true }).catch(() => { });
+  } catch (e) { }
+})();

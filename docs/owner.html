@@ -107,6 +107,10 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
       <div class="tiles"><div><b id="s1">฿0</b><small>วันนี้</small></div><div><b id="s7">฿0</b><small>7 วันล่าสุด</small></div><div><b id="sr">—</b><small>คะแนนคลิปเฉลี่ย</small></div><div><b id="sfx">0</b><small>คลิปที่ลูกค้าขอแก้</small></div></div>
       <div class="bars" id="bars" role="img" aria-label="กราฟยอดขายรายวัน"></div><div class="xl" id="xl"></div>
       <details><summary class="muted">ดูเป็นตาราง</summary><table class="muted" id="stab" style="width:100%;font-size:13px"></table></details>
+      <h2 style="margin-top:16px">👀 คนเข้าเว็บ 14 วันล่าสุด</h2>
+      <div class="tiles"><div><b id="v1">—</b><small>วันนี้ (หน้าร้าน)</small></div><div><b id="v7">—</b><small>7 วัน (หน้าร้าน)</small></div><div><b id="vp">—</b><small>7 วัน เปิดหน้าจ่ายเงิน</small></div><div><b id="vc">—</b><small>7 วัน ซื้อจริง/คนเข้า</small></div></div>
+      <div class="bars" id="vbars" role="img" aria-label="กราฟคนเข้าหน้าร้านรายวัน"></div><div class="xl" id="vxl"></div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">นับ 1 ครั้งต่อเครื่องต่อวัน ไม่เก็บตัวตน · อัปเดตทุกชั่วโมง</p>
     </section>
     <div class="bar">
       <input id="find" placeholder="ค้นชื่อ หรือวางรหัส SS-XXXX-XXXX" aria-label="ค้นหาลูกค้า">
@@ -159,7 +163,7 @@ async function load(){$('list').innerHTML='<p class="muted">กำลังโ�
 const st=c=>c.revoked?'rev':c.verified?'ok':'wait';
 const money=c=>(c.topups||[]).reduce((a,t)=>a+(+t.amt||PRICE[t.plan]||0),0)||(PRICE[c.plan]||0);
 const dt=t=>t?new Date(t*1000).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'-';
-function render(){try{sales()}catch(e){}const q=$('find').value.trim().toLowerCase();
+function render(){try{sales();visits()}catch(e){}const q=$('find').value.trim().toLowerCase();
  $('kc').textContent=CUST.filter(c=>!c.test).length;$('kw').textContent=CUST.filter(c=>st(c)==='wait'&&!c.test).length;
  $('kr').textContent='฿'+CUST.filter(c=>!c.test&&!c.revoked).reduce((a,c)=>a+money(c),0).toLocaleString();
  $('kq').textContent=CUST.reduce((a,c)=>a+(c.queue||[]).filter(x=>x.status==='working'||x.status==='queued'||x.status==='waiting').length,0);
@@ -219,6 +223,13 @@ function sales(){const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e
  $('bars').innerHTML=days.map((d,i)=>`<button type="button" data-i="${i}" ${v[i]?'':'data-zero'} aria-label="${th(d)} ฿${v[i].toLocaleString()} (${sum[d].n} รายการ)"><i style="height:${v[i]/mx*100}%"></i></button>`).join('')+'<div class="tip" id="btip" hidden></div>';
  $('xl').innerHTML=`<span>${th(days[0])}</span><span>${th(days[7])}</span><span>วันนี้</span>`;
  $('stab').innerHTML='<tr><th align="left">วันที่</th><th align="right">ยอดขาย</th><th align="right">รายการ</th></tr>'+days.slice().reverse().map(d=>`<tr><td>${th(d)}</td><td align="right">฿${sum[d].a.toLocaleString()}</td><td align="right">${sum[d].n}</td></tr>`).join('')}
+let VIS=null;fetch('shop/stats.json',{cache:'no-store'}).then(r=>r.json()).then(t=>{VIS=t.visits||{};visits()}).catch(()=>{});
+function visits(){if(!VIS)return;const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e5)),g=(d,p)=>(VIS[d]||{})[p]||0,v=days.map(d=>g(d,'index')),mx=Math.max(1,...v),
+ th=d=>new Date(d+'T12:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'}),w=days.slice(7),v7=w.reduce((a,d)=>a+g(d,'index'),0);
+ let buy=0;CUST.filter(c=>!c.test).forEach(c=>(c.topups||[]).forEach(t=>{if(!t.test&&t.credits&&w.includes(bkk(t.time*1000)))buy++}));
+ $('v1').textContent=v[13].toLocaleString();$('v7').textContent=v7.toLocaleString();$('vp').textContent=w.reduce((a,d)=>a+g(d,'pay'),0).toLocaleString();$('vc').textContent=v7?(buy/v7*100).toFixed(1)+'%':'—';
+ $('vbars').innerHTML=days.map((d,i)=>`<button type="button" ${v[i]?'':'data-zero'} aria-label="${th(d)} ${v[i]} คน · หน้าจ่ายเงิน ${g(d,'pay')} · ห้องลูกค้า ${g(d,'app')}" title="${th(d)} ${v[i]} คน · หน้าจ่ายเงิน ${g(d,'pay')}"><i style="height:${v[i]/mx*100}%"></i></button>`).join('');
+ $('vxl').innerHTML=`<span>${th(days[0])}</span><span>${th(days[7])}</span><span>วันนี้</span>`}
 $('bars').addEventListener('pointerover',e=>{const b=e.target.closest('button');const t=$('btip');if(!b||!t)return;t.textContent=b.getAttribute('aria-label');t.hidden=false;
  const r=b.getBoundingClientRect(),p=$('bars').getBoundingClientRect(),i=b.querySelector('i').getBoundingClientRect();t.style.left=Math.min(p.width-60,Math.max(60,r.left-p.left+r.width/2))+'px';t.style.top=(i.top-p.top-4)+'px'});
 $('bars').addEventListener('pointerleave',()=>{const t=$('btip');if(t)t.hidden=true});
