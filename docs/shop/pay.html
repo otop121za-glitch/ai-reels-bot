@@ -48,6 +48,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--yl)}
 nav{border-bottom:1px solid #1d2230}
 .acct{margin-top:12px;background:rgba(255,212,0,.1);border:1.5px solid rgba(255,212,0,.5);border-radius:12px;padding:10px 12px;font:600 14.5px Prompt,sans-serif}.acct b{color:var(--yl);letter-spacing:1px}.acct button{all:unset;cursor:pointer;display:block;margin-top:4px;color:var(--mute);font:500 13px Prompt,sans-serif;text-decoration:underline}
 .bon{margin-top:12px;background:linear-gradient(90deg,rgba(255,212,0,.22),rgba(255,212,0,.06));border:1.5px dashed var(--yl);border-radius:12px;padding:10px 12px;font:700 15px Prompt,sans-serif;color:var(--yl)}.bon small{display:block;font:500 12.5px Prompt,sans-serif;color:#c9cdd8}.t1n{margin-top:10px;color:#ffb020;font:600 14px Prompt,sans-serif}
+.qact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.qb{all:unset;cursor:pointer;background:#fff;color:#0d2a66;font:700 14px Prompt,sans-serif;border-radius:999px;padding:9px 14px}.qb:focus-visible{outline:3px solid var(--yl)}
+.qhelp{margin:10px 4px 0;font-size:13px;line-height:1.5;color:#dbe4ff}
 </style>
 </head>
 <body>
@@ -68,6 +70,8 @@ nav{border-bottom:1px solid #1d2230}
     <div class="box"><img id="qr" alt="QR พร้อมเพย์สำหรับชำระเงิน"></div>
     <div class="amt" id="amt">฿0</div>
     <small id="who"></small>
+    <div class="qact"><button type="button" class="qb" id="qsave">💾 บันทึกรูป QR</button><button type="button" class="qb" id="qcopy">📋 คัดลอกเบอร์พร้อมเพย์</button></div>
+    <p class="qhelp">จ่ายจากมือถือเครื่องนี้: กด <b>บันทึกรูป QR</b> แล้วเปิดแอปธนาคาร เลือก <b>สแกน → รูปภาพ/อัลบั้ม</b> · หรือแคปหน้าจอก็ได้ · หรือโอนเข้าพร้อมเพย์ด้วยเบอร์ แล้วใส่ยอดให้ตรง</p>
   </div>
   <ol class="steps"><li>เปิดแอปธนาคาร แล้วสแกน QR (หรือบันทึกรูป QR แล้วเลือกจากอัลบั้ม)</li><li>ยอดเงินจะขึ้นให้อัตโนมัติ ตรวจชื่อผู้รับแล้วกดโอน</li><li>แนบสลิปด้านล่าง แล้วกดแจ้งชำระเงิน</li></ol>
   <form class="card" id="f">
@@ -164,6 +168,10 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('msg'),fd=new FormData(e.
   m.style.color='#1f9d55';m.textContent=`✅ แจ้งชำระเงินแล้ว (ออเดอร์ ${ref}) ร้านจะตรวจยอดและติดต่อกลับเร็วที่สุดครับ`;e.target.reset();$('prev').innerHTML='';slipBlob=null}
  catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ';$('send').disabled=false}};
 </script>
-<script src="bgfx.js"></script>
+<script src="bgfx.js">
+/* บันทึก QR เป็นรูป (ให้สแกนจากอัลบั้มในแอปธนาคารได้) · คัดลอกเบอร์ */
+$('qsave').onclick=async()=>{const b=$('qsave');try{const r=await fetch($('qr').src);const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='promptpay-'+($('amt').textContent.replace(/[^0-9]/g,''))+'baht.png';document.body.appendChild(a);a.click();a.remove();b.textContent='✅ บันทึกแล้ว (ดูในอัลบั้ม/ดาวน์โหลด)'}catch(e){window.open($('qr').src,'_blank');b.textContent='กดค้างที่รูปแล้วเลือก "บันทึกรูปภาพ"'}};
+$('qcopy').onclick=async()=>{const n=(PROMPTPAY||TEST_ID);try{await navigator.clipboard.writeText(n);$('qcopy').textContent='✅ คัดลอก '+n+' แล้ว'}catch(e){$('qcopy').textContent='เบอร์: '+n}};
+</script>
 </body>
 </html>
