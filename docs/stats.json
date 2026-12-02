@@ -1,5 +1,5 @@
 {
- "updated": 1796211010.289196,
+ "updated": 1796221866.388861,
  "rpm_usd": [
   0.02,
   0.05
@@ -11,8 +11,8 @@
    "followers": 2,
    "reels": {
     "i5fD2C0COa8": {
-     "views": 549,
-     "likes": 9,
+     "views": 635,
+     "likes": 11,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -21,7 +21,7 @@
     },
     "mfqPQ4VDUVo": {
      "views": 1104,
-     "likes": 20,
+     "likes": 21,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -29,8 +29,17 @@
      "yt": true
     },
     "fGq_IAqVss4": {
-     "views": 730,
-     "likes": 17,
+     "views": 1078,
+     "likes": 18,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    },
+    "naiv-cx7fu0": {
+     "views": 1,
+     "likes": 1,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -42,15 +51,15 @@
     "title": "สมองสะดุ้ง",
     "subs": 2,
     "views": 476,
-    "videos": 4,
+    "videos": 5,
     "id": "UC_O-cCauzyty32GypOQP6SQ",
     "url": "https://www.youtube.com/@samongsadung"
    },
-   "total_views": 2383,
-   "engagement": 46,
+   "total_views": 2818,
+   "engagement": 51,
    "est_thb": [
-    1.67,
-    4.17
+    1.97,
+    4.93
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -61,7 +70,7 @@
    "followers": 1,
    "reels": {
     "fVmddf4cW-k": {
-     "views": 182,
+     "views": 184,
      "likes": 3,
      "comments": 0,
      "shares": 0,
@@ -70,7 +79,7 @@
      "yt": true
     },
     "dwEWGOXOALk": {
-     "views": 37,
+     "views": 49,
      "likes": 0,
      "comments": 0,
      "shares": 0,
@@ -86,21 +95,30 @@
      "reach": 0,
      "privacy": "public",
      "yt": true
+    },
+    "_8oSw1oJjRI": {
+     "views": 1,
+     "likes": 0,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
     }
    },
    "youtube": {
     "title": "อดีตไม่ลับ",
     "subs": 1,
     "views": 213,
-    "videos": 4,
+    "videos": 5,
     "id": "UCN87WcL9GfxnNKdMlqU1iQw",
     "url": "https://www.youtube.com/@adeetmailabth"
    },
-   "total_views": 219,
+   "total_views": 234,
    "engagement": 3,
    "est_thb": [
-    0.15,
-    0.38
+    0.16,
+    0.41
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -108,11 +126,20 @@
   },
   "kin": {
    "name": "จานนี้มีที่มา",
-   "followers": 0,
+   "followers": 1,
    "reels": {
     "B61hfZTtsxI": {
-     "views": 153,
+     "views": 154,
      "likes": 1,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    },
+    "uKiXYq6LVz0": {
+     "views": 1,
+     "likes": 0,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -122,13 +149,13 @@
    },
    "youtube": {
     "title": "จานนี้มีที่มา",
-    "subs": 0,
+    "subs": 1,
     "views": 257,
-    "videos": 2,
+    "videos": 3,
     "id": "UCsVSBHGXa8RluKKTNoDgaoQ",
     "url": "https://www.youtube.com/@janneemeeteema-c5s"
    },
-   "total_views": 153,
+   "total_views": 155,
    "engagement": 1,
    "est_thb": [
     0.11,
