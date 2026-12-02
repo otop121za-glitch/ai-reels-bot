@@ -1,4 +1,5 @@
 """รวมทุกขั้นตอน: เทรนด์ -> บท -> เสียง -> ฟุตเทจ -> ตัดต่อ -> โพสต์ Reels"""
+import os
 import json
 import time
 import traceback
@@ -47,6 +48,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         _log(job, "🎭 นักแสดง: " + ", ".join(f"{c['name']}({'ช' if c['gender'] == 'male' else 'ญ'}·{c['accessory']})"
                                             for c in cast))
     spans = []
+    # ขั้น 1: พากย์เสียงทุกฉากก่อน (เร็ว และต้องเรียงลำดับเพื่อล็อกเสียงตัวละคร) -> รู้ความยาวทุกฉาก
+    plans = []
     for i, s in enumerate(sc["scenes"]):
         _log(job, f"🎙️ ฉาก {i + 1}/{n}: พากย์เสียง" + (f" ({s.get('speaker', 'narrator')})" if cast else ""))
         raw = work / f"a{i}.mp3"
@@ -62,8 +65,17 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         lens = editor.plan_shots(dur)
         if i < n - 1:
             lens[-1] += editor.T  # เผื่อช่วงทรานซิชัน
+        plans.append((i, s, lens))
+        narration.append(pad)
+        durs.append(dur)
+        timeline.append({"text": s["text"], "start": t, "dur": dur})
+        t += dur
+
+    # ขั้น 2: หาภาพ + ทำช็อตของแต่ละฉากพร้อมกัน 2 ฉาก (เดิมทำทีละฉาก) -> เร็วขึ้นเกือบเท่าตัว
+    def visuals(plan):
+        i, s, lens = plan
         kws = [k.strip() for k in str(s.get("keywords") or sc.get("title", "nature")).split(",") if k.strip()]
-        parts = []
+        parts, first = [], None
         for j, ln in enumerate(lens):
             shot = work / f"shot{i}_{j}.mp4"
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
@@ -73,8 +85,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                           + (f" (เปลี่ยนภาพ ครั้งที่ {attempt})" if attempt else ""))
                 clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.{'jpg' if art else 'mp4'}", used, kws,
                                         theme, context=s["text"], log=lambda m: _log(job, m), art=art)
-                if i == 0 and j == 0:
-                    first_bg = clip
+                if j == 0 and first is None:
+                    first = clip
                 if art:
                     editor.art_shot(clip, ln, (i + j) % 4, shot)
                     break  # ภาพนิ่ง + กล้องเคลื่อน: ไม่ต้องตรวจภาพค้าง
@@ -91,11 +103,14 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         got = editor.fit_length(out, sum(lens), work)
         if abs(got - sum(lens)) > 0.1:
             _log(job, f"⚠️ ฉาก {i + 1} ภาพยาว {got:.2f}/{sum(lens):.2f} วิ")
-        scene_files.append(out)
-        narration.append(pad)
-        durs.append(dur)
-        timeline.append({"text": s["text"], "start": t, "dur": dur})
-        t += dur
+        return out, first
+
+    from concurrent.futures import ThreadPoolExecutor
+    workers = max(1, int(os.getenv("SCENE_WORKERS", "2")))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        results = list(ex.map(visuals, plans))  # ผลเรียงตามลำดับฉากเสมอ
+    scene_files = [r[0] for r in results]
+    first_bg = results[0][1] if results else None
 
     _log(job, f"✂️ ตัดต่อรวม: ทรานซิชัน + ซับเด้ง + เสียงเอฟเฟกต์ (ยาว {t:.1f} วินาที)...")
     ass = work / "subs.ass"

@@ -1,5 +1,6 @@
 """Google Gemini (ใช้ฟรี) สำหรับ AI agent: function calling + ค้นข้อมูลด้วย Google Search"""
 import json
+import re
 import time
 import requests
 from . import config
@@ -72,9 +73,17 @@ def _post(body: dict, state: dict, fast: bool = False) -> dict:
             last = f"{model}: HTTP {r.status_code} {r.text[:300]}"
             if r.status_code == 429:
                 USAGE.setdefault(model, [0, 0, 0]).append("429")
-            if r.status_code in (429, 500, 503):  # โควตา/เซิร์ฟเวอร์ยุ่ง รอแล้วลองใหม่
-                time.sleep(2 if fast else 8 * (attempt + 1))
-                continue
+                # โควตารายวัน/รายนาทีเต็ม: ลองซ้ำรุ่นเดิมก็ไม่ผ่าน -> เปลี่ยนรุ่นทันที (เดิมรอ ~80 วินาทีต่อรุ่น)
+                m = re.search(r'"retryDelay":\s*"(\d+)', r.text)
+                if m and int(m.group(1)) <= 8 and attempt == 0:
+                    time.sleep(int(m.group(1)) + 1)
+                    continue
+                break
+            if r.status_code in (500, 503):  # เซิร์ฟเวอร์ยุ่งชั่วคราว: ลองซ้ำครั้งเดียวแล้วเปลี่ยนรุ่น
+                if attempt == 0:
+                    time.sleep(3)
+                    continue
+                break
             break  # 404/400 -> ลองรุ่นถัดไป
         state["mi"] = MODELS.index(model) + 1
         print(f"[gemini] เปลี่ยนรุ่น: {last}", flush=True)

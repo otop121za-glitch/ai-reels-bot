@@ -48,7 +48,7 @@ def speak(text: str, out: Path, voice: str = None) -> float:
     for v in dict.fromkeys(voices):
         if v == "gtts":
             break
-        for attempt in range(5):
+        for attempt in range(3):
             try:
                 asyncio.run(_edge(text, out, v))
                 if out.exists() and out.stat().st_size > 1000:
@@ -56,7 +56,7 @@ def speak(text: str, out: Path, voice: str = None) -> float:
                     return duration(out)
             except Exception as e:
                 print(f"[tts] edge {v} failed ({attempt + 1}): {e}", flush=True)
-                time.sleep(2 + attempt * 2)
+                time.sleep(1 + attempt)
     _LOCKED["voice"] = "gtts"
     print("[tts] ใช้เสียงสำรอง Google TTS", flush=True)
     _gtts(text, out)
@@ -79,7 +79,7 @@ def speak_as(text: str, out: Path, voice: str, pitch: str = "+0Hz", rate: str = 
     for v in dict.fromkeys(chain):
         if v == "gtts":
             break
-        for attempt in range(4):
+        for attempt in range(2):
             try:
                 asyncio.run(_edge(text, out, v, rate, pitch))
                 if out.exists() and out.stat().st_size > 1000:
@@ -87,7 +87,7 @@ def speak_as(text: str, out: Path, voice: str, pitch: str = "+0Hz", rate: str = 
                     return duration(out)
             except Exception as e:
                 print(f"[tts] {v} failed ({attempt + 1}): {e}", flush=True)
-                time.sleep(2 + attempt * 2)
+                time.sleep(1 + attempt)
     _LOCKED[lk] = "gtts"  # Google TTS ไทยเป็นเสียงผู้หญิง
     _gtts(text, out)
     return duration(out)

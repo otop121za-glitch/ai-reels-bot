@@ -133,14 +133,14 @@ def search(keywords: str, min_sec: float, used: set) -> str | None:
 
 def download(url: str, out: Path) -> Path:
     """ดาวน์โหลดพร้อมลองใหม่เมื่อโดนจำกัดความถี่ (429) หรือเน็ตสะดุด"""
-    for attempt in range(5):
+    for attempt in range(3):
         try:
             with requests.get(url, stream=True, timeout=(15, 120),
                               headers={"User-Agent": "Mozilla/5.0 ai-reels-bot"}) as r:
-                if r.status_code in (429, 503):
-                    wait = int(r.headers.get("Retry-After", 0) or 0) or 6 * (attempt + 1)
+                if r.status_code in (429, 503):  # รอสั้นๆ ถ้ายังไม่ได้ ให้ไปใช้ภาพสำรองแทน (เดิมรอได้ถึง 90 วินาที)
+                    wait = min(int(r.headers.get("Retry-After", 0) or 0) or 3 * (attempt + 1), 8)
                     print(f"[footage] โดนจำกัดความถี่ รอ {wait} วินาที", flush=True)
-                    time.sleep(min(wait, 40))
+                    time.sleep(wait)
                     continue
                 r.raise_for_status()
                 with open(out, "wb") as f:
@@ -150,7 +150,7 @@ def download(url: str, out: Path) -> Path:
             return out
         except requests.RequestException as e:
             print(f"[footage] ดาวน์โหลดสะดุด ({type(e).__name__}) ลองใหม่", flush=True)
-            time.sleep(3 * (attempt + 1))
+            time.sleep(2 * (attempt + 1))
     raise RuntimeError(f"ดาวน์โหลดไม่สำเร็จ: {url[:80]}")
 
 
