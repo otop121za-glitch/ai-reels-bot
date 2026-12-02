@@ -328,7 +328,8 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
             result["youtube"] = yt
         if state["published"]:
             result["facebook"] = state["published"]
-            alerts.resolve(config.PAGE_NAME)  # โพสต์สำเร็จ = ปิดแจ้งเตือนเก่าของเพจนี้
+        if state["published"] or yt:
+            alerts.resolve(config.PAGE_NAME)  # ขึ้นเพจหรือ YouTube สำเร็จ = ปิดแจ้งเตือนเก่าของเพจนี้
         pipeline.save_history(result)
         _summary(f"\n**คลิป:** `{result['video']}` · {result['duration']} วินาที · "
                  f"{'✅ โพสต์แล้ว' if state['published'] else '⏸️ ยังไม่โพสต์'}\n\n"
