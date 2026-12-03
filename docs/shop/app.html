@@ -37,6 +37,11 @@ html.big body{zoom:1.15}
 #onetap{flex-direction:column;gap:0;line-height:1.25;padding:8px 18px}#onetap small{font:600 12.5px "IBM Plex Sans Thai",sans-serif;opacity:.8}
 .csearch{width:100%;margin-bottom:8px}
 .cfmw{margin:-4px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,212,0,.1);border:1px solid rgba(255,212,0,.45);color:#ffe27a;font-size:14px}.cfmw button{margin-top:8px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--yl);color:#111;font:700 14px Prompt,sans-serif;cursor:pointer}
+.fixst{margin:8px 0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--yl);background:rgba(255,212,0,.1);display:flex;flex-direction:column;gap:2px}.fixst b{font:700 15.5px Prompt,sans-serif;color:#ffe27a}.fixst small{color:#c9cdd8;font-size:13.5px}
+.fixst.working{animation:fxp 1.6s ease-in-out infinite}@keyframes fxp{50%{box-shadow:0 0 0 6px rgba(255,212,0,.15)}}.fixst.done{border-color:var(--ok);background:rgba(31,157,85,.14)}.fixst.done b{color:#7ee2a8}.fixst.failed,.fixst.rejected{border-color:var(--bad);background:rgba(192,57,43,.12)}.fixst.failed b,.fixst.rejected b{color:#ff9a8f}
+.fxp ol{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;list-style:none;margin:6px 0 4px;padding:0}.fxp li{height:6px;border-radius:3px;background:#2a3142}.fxp li.d{background:var(--ok)}.fxp li.n{background:var(--yl)}.fxp small{display:block}
+.q li.qfix{background:rgba(255,212,0,.06);border-radius:10px;padding-left:8px;padding-right:8px}
+@media (prefers-reduced-motion:reduce){.fixst.working{animation:none}}
 .card{background:rgba(23,27,38,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0}
 .card h2{font-size:22px;margin-bottom:8px}
 .login{max-width:440px;margin:40px auto}
@@ -278,7 +283,7 @@ function render(){window.SS_CUSTOMER=C;window.ssCust=C;if(window.ssSeries&&!docu
  $('topup').classList.toggle('empty0',CR<1);$('name').textContent=C.customer;$('cr').textContent=CR;$('nc').textContent=C.clips.length;$('ex').textContent=dd(C.expires);
  const q=(C.queue||[]).slice().reverse(),seen=new Set(q.map(x=>x.topic));pending=pending.filter(p=>!seen.has(p.topic)&&Date.now()-p.time<3600e3);
  const rows=[...pending.map(p=>({...p,status:'queued',time:p.time/1000})),...q];
- $('q').innerHTML=rows.length?rows.slice(0,12).map(x=>`<li><p>${esc(x.topic)}<small>${dd(x.time)}${x.note?' · '+esc(x.note):''}${x.status==='waiting'&&x.after?' · เริ่มราว '+new Date(x.after*1000).toLocaleString('th-TH',{weekday:'short',hour:'2-digit',minute:'2-digit'})+' น.':''}</small></p><span class="st ${x.status}">${SN[x.status]||x.status}</span>${x.status==='working'?'<div class="qprog" id="qprog">'+(window.ssProg?ssProg(x):'')+'</div>':''}</li>`).join(''):'<li class="empty">ยังไม่มีงาน สั่งคลิปแรกได้เลย</li>';
+ $('q').innerHTML=rows.length?rows.slice(0,12).map(x=>`<li${x.fix?' class="qfix"':''}><p>${x.fix?'✏️ <b>ขอแก้คลิปที่ '+x.fix+'</b>: '+esc(((x.topic||'').match(/\]:\s*([\s\S]*)$/)||[,x.topic||''])[1]):esc(x.topic)}<small>${dd(x.time)}${x.note?' · '+esc(x.note):''}${x.status==='waiting'&&x.after?' · เริ่มราว '+new Date(x.after*1000).toLocaleString('th-TH',{weekday:'short',hour:'2-digit',minute:'2-digit'})+' น.':''}</small></p><span class="st ${x.status}">${SN[x.status]||x.status}</span>${x.status==='working'?'<div class="qprog" id="qprog">'+(window.ssProg?ssProg(x):'')+'</div>':''}</li>`).join(''):'<li class="empty">ยังไม่มีงาน สั่งคลิปแรกได้เลย</li>';
  $('clips').innerHTML=C.clips.length?C.clips.slice().reverse().map(c=>`<div class="clip" data-n="${c.n}" data-mo="${new Date((c.time||0)*1000).toISOString().slice(0,7)}"><video src="${esc(c.full||c.preview)}" poster="${esc(c.thumb)}" controls playsinline preload="none"></video><div class="b"><h3>${esc(c.title)}</h3><button type="button" class="again" data-again="${c.n}">🔁 สั่งแบบเดิมอีกครั้ง</button>${c.full?`<div class="share"><button type="button" class="sh" data-save="${c.n}">📲 บันทึก / แชร์คลิป</button><a class="sh line" href="https://line.me/R/share?text=${encodeURIComponent((c.title||'')+' '+c.full)}" target="_blank" rel="noopener">💬 ส่ง LINE</a>${c.thumb?`<a class="sh" href="${esc(c.thumb)}" target="_blank" rel="noopener">🖼️ รูปปก</a>`:''}</div>`:''}${c.full?`<a href="${esc(c.full)}" download>⬇️ ดาวน์โหลด</a>`:''}
  ${c.caption?`<details class="cap"><summary>📝 แคปชัน + แฮชแท็ก พร้อมโพสต์</summary><p>${esc(c.caption).replace(/\n/g,'<br>')}</p><button type="button" class="btn" data-cap="${c.n}">📋 คัดลอกแคปชัน</button></details>`:''}
  ${c.full?`<details class="pub"><summary>📤 ลง YouTube / TikTok ของคุณ (3 ขั้น)</summary><ol>
@@ -286,7 +291,7 @@ function render(){window.SS_CUSTOMER=C;window.ssCust=C;if(window.ssSeries&&!docu
  <li><b>คัดลอกข้อความไว้</b><br><button type="button" class="btn" data-cpt="${c.n}">📋 ชื่อคลิป</button>${c.caption?` <button type="button" class="btn" data-cap="${c.n}">📋 คำอธิบาย + แฮชแท็ก</button>`:''}</li>
  <li><b>เปิดแอปแล้วโพสต์</b><br><a class="btn" href="https://www.youtube.com/upload" target="_blank" rel="noopener">▶️ เปิด YouTube</a> <a class="btn" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">🎵 เปิด TikTok</a><small>ในแอปกด <b>＋</b> → เลือก <b>Short / อัปโหลด</b> → เลือกคลิปจากแกลเลอรี → วางชื่อและแฮชแท็ก → กด <b>โพสต์</b> (ตั้งเป็นสาธารณะได้ทันที)</small></li></ol></details>`:''}
  <div class="rate" data-n="${c.n}" role="group" aria-label="ให้คะแนนคลิปนี้">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${(RATED[c.n]||c.rate||0)>=i?'on':''}" aria-label="${i} ดาว">★</button>`).join('')}<small>${(RATED[c.n]||c.rate)?'ขอบคุณสำหรับคะแนน!':'ให้คะแนนคลิปนี้'}</small></div>
- ${!c.fixof&&!c.rev&&!FIXED[c.n]&&Date.now()/1000-(c.time||0)<172800?`<details class="fix"><summary>✏️ ขอแก้คลิปนี้ฟรี 1 ครั้ง</summary><textarea maxlength="300" rows="3" placeholder="เช่น อยากให้เน้นโปรโมชั่น 1 แถม 1 มากขึ้น / เปลี่ยนเสียงเป็นผู้หญิง / ตัดช่วงท้ายให้สั้นลง"></textarea><button class="btn y" type="button" data-fix="${c.n}">ส่งให้หุ่นยนต์แก้</button></details>`:(c.rev||FIXED[c.n])?'<small class="muted">✏️ ส่งขอแก้แล้ว คลิปใหม่จะขึ้นด้านบน</small>':''}
+ ${!c.fixof&&!c.rev&&!FIXED[c.n]&&Date.now()/1000-(c.time||0)<172800?`<details class="fix"><summary>✏️ ขอแก้คลิปนี้ฟรี 1 ครั้ง</summary><textarea maxlength="300" rows="3" placeholder="เช่น อยากให้เน้นโปรโมชั่น 1 แถม 1 มากขึ้น / เปลี่ยนเสียงเป็นผู้หญิง / ตัดช่วงท้ายให้สั้นลง"></textarea><button class="btn y" type="button" data-fix="${c.n}">ส่งให้หุ่นยนต์แก้</button></details>`:(c.rev||FIXED[c.n])?fixBox(c):''}
  ${c.fixof?`<small class="muted">✏️ ฉบับแก้ไขของคลิปที่ ${c.fixof}</small>`:''}</div></div>`).join(''):'<p class="empty">คลิปที่หุ่นยนต์ทำเสร็จจะขึ้นที่นี่</p>';
  const ob=$('ob'),exp=C.expires*1000<Date.now()&&!tp;const NK=+((document.querySelector('input[name=n]:checked')||{}).value||1);ob.disabled=CR<NK||exp;const why=exp?'เครดิตหมดอายุแล้ว กดเพิ่มเครดิตด้านบน':CR<1?'เครดิตหมดแล้ว กดเพิ่มเครดิตด้านบน':CR<NK?'เครดิตไม่พอสำหรับชุด 3 คลิป':'';if(why)ob.textContent=why;else ob.innerHTML=`<span>ส่งให้หุ่นยนต์ทำเลย!</span><small>ใช้ ${NK} เครดิต · เสร็จใน 10–15 นาที</small>`}
 let PUB=null;
@@ -425,6 +430,15 @@ const FACE=(()=>{let src=null,out='';const cv=document.getElementById('fprev'),c
   document.body.appendChild(o)};if(window.SS_CUSTOMER)ssReceipts(window.SS_CUSTOMER)})();
 </script>
 <dialog id="cfm" aria-labelledby="cfmh"><h3 id="cfmh">ตรวจก่อนส่งให้หุ่นยนต์</h3><dl id="cfml"></dl><div class="cfmw" id="cfmw" hidden></div><div class="row"><button type="button" class="btn d" id="cfmno">✏️ กลับไปแก้</button><button type="button" class="btn" id="cfmok">✅ ยืนยันส่ง</button></div></dialog>
+<script>
+/* สถานะการขอแก้คลิป: ให้ลูกค้าเห็นชัดว่ากำลังแก้อยู่ขั้นไหน */
+function fixBox(c){const q=((window.ssCust||{}).queue||[]).filter(x=>x.fix===c.n).pop(),st=q?q.status:'sent';
+ const M={sent:['📨','ส่งคำขอแก้แล้ว','หุ่นยนต์จะเริ่มแก้ภายใน 1–2 นาที'],queued:['⏳','รอคิวแก้ไข','หุ่นยนต์จะเริ่มแก้ในไม่ช้า'],
+  working:['🔧','หุ่นยนต์กำลังแก้คลิปนี้',''],waiting:['⏳','คิววันนี้เต็ม','จะแก้ให้อัตโนมัติหลัง 15:00 น. ไม่ต้องส่งใหม่'],
+  done:['✅','แก้เสร็จแล้ว!','คลิปฉบับใหม่อยู่ด้านบนสุด'],failed:['⚠️','แก้ไม่สำเร็จ',(q&&q.note)||'คืนสิทธิ์ขอแก้ให้แล้ว ลองส่งใหม่ได้'],rejected:['⚠️','ไม่รับคำขอแก้',(q&&q.note)||'']}[st]||['✏️','ส่งขอแก้แล้ว',''];
+ const prog=st==='working'&&window.ssProg?'<div class="qprog fxp">'+ssProg(q)+'</div>':'';
+ return `<div class="fixst ${st}" role="status"><b>${M[0]} ${M[1]}</b>${M[2]?'<small>'+M[2]+'</small>':''}${prog}${st==='done'?'<button type="button" class="again" onclick="document.getElementById(\'clips\').scrollIntoView({behavior:\'smooth\'})">⬆️ ดูคลิปใหม่</button>':''}</div>`}
+</script>
 <script src="workroom.js"></script>
 </body>
 </html>
