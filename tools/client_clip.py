@@ -45,43 +45,76 @@ def watermark(src: Path, dst: Path):
                     str(dst)], check=True)
 
 
+def _end_card(w: int, h: int, logo: str, name: str, out: Path) -> bool:
+    """การ์ดปิดท้ายแบบเต็มจอ พื้นสะอาด: โลโก้ลูกค้ากลางจอ + ชื่อร้าน/ช่องทางติดต่อ"""
+    try:
+        from PIL import Image, ImageDraw, ImageFilter, ImageFont
+        bold = ROOT / "web/fonts/Kanit-Bold.ttf"
+        C = Image.new("RGBA", (w, h), (13, 15, 20, 255))
+        g = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse((w * .5 - w * .55, h * .36 - w * .55, w * .5 + w * .55, h * .36 + w * .55), fill=(255, 212, 0, 70))
+        C.alpha_composite(g.filter(ImageFilter.GaussianBlur(int(w * .2))))
+        d = ImageDraw.Draw(C)
+        cy = h * .40
+        if logo and Path(logo).exists():
+            lg = Image.open(logo).convert("RGBA")
+            s = int(w * .46)
+            k = s / max(lg.width, lg.height)  # ขยาย/ย่อให้พอดีกรอบ (โลโก้เล็กก็ไม่จิ๋ว)
+            lg = lg.resize((max(1, int(lg.width * k)), max(1, int(lg.height * k))), Image.LANCZOS)
+            pad = int(w * .05)
+            bw, bh = lg.width + pad * 2, lg.height + pad * 2
+            x0, y0 = int((w - bw) / 2), int(cy - bh / 2)
+            d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), int(w * .05), fill=(255, 255, 255, 255))
+            C.alpha_composite(lg, (x0 + pad, y0 + pad))
+            ty = y0 + bh + int(h * .06)
+        else:
+            ty = int(h * .45)
+        if name:
+            f = ImageFont.truetype(str(bold) if bold.exists() else FONT, int(w * .062))
+            words, lines, cur = name.replace(" · ", " ·\u00a0").split(" "), [], ""
+            for wd in words:  # ตัดบรรทัดตามช่องว่าง ไม่เกินความกว้างจอ
+                t = (cur + " " + wd).strip()
+                if cur and d.textlength(t, font=f) > w * .86:
+                    lines.append(cur)
+                    cur = wd
+                else:
+                    cur = t
+            lines.append(cur)
+            for i, ln in enumerate(lines[:3]):
+                ln = ln.replace("\u00a0", " ").strip(" ·")
+                d.text((w / 2, ty + i * int(w * .085)), ln, font=f, fill=(255, 255, 255) if i == 0 else (255, 212, 0), anchor="mm")
+        C.convert("RGB").save(out)
+        return True
+    except Exception as e:
+        print(f"⚠️ ทำการ์ดท้ายคลิปไม่ได้: {e}", flush=True)
+        return False
+
+
 def brand_end(src: Path, dst: Path, logo: str, name: str) -> bool:
-    """การ์ดท้ายคลิป 3 วินาที: โลโก้ + ชื่อร้าน/ช่องทางติดต่อของลูกค้า (ค่อยๆ ปรากฏ)"""
+    """การ์ดท้ายคลิป 3 วินาที: พื้นเต็มจอสะอาด (ไม่ทับภาพเดิม) + โลโก้ + ชื่อร้าน/ช่องทางติดต่อของลูกค้า"""
     if not (logo and Path(logo).exists()) and not name:
         return False
-    font = ROOT / "web/fonts/Kanit-Bold.ttf"
-    font = str(font) if font.exists() else FONT
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)],
-                       capture_output=True, text=True)
-    d = float(r.stdout.strip() or 0)
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=width,height", "-select_streams", "v:0",
+                        "-of", "default=nw=1", str(src)], capture_output=True, text=True)
+    info = dict(x.split("=", 1) for x in r.stdout.split() if "=" in x)
+    d, w, h = float(info.get("duration") or 0), int(info.get("width") or 1080), int(info.get("height") or 1920)
     if d < 6:
         return False
     t0 = d - 3.0
-    en = f"enable='gte(t,{t0:.2f})'"
-    chain = f"[0:v]drawbox=x=0:y=ih*0.14:w=iw:h=ih*0.40:color=black@0.62:t=fill:{en}[b0]"
-    inputs = ["-i", str(src)]
-    last = "[b0]"
-    if logo and Path(logo).exists():
-        inputs += ["-loop", "1", "-t", f"{d:.2f}", "-i", logo]
-        chain += (f";[1:v]scale='min(420,iw)':-1,format=rgba,fade=in:st={t0:.2f}:d=0.5:alpha=1[lg]"
-                  f";{last}[lg]overlay=(W-w)/2:H*0.29-h/2:shortest=1:{en}[b1]")
-        last = "[b1]"
-    if name:
-        tf = dst.with_suffix(".txt")
-        tf.write_text(name[:60], "utf-8")
-        y = "h*0.45" if logo else "h*0.32"
-        chain += (f";{last}drawtext=fontfile={font}:textfile={tf}:fontsize=58:fontcolor=white:borderw=4:bordercolor=black@0.8:"
-                  f"x=(w-text_w)/2:y={y}:alpha='min(1,(t-{t0:.2f})/0.5)':{en}[b2]")
-        last = "[b2]"
+    card = dst.with_suffix(".end.png")
+    if not _end_card(w, h, logo, name[:60], card):
+        return False
+    chain = (f"[1:v]scale={w}:{h},format=rgba,fade=in:st={t0:.2f}:d=0.4:alpha=1[c];"
+             f"[0:v][c]overlay=0:0:shortest=1:enable='gte(t,{t0:.2f})'[v]")
     try:
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", chain, "-map", last, "-map", "0:a?",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-loop", "1", "-t", f"{d:.2f}", "-i", str(card),
+                        "-filter_complex", chain, "-map", "[v]", "-map", "0:a?",
                         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "copy", "-movflags", "+faststart",
                         str(dst)], check=True, timeout=300)
         return dst.exists() and dst.stat().st_size > 10000
     except Exception as e:
         print(f"⚠️ ใส่โลโก้ท้ายคลิปไม่สำเร็จ: {e}", flush=True)
         return False
-
 
 def thumb(src: Path, dst: Path):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.5", "-i", str(src), "-frames:v", "1",
