@@ -379,6 +379,9 @@ for m in msgs:
         pass
     if bn or bl:
         brief += "\n(ระบบจะใส่โลโก้และชื่อร้านของลูกค้าไว้ท้ายคลิปให้เอง ฉากสุดท้ายให้ชวนติดต่อหรือสั่งซื้อ)"
+    if ch.startswith("a:") and ch in CHARS:  # ตัวละครสัตว์/มาสคอต: บอกบทว่านักแสดงนำเป็นตัวอะไร
+        brief += (f"\n(ตัวละครนำในคลิปคือ \"{CHARS[ch]['name']}\" — {CHARS[ch]['desc']} "
+                  "ให้บทพูดและนิสัยเข้ากับตัวละครนี้ เช่น แมวพูดติดเหมียว ช้างใจดี ผีน้อยขี้กลัวแต่น่ารัก)")
     chx = ch
     if ch == "face":  # ตัวละครจากรูปหน้าลูกค้า (แปลงเป็นการ์ตูนมาจากหน้าเว็บแล้ว) เก็บชั่วคราว ลบหลังทำคลิป
         chx = ""
@@ -400,7 +403,8 @@ for m in msgs:
     env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
            "COUNT": str(K), "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
-           "CAST_NAMES": ",".join(re.sub(r"[^\w\u0E00-\u0E7F .'-]", "", x).strip()[:14] for x in str(req.get("cn") or "").split(",")[:3] if x.strip()),
+           "CAST_NAMES": ",".join(re.sub(r"[^\w\u0E00-\u0E7F .'-]", "", x).strip()[:14] for x in str(req.get("cn") or "").split(",")[:3] if x.strip())
+                         or (CHARS[ch]["name"][:14] if ch.startswith("a:") and ch in CHARS else ""),
            "CHARACTER": chx, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn, "CHANNEL_NAME": chn,
            **({"VIDEO_STYLE": "footage", "CHARACTER": chx or "none"} if q.get("vs") == "footage" else {}),
            **({"CLIENT_IMAGES_MODE": sty["imgmode"]} if imgs and sty.get("imgmode") else {}),

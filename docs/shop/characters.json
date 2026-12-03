@@ -82,5 +82,245 @@
   "name": "เจ้าหญิงครีม",
   "desc": "อ่อนหวาน เหมาะกับนิทาน ของขวัญ",
   "voice": "th-TH-PremwadeeNeural"
+ },
+ {
+  "k": "a:cat",
+  "img": "chars/a-cat.png",
+  "name": "น้องส้ม",
+  "desc": "แมวส้มขี้อ้อน",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:blackcat",
+  "img": "chars/a-blackcat.png",
+  "name": "ดำเมี้ยว",
+  "desc": "แมวดำลึกลับ ตาเหลือง",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:siamese",
+  "img": "chars/a-siamese.png",
+  "name": "วิเชียร",
+  "desc": "แมวไทยวิเชียรมาศ",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:shiba",
+  "img": "chars/a-shiba.png",
+  "name": "ชิบะจัง",
+  "desc": "หมาชิบะยิ้มเก่ง",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:pug",
+  "img": "chars/a-pug.png",
+  "name": "ปั๊กปุ๊ก",
+  "desc": "หมาปั๊กหน้าย่น",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:dalmatian",
+  "img": "chars/a-dalmatian.png",
+  "name": "ด่างดวง",
+  "desc": "หมาดัลเมเชียน",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:rabbit",
+  "img": "chars/a-rabbit.png",
+  "name": "กระต่ายมินนี่",
+  "desc": "กระต่ายหูยาวน่ารัก",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:bear",
+  "img": "chars/a-bear.png",
+  "name": "หมีโกโก้",
+  "desc": "หมีน้ำตาลใจดี",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:panda",
+  "img": "chars/a-panda.png",
+  "name": "แพนแพน",
+  "desc": "แพนด้าตาแป๋ว",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:polar",
+  "img": "chars/a-polar.png",
+  "name": "หมีน้ำแข็ง",
+  "desc": "หมีขาวขั้วโลก",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:fox",
+  "img": "chars/a-fox.png",
+  "name": "จิ้งจอกฟ็อกซี่",
+  "desc": "จิ้งจอกฉลาดแกมโกง",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:tiger",
+  "img": "chars/a-tiger.png",
+  "name": "เสือน้อย",
+  "desc": "เสือลายพาดกลอน",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:lion",
+  "img": "chars/a-lion.png",
+  "name": "สิงห์โต",
+  "desc": "ราชาแห่งป่า",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:pig",
+  "img": "chars/a-pig.png",
+  "name": "หมูอู๊ด",
+  "desc": "หมูชมพูอารมณ์ดี",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:frog",
+  "img": "chars/a-frog.png",
+  "name": "กบเขียว",
+  "desc": "กบตาโต ขี้เล่น",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:chick",
+  "img": "chars/a-chick.png",
+  "name": "ลูกเจี๊ยบ",
+  "desc": "เจี๊ยบเหลืองตัวจิ๋ว",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:penguin",
+  "img": "chars/a-penguin.png",
+  "name": "เพนกวินปิงปอง",
+  "desc": "เพนกวินเท่ๆ",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:owl",
+  "img": "chars/a-owl.png",
+  "name": "นกฮูกปราชญ์",
+  "desc": "นกฮูกช่างรู้",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:duck",
+  "img": "chars/a-duck.png",
+  "name": "เป็ดน้อย",
+  "desc": "เป็ดขาวปากส้ม",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:monkey",
+  "img": "chars/a-monkey.png",
+  "name": "ลิงจ๋อ",
+  "desc": "ลิงซนช่างพูด",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:mouse",
+  "img": "chars/a-mouse.png",
+  "name": "หนูจิ๋ว",
+  "desc": "หนูเทาหูใหญ่",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:hamster",
+  "img": "chars/a-hamster.png",
+  "name": "แฮมแก้มป่อง",
+  "desc": "แฮมสเตอร์แก้มยุ้ย",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:koala",
+  "img": "chars/a-koala.png",
+  "name": "โคอาล่า",
+  "desc": "โคอาล่าง่วงนอน",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:cow",
+  "img": "chars/a-cow.png",
+  "name": "วัวนมมู่",
+  "desc": "วัวลายจุด",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:elephant",
+  "img": "chars/a-elephant.png",
+  "name": "ช้างน้อย",
+  "desc": "ช้างไทยใจดี",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:dino",
+  "img": "chars/a-dino.png",
+  "name": "ไดโนจู๊ด",
+  "desc": "ไดโนเสาร์เขียวน่ารัก",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:unicorn",
+  "img": "chars/a-unicorn.png",
+  "name": "ยูนิคอร์น",
+  "desc": "ม้าวิเศษสายรุ้ง",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:ghost",
+  "img": "chars/a-ghost.png",
+  "name": "ผีน้อยบู",
+  "desc": "ผีจิ๋วไม่น่ากลัว",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:alien",
+  "img": "chars/a-alien.png",
+  "name": "มนุษย์ต่างดาว",
+  "desc": "เอเลี่ยนมาจากดาวไกล",
+  "voice": "th-TH-NiwatNeural",
+  "grp": "animal"
+ },
+ {
+  "k": "a:sheep",
+  "img": "chars/a-sheep.png",
+  "name": "แกะฟู",
+  "desc": "แกะขนฟูนุ่มนิ่ม",
+  "voice": "th-TH-PremwadeeNeural",
+  "grp": "animal"
  }
 ]

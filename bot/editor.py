@@ -561,6 +561,12 @@ def _mascot_src(key: str):
         return _face_src(key[5:])
     if key.startswith("c:"):
         return _custom_src(key)
+    if key.startswith("a:"):  # ตัวละครสัตว์/มาสคอต 30 ตัว (tools/animal_parts.py)
+        base = config.BASE_DIR / "assets" / "animals"
+        k = key[2:]
+        if not k.isalnum() or not (base / f"{k}_body.png").exists():
+            return None
+        return lambda name: Image.open(base / f"{k}_{name}.png").convert("RGBA")
     if ":" in key:
         pal, acc = (key.split(":", 1) + ["none"])[:2]
         base = config.BASE_DIR / "assets" / "cast"
