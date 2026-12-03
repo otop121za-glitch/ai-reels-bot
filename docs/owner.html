@@ -37,6 +37,8 @@ label{display:grid;gap:6px;font:600 14px Prompt,sans-serif}
 .bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line);padding-top:18px}
 .bars button{flex:1;min-width:0;height:100%;background:none;border:0;padding:0;display:flex;align-items:flex-end;cursor:default}
 .bars button i{display:block;width:100%;background:#b38f00;border-radius:4px 4px 0 0;min-height:0}.bars button:hover i,.bars button:focus-visible i{background:var(--yl)}
+.bars i{position:relative}.bars i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:700 12px Prompt,sans-serif;color:var(--yl);padding-bottom:2px}
+html,body{overflow-x:hidden;max-width:100%}
 .bars button[data-zero] i{height:2px!important;background:var(--line);border-radius:1px}
 .xl{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
 .tip{position:absolute;pointer-events:none;background:#0d0f14;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%)}
@@ -107,7 +109,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
       <div class="tiles"><div><b id="s1">฿0</b><small>วันนี้</small></div><div><b id="s7">฿0</b><small>7 วันล่าสุด</small></div><div><b id="sr">—</b><small>คะแนนคลิปเฉลี่ย</small></div><div><b id="sfx">0</b><small>คลิปที่ลูกค้าขอแก้</small></div></div>
       <div class="bars" id="bars" role="img" aria-label="กราฟยอดขายรายวัน"></div><div class="xl" id="xl"></div>
       <details><summary class="muted">ดูเป็นตาราง</summary><table class="muted" id="stab" style="width:100%;font-size:13px"></table></details>
-      <h2 style="margin-top:16px">👀 คนเข้าเว็บ 14 วันล่าสุด</h2>
+      <h2 style="margin-top:16px">👀 คนเข้าเว็บรายวัน</h2>
       <div class="tiles"><div><b id="v1">—</b><small>วันนี้ (หน้าร้าน)</small></div><div><b id="v7">—</b><small>7 วัน (หน้าร้าน)</small></div><div><b id="vp">—</b><small>7 วัน เปิดหน้าจ่ายเงิน</small></div><div><b id="vc">—</b><small>7 วัน ซื้อจริง/คนเข้า</small></div></div>
       <div class="bars" id="vbars" role="img" aria-label="กราฟคนเข้าหน้าร้านรายวัน"></div><div class="xl" id="vxl"></div>
       <p class="muted" style="font-size:12px;margin:6px 0 0">นับ 1 ครั้งต่อเครื่องต่อวัน ไม่เก็บตัวตน · อัปเดตทุกชั่วโมง</p>
@@ -224,12 +226,12 @@ function sales(){const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e
  $('xl').innerHTML=`<span>${th(days[0])}</span><span>${th(days[7])}</span><span>วันนี้</span>`;
  $('stab').innerHTML='<tr><th align="left">วันที่</th><th align="right">ยอดขาย</th><th align="right">รายการ</th></tr>'+days.slice().reverse().map(d=>`<tr><td>${th(d)}</td><td align="right">฿${sum[d].a.toLocaleString()}</td><td align="right">${sum[d].n}</td></tr>`).join('')}
 let VIS=null;fetch('shop/stats.json',{cache:'no-store'}).then(r=>r.json()).then(t=>{VIS=t.visits||{};visits()}).catch(()=>{});
-function visits(){if(!VIS)return;const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e5)),g=(d,p)=>(VIS[d]||{})[p]||0,v=days.map(d=>g(d,'index')),mx=Math.max(1,...v),
- th=d=>new Date(d+'T12:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'}),w=days.slice(7),v7=w.reduce((a,d)=>a+g(d,'index'),0);
+function visits(){if(!VIS)return;const first=Object.keys(VIS).sort()[0],N=Math.max(7,Math.min(14,first?Math.round((Date.now()-new Date(first+'T12:00:00+07:00'))/864e5)+1:7)),days=[...Array(N)].map((_,i)=>bkk(Date.now()-(N-1-i)*864e5)),g=(d,p)=>(VIS[d]||{})[p]||0,v=days.map(d=>g(d,'index')),mx=Math.max(1,...v),
+ th=d=>new Date(d+'T12:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'}),w=days.slice(-7),v7=w.reduce((a,d)=>a+g(d,'index'),0);
  let buy=0;CUST.filter(c=>!c.test).forEach(c=>(c.topups||[]).forEach(t=>{if(!t.test&&t.credits&&w.includes(bkk(t.time*1000)))buy++}));
- $('v1').textContent=v[13].toLocaleString();$('v7').textContent=v7.toLocaleString();$('vp').textContent=w.reduce((a,d)=>a+g(d,'pay'),0).toLocaleString();$('vc').textContent=v7?(buy/v7*100).toFixed(1)+'%':'—';
- $('vbars').innerHTML=days.map((d,i)=>`<button type="button" ${v[i]?'':'data-zero'} aria-label="${th(d)} ${v[i]} คน · หน้าจ่ายเงิน ${g(d,'pay')} · ห้องลูกค้า ${g(d,'app')}" title="${th(d)} ${v[i]} คน · หน้าจ่ายเงิน ${g(d,'pay')}"><i style="height:${v[i]/mx*100}%"></i></button>`).join('');
- $('vxl').innerHTML=`<span>${th(days[0])}</span><span>${th(days[7])}</span><span>วันนี้</span>`}
+ $('v1').textContent=v[N-1].toLocaleString();$('v7').textContent=v7.toLocaleString();$('vp').textContent=w.reduce((a,d)=>a+g(d,'pay'),0).toLocaleString();$('vc').textContent=v7?(buy/v7*100).toFixed(1)+'%':'—';
+ $('vbars').innerHTML=days.map((d,i)=>`<button type="button" ${v[i]?'':'data-zero'} aria-label="${th(d)} ${v[i]} คน · หน้าจ่ายเงิน ${g(d,'pay')} · ห้องลูกค้า ${g(d,'app')}" title="${th(d)} ${v[i]} คน · หน้าจ่ายเงิน ${g(d,'pay')}"><i style="height:${v[i]/mx*100}%">${v[i]?'<b>'+v[i]+'</b>':''}</i></button>`).join('');
+ $('vxl').innerHTML=`<span>${th(days[0])}</span><span>${th(days[Math.floor(N/2)])}</span><span>วันนี้</span>`}
 $('bars').addEventListener('pointerover',e=>{const b=e.target.closest('button');const t=$('btip');if(!b||!t)return;t.textContent=b.getAttribute('aria-label');t.hidden=false;
  const r=b.getBoundingClientRect(),p=$('bars').getBoundingClientRect(),i=b.querySelector('i').getBoundingClientRect();t.style.left=Math.min(p.width-60,Math.max(60,r.left-p.left+r.width/2))+'px';t.style.top=(i.top-p.top-4)+'px'});
 $('bars').addEventListener('pointerleave',()=>{const t=$('btip');if(t)t.hidden=true});
