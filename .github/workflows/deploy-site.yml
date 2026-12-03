@@ -1,0 +1,43 @@
+name: deploy-site
+# ส่งหน้าเว็บ (หน้าร้าน ห้องลูกค้า หลังร้าน ศูนย์ควบคุม) ขึ้น Cloudflare Pages
+# เป็นงาน "เผยแพร่ซอฟต์แวร์ของ repo" ตามปกติของ GitHub Actions (deploy) ไม่ใช่การรันบริการ
+# ต้องตั้ง secrets: CLOUDFLARE_API_TOKEN (สิทธิ์ Cloudflare Pages: Edit) และ CLOUDFLARE_ACCOUNT_ID
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "shop/**"
+      - "web/**"
+      - "index.html"
+      - "privacy.html"
+      - "terms.html"
+      - "!docs/quota/**"
+      - "!docs/shop/stats.json"
+  workflow_dispatch:
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: เตรียมไฟล์เว็บ (เฉพาะหน้าเว็บ ไม่มีโค้ดหุ่นยนต์/กุญแจ)
+        run: |
+          mkdir -p _site
+          cp -r docs shop web _site/ 2>/dev/null || true
+          cp index.html privacy.html terms.html history.json pages.json _site/ 2>/dev/null || true
+          rm -rf _site/docs/quota
+          # ป้องกันไฟล์ลับหลุด
+          find _site -name "*.pem*" -delete
+          du -sh _site; find _site -type f | wc -l
+      - name: ส่งขึ้น Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ยังไม่ได้ตั้ง CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID"; exit 0; fi
+          npx -y wrangler@4 pages project create samongsadung --production-branch main 2>/dev/null || true
+          npx -y wrangler@4 pages deploy _site --project-name samongsadung --branch main --commit-dirty=true
