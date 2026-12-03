@@ -6,7 +6,7 @@
  "expires": 1804063796.4938002,
  "created": 1796287796.493801,
  "paid": true,
- "verified": false,
+ "verified": true,
  "notice": "",
  "test": false,
  "clips": [],
@@ -24,13 +24,15 @@
    "agree": "2026-12-02"
   }
  ],
+ "referrals": [],
+ "revoked": false,
  "enc": {
-  "iv": "OzZONlkHvT3FxEQN",
-  "d": "jHyLVi14SWd49Ytojv+iR51a+uwVdla4avJpxRf63R9IebABKvliEJRiAcZkFOtw/EpyluG9bwFuJmkBbYZRoXVj4YZfowOvV2z6VPCRKJATiRAtKLd+yZGYQ/s8NOMOfV0sFg5dqotlDeRYtO4ytF+uxg=="
+  "iv": "kQFY/9t2d9CZZ2pJ",
+  "d": "x6VSGM2oGbnEpn7z2W5BcMFTaLfjpY8VqOfhCrrQuM+ZwY014Z9RDucegn+LC7rdTJ1tyZAyXZ3/wFis2hfdRX78XsqRNMGnPtKWrRKVRLgU0slznW4STz/dc7dp2XIqn1UAu3MMrt4="
  },
  "ko": {
-  "iv": "fPNwp5zyo0U1UGhG",
-  "d": "4ScCfXMscVfEY1FaKS1yP58f0867VosMRWtnz6iV/7EF5U3Y6XxSpPbSx6jkJwyx"
+  "iv": "3Sc7ocWqbPB8drCX",
+  "d": "gzACaBNHkv2BmEtzIB2mfCppZkuVvmgcDtineGmRRjlKsPPx3lHRkOf6TjqESwFJ"
  },
  "kc": {
   "iv": "DrQr5RSEh+JyMk5Z",
