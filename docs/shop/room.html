@@ -20,10 +20,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Prompt,sans-serif}
 .stage{position:relative;height:min(80vh,740px);min-height:480px;background:radial-gradient(ellipse at 50% 60%,#132a4d 0,#070b14 65%);overflow:hidden}
+.thm{position:relative}.thb{cursor:pointer}.thl{position:absolute;right:0;top:52px;z-index:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(300px,86vw);padding:10px;background:rgba(5,9,18,.92);border:1px solid #2a3f63;border-radius:16px;backdrop-filter:blur(8px)}
+.thl[hidden]{display:none}.thl button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px;border-radius:12px;border:2px solid transparent;background:#0f1729;color:#fff;font:600 13.5px Prompt,sans-serif;cursor:pointer;min-height:44px;text-align:left}
+.thl button i{display:block;width:100%;height:44px;border-radius:8px}.thl button[aria-pressed=true]{border-color:var(--yl)}.thl button:focus-visible,.thb:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .top{position:absolute;left:max(4vw,14px);right:max(4vw,14px);top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
 h1{margin:0;font-size:clamp(24px,4vw,44px);line-height:1.05;font-weight:800;color:#fff;text-wrap:balance;pointer-events:none}
-h1 span{display:block;font-size:.42em;font-weight:400;color:#9fb3d6;margin-top:8px}
+h1 span{display:block;font-size:.42em;font-weight:400;color:#c9d6ee;margin-top:8px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+h1{text-shadow:0 2px 10px rgba(0,0,0,.45)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap}
 .chip,.snd{background:rgba(7,11,20,.75);border:1px solid #24406b;border-radius:999px;padding:0 16px;min-height:44px;color:#fff;font:600 15px Prompt,sans-serif;backdrop-filter:blur(6px);display:flex;gap:10px;align-items:center}
 .snd{cursor:pointer;background:var(--yl);color:#111;border-color:var(--yl)}
@@ -118,6 +122,7 @@ body:not(.owner) .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
       <button class="snd" id="snd" aria-pressed="false">🔊 เปิดเสียงหุ่นยนต์</button>
       <div class="chip"><span class="dot"></span><span id="chip">กำลังเชื่อมต่อ AI…</span></div>
       <button class="snd" id="demo">▶ ดูตัวอย่าง</button>
+      <div class="thm"><button class="chip thb" id="thb" aria-expanded="false" aria-controls="thl">🎨 ธีมห้อง</button><div class="thl" id="thl" role="group" aria-label="เลือกธีมห้อง" hidden></div></div>
       <div class="nowpg" id="nowpg" hidden><img id="nowimg" alt=""><span id="nowname"></span></div>
     </div>
   </div>
@@ -218,6 +223,23 @@ function P(x,y,z){const v=[x-cam.C[0],y-cam.C[1],z-cam.C[2]];const vx=v[0]*cam.r
  const k=cam.foc/vz;return{x:W/2+vx*k,y:H*.5-vy*k,k,z:vz}}
 const RAD=6.2;
 const bots=BOTS.map((b,i)=>{const a=i/BOTS.length*Math.PI*2,x=Math.sin(a)*RAD,z=Math.cos(a)*RAD;return{...b,a,x,z,hx:x,hz:z,hd:a,st:'desk',mv:0,ph:0,tx:x,tz:z,goal:'',next:3+Math.random()*8,gest:0,glow:0,talk:0,bub:'',bubT:-9,look:0}});
+/* ---- ธีมห้องหุ่นยนต์: ลูกค้าเลือกเองได้ (จำไว้ในเครื่อง) ---- */
+const THEMES={
+ space:{n:'🌌 อวกาศ',bg:'radial-gradient(ellipse at 50% 60%,#132a4d 0,#070b14 65%)',star:'#9fc0ff',fx:'twinkle',ring:'63,140,220',core:'63,211,255',coreHex:'#3fd3ff',edge:'120,230,255'},
+ sunset:{n:'🌅 ยามเย็น',bg:'linear-gradient(180deg,#ffb36b 0,#e8677a 26%,#6a2c78 52%,#1b1033 78%)',star:'#fff1c9',fx:'twinkle',ring:'255,170,120',core:'255,186,120',coreHex:'#ffbe78',edge:'255,214,170'},
+ sakura:{n:'🌸 ซากุระ',bg:'radial-gradient(ellipse at 50% 30%,#ffd6ea 0,#d98bbd 28%,#5b2a5e 62%,#1e0f24 90%)',star:'#ffc4de',fx:'petal',ring:'255,150,205',core:'255,140,200',coreHex:'#ff8cc8',edge:'255,205,230'},
+ neon:{n:'💜 นีออน',bg:'radial-gradient(ellipse at 50% 70%,#3a0a5e 0,#12002a 45%,#05000d 80%)',star:'#00ffd5',fx:'twinkle',ring:'255,60,200',core:'190,90,255',coreHex:'#be5aff',edge:'0,255,213',grid:1},
+ forest:{n:'🌿 สวนป่า',bg:'radial-gradient(ellipse at 50% 65%,#24563b 0,#0c2416 50%,#040d07 85%)',star:'#d8ff7a',fx:'firefly',ring:'120,220,140',core:'140,255,170',coreHex:'#8cffaa',edge:'200,255,210'},
+ gold:{n:'✨ ทองหรู',bg:'radial-gradient(ellipse at 50% 60%,#3d2e10 0,#15100a 55%,#070503 85%)',star:'#ffe08a',fx:'twinkle',ring:'230,180,70',core:'255,210,90',coreHex:'#ffd25a',edge:'255,235,170'}};
+let THK=(()=>{const q=new URLSearchParams(location.search).get('theme');if(THEMES[q])return q;try{const v=localStorage.getItem('ss_room_theme');if(THEMES[v])return v}catch(e){}return 'space'})(),TH=THEMES[THK];
+function setTheme(k){THK=k;TH=THEMES[k];const st=document.querySelector('.stage');if(st)st.style.background=TH.bg;try{localStorage.setItem('ss_room_theme',k)}catch(e){}
+ document.querySelectorAll('#thl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+(()=>{const L=document.getElementById('thl'),B=document.getElementById('thb');if(!L||!B)return;
+ L.innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===THK}"><i style="background:${t.bg}"></i>${t.n}</button>`).join('');
+ B.onclick=()=>{const o=L.hidden;L.hidden=!o;B.setAttribute('aria-expanded',o)};
+ L.onclick=e=>{const b=e.target.closest('button');if(b){setTheme(b.dataset.k);L.hidden=true;B.setAttribute('aria-expanded','false');B.focus()}};
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!L.hidden){L.hidden=true;B.setAttribute('aria-expanded','false');B.focus()}});
+ setTheme(THK)})();
 const stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random()*.55,r:Math.random()*1.4+.3,p:Math.random()*6}));
 const ico=(()=>{const t=(1+Math.sqrt(5))/2,v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(p=>{const l=Math.hypot(...p);return p.map(q=>q/l)});
  const e=[];for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){const d=Math.hypot(v[i][0]-v[j][0],v[i][1]-v[j][1],v[i][2]-v[j][2]);if(d<1.1)e.push([i,j])}return{v,e}})();
@@ -410,18 +432,20 @@ const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
 function frame(){const now=performance.now()/1000,e=now-t0;life(now);
  cam.th=(reduce?.3:now*.07)+mx*.6;cam.d=W<600?16:21;cam.h=W<600?9:10;camUpdate();
  X.clearRect(0,0,W,H);
- for(const s of stars){X.globalAlpha=.4+.4*Math.sin(now*1.5+s.p);X.fillStyle='#9fc0ff';X.fillRect(s.x*W,s.y*H,s.r,s.r)}X.globalAlpha=1;
+ X.fillStyle=TH.star;for(const s of stars){if(TH.fx==='petal'){const y=((s.y+now*.03*(.5+s.r/2))%1.1)*H,x=(s.x*W+Math.sin(now*.8+s.p)*24)%W;X.globalAlpha=.55;X.save();X.translate(x,y);X.rotate(now+s.p);X.beginPath();X.ellipse(0,0,s.r*2.6,s.r*1.4,0,0,7);X.fill();X.restore()}
+  else if(TH.fx==='firefly'){const x=(s.x+Math.sin(now*.3+s.p)*.03)*W,y=(s.y*1.6+Math.cos(now*.25+s.p)*.03)*H;X.globalAlpha=.3+.6*Math.max(0,Math.sin(now*2+s.p*3));X.shadowColor=TH.star;X.shadowBlur=8;X.beginPath();X.arc(x,y,s.r*1.3,0,7);X.fill();X.shadowBlur=0}
+  else{X.globalAlpha=.4+.4*Math.sin(now*1.5+s.p);X.fillRect(s.x*W,s.y*H,s.r,s.r)}}X.globalAlpha=1;
  // floor rings + spokes
- X.lineWidth=1;for(let r=2;r<=14;r+=2){X.strokeStyle=`rgba(63,140,220,${.28-r*.012})`;X.beginPath();for(let a=0;a<=64;a++){const q=P(Math.cos(a/64*6.283)*r,0,Math.sin(a/64*6.283)*r);a?X.lineTo(q.x,q.y):X.moveTo(q.x,q.y)}X.stroke()}
- for(let a=0;a<16;a++){const t=a/16*6.283,p0=P(Math.cos(t)*2,0,Math.sin(t)*2),p1=P(Math.cos(t)*14,0,Math.sin(t)*14);X.strokeStyle='rgba(63,140,220,.08)';X.beginPath();X.moveTo(p0.x,p0.y);X.lineTo(p1.x,p1.y);X.stroke()}
+ X.lineWidth=1;for(let r=2;r<=14;r+=2){X.strokeStyle=`rgba(${TH.ring},${.28-r*.012})`;X.beginPath();for(let a=0;a<=64;a++){const q=P(Math.cos(a/64*6.283)*r,0,Math.sin(a/64*6.283)*r);a?X.lineTo(q.x,q.y):X.moveTo(q.x,q.y)}X.stroke()}
+ for(let a=0;a<16;a++){const t=a/16*6.283,p0=P(Math.cos(t)*2,0,Math.sin(t)*2),p1=P(Math.cos(t)*14,0,Math.sin(t)*14);X.strokeStyle='rgba('+TH.ring+','+(TH.grid?.22:.08)+')';X.beginPath();X.moveTo(p0.x,p0.y);X.lineTo(p1.x,p1.y);X.stroke()}
  // sort robots by depth, core in the middle
  const items=bots.map((b,i)=>{b.talk=now-b.bubT<3.2?1:0;b.look=step<0?-.35+Math.sin(now*.4+i)*.05:(i===(step+1)%8&&e<1.2)?-.4:Math.sin(now*.7+i)*.08;return robot(b,now,i===step)});
  const core={z:P(0,1,0).z,draw(){const c=P(0,0,0),k=c.k;
-  const g=X.createRadialGradient(c.x,c.y,0,c.x,c.y,2.2*k);g.addColorStop(0,'rgba(63,211,255,.35)');g.addColorStop(1,'rgba(63,211,255,0)');X.fillStyle=g;X.beginPath();X.ellipse(c.x,c.y,2.2*k,.8*k,0,0,7);X.fill();
-  const top=P(0,2.4,0);const bg=X.createLinearGradient(0,top.y,0,c.y);bg.addColorStop(0,'rgba(63,211,255,0)');bg.addColorStop(1,'rgba(63,211,255,.18)');X.fillStyle=bg;X.beginPath();X.moveTo(c.x-1.4*k,c.y);X.lineTo(top.x-.6*k,top.y);X.lineTo(top.x+.6*k,top.y);X.lineTo(c.x+1.4*k,c.y);X.fill();
+  const g=X.createRadialGradient(c.x,c.y,0,c.x,c.y,2.2*k);g.addColorStop(0,'rgba('+TH.core+',.35)');g.addColorStop(1,'rgba('+TH.core+',0)');X.fillStyle=g;X.beginPath();X.ellipse(c.x,c.y,2.2*k,.8*k,0,0,7);X.fill();
+  const top=P(0,2.4,0);const bg=X.createLinearGradient(0,top.y,0,c.y);bg.addColorStop(0,'rgba('+TH.core+',0)');bg.addColorStop(1,'rgba('+TH.core+',.18)');X.fillStyle=bg;X.beginPath();X.moveTo(c.x-1.4*k,c.y);X.lineTo(top.x-.6*k,top.y);X.lineTo(top.x+.6*k,top.y);X.lineTo(c.x+1.4*k,c.y);X.fill();
   const R=1.25,ry=now*.5,rx=now*.2,pv=ico.v.map(([x,y,z])=>{let x1=x*Math.cos(ry)-z*Math.sin(ry),z1=x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);return P(x1*R,2.6+y1*R,z2*R)});
-  const hp=P(0,2.6,0),pulse=1+Math.sin(now*3)*.06,hg=X.createRadialGradient(hp.x,hp.y,0,hp.x,hp.y,.9*hp.k*pulse);hg.addColorStop(0,'#e8fbff');hg.addColorStop(.35,'#3fd3ff');hg.addColorStop(1,'rgba(20,80,160,0)');X.fillStyle=hg;X.beginPath();X.arc(hp.x,hp.y,.9*hp.k*pulse,0,7);X.fill();
-  X.strokeStyle='rgba(120,230,255,.75)';X.lineWidth=1.2;X.beginPath();for(const[a,b]of ico.e){X.moveTo(pv[a].x,pv[a].y);X.lineTo(pv[b].x,pv[b].y)}X.stroke();
+  const hp=P(0,2.6,0),pulse=1+Math.sin(now*3)*.06,hg=X.createRadialGradient(hp.x,hp.y,0,hp.x,hp.y,.9*hp.k*pulse);hg.addColorStop(0,'#e8fbff');hg.addColorStop(.35,TH.coreHex);hg.addColorStop(1,'rgba(20,80,160,0)');X.fillStyle=hg;X.beginPath();X.arc(hp.x,hp.y,.9*hp.k*pulse,0,7);X.fill();
+  X.strokeStyle='rgba('+TH.edge+',.75)';X.lineWidth=1.2;X.beginPath();for(const[a,b]of ico.e){X.moveTo(pv[a].x,pv[a].y);X.lineTo(pv[b].x,pv[b].y)}X.stroke();
   X.strokeStyle='#ffd400';X.lineWidth=2;X.beginPath();for(let a=0;a<=48;a++){const t=a/48*6.283,q=P(Math.cos(t)*2,2.6+Math.sin(t+now)*.25,Math.sin(t)*2);a?X.lineTo(q.x,q.y):X.moveTo(q.x,q.y)}X.stroke()}};
  // flying file
  const from=step>0?deskTop(step-1):{x:0,y:2.6,z:0},to=step>=0?deskTop(step):{x:0,y:2.6,z:0},k=ease(Math.min(e/1.2,1));
