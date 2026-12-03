@@ -1,5 +1,6 @@
 """รวมทุกขั้นตอน: เทรนด์ -> บท -> เสียง -> ฟุตเทจ -> ตัดต่อ -> โพสต์ Reels"""
 import os
+import re
 import json
 import time
 import traceback
@@ -108,7 +109,11 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             lens = lens[1:]
         else:
             shot0 = None
-        kws = [k.strip() for k in str(s.get("keywords") or sc.get("title", "nature")).split(",") if k.strip()]
+        raw_kw = s.get("keywords") or sc.get("title", "nature")
+        if isinstance(raw_kw, (list, tuple)):  # AI บางรุ่นส่งมาเป็นลิสต์ -> รวมเป็นข้อความ
+            raw_kw = ",".join(str(x) for x in raw_kw)
+        kws = [re.sub(r"[\[\]\"'{}]", "", k).strip() for k in str(raw_kw).split(",")]
+        kws = [k for k in kws if k] or ["nature"]
         parts, first = ([shot0], prod_at[i]) if shot0 else ([], None)
         # ภาพตรงกับคำที่กำลังพูด: แบ่งบทของฉากตามเวลาของแต่ละช็อต -> ช็อตไหนก็ใช้ประโยคช่วงนั้นเลือกภาพ
         txt, tot, acc = str(s.get("text", "")), max(0.01, sum(lens) + (sum(lens0) - sum(lens) if shot0 else 0)), (lens0[0] if shot0 else 0.0)
