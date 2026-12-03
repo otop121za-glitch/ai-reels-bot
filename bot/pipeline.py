@@ -94,6 +94,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
 
     def visuals(plan):
         i, s, lens = plan
+        lens0 = list(lens)
         full = sum(lens)  # ความยาวฉากเต็ม (ต้องเท่าเดิมเสมอ ไม่งั้นทรานซิชันตอนรวมคลิปเพี้ยน)
         if i in prod_at:
             _log(job, f"🛍️ ฉาก {i + 1}: ใช้รูปสินค้าของลูกค้า")
@@ -109,6 +110,14 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             shot0 = None
         kws = [k.strip() for k in str(s.get("keywords") or sc.get("title", "nature")).split(",") if k.strip()]
         parts, first = ([shot0], prod_at[i]) if shot0 else ([], None)
+        # ภาพตรงกับคำที่กำลังพูด: แบ่งบทของฉากตามเวลาของแต่ละช็อต -> ช็อตไหนก็ใช้ประโยคช่วงนั้นเลือกภาพ
+        txt, tot, acc = str(s.get("text", "")), max(0.01, sum(lens) + (sum(lens0) - sum(lens) if shot0 else 0)), (lens0[0] if shot0 else 0.0)
+        chunks = []
+        for ln in lens:
+            a, b = int(len(txt) * acc / tot), int(len(txt) * min(1.0, (acc + ln) / tot))
+            a, b = max(0, a - 6), min(len(txt), b + 6)  # เผื่อคำคาบเกี่ยวช่วงต่อช็อต
+            chunks.append(txt[a:b].strip() or txt)
+            acc += ln
         for j, ln in enumerate(lens):
             shot = work / f"shot{i}_{j}.mp4"
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
@@ -117,7 +126,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                 _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: {'ภาพการ์ตูน' if art else 'ฟุตเทจ'} '{kw}'"
                           + (f" (เปลี่ยนภาพ ครั้งที่ {attempt})" if attempt else ""))
                 clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.{'jpg' if art else 'mp4'}", used, kws,
-                                        theme, context=s["text"], log=lambda m: _log(job, m), art=art)
+                                        theme, context=chunks[j], log=lambda m: _log(job, m), art=art)
                 if j == 0 and first is None:
                     first = clip
                 if art:
