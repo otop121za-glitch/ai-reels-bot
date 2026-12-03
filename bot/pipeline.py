@@ -116,6 +116,9 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         for ln in lens:
             a, b = int(len(txt) * acc / tot), int(len(txt) * min(1.0, (acc + ln) / tot))
             a, b = max(0, a - 6), min(len(txt), b + 6)  # เผื่อคำคาบเกี่ยวช่วงต่อช็อต
+            a = txt.rfind(" ", 0, a) + 1 if a > 0 else 0  # ตัดที่ช่องว่างระหว่างวลี ไม่ตัดกลางคำ
+            sp = txt.find(" ", b)
+            b = len(txt) if sp < 0 else sp
             chunks.append(txt[a:b].strip() or txt)
             acc += ln
         for j, ln in enumerate(lens):
