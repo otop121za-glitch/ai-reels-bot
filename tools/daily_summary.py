@@ -33,7 +33,7 @@ def build(yday: str) -> tuple[str, str]:
         if day(c.get("created") or 0) == yday:
             new_c += 1
         for t in c.get("topups", []):
-            if not t.get("test") and t.get("credits") and day(t.get("time") or 0) == yday:
+            if not t.get("test") and t.get("credits") and t.get("plan") != "gift" and day(t.get("time") or 0) == yday:
                 sales += int(t.get("amt") or 0)
                 n_pay += 1
         for x in c.get("clips", []):

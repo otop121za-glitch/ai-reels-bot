@@ -401,7 +401,7 @@ const FACE=(()=>{let src=null,out='';const cv=document.getElementById('fprev'),c
 (function(){const PN={t1:'แพ็กทดลอง 1 เครดิต',c10:'แพ็ก 10 เครดิต',c20:'แพ็ก 20 เครดิต',c50:'แพ็ก 50 เครดิต',m30:'แพ็กรายเดือน 30 เครดิต'};
  const th=t=>new Date(t*1000).toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Bangkok'});
  const no=t=>'RC-'+(t.ref||'').replace(/[^A-Z0-9]/gi,'').slice(-10).toUpperCase()||('RC-'+Math.floor(t.time));
- window.ssReceipts=function(C){const box=document.getElementById('rcpc'),L=document.getElementById('rcpl');const T=(C&&!C.pending?C.topups||[]:[]).filter(t=>t.credits>0);box.hidden=!T.length;if(!T.length)return;
+ window.ssReceipts=function(C){const box=document.getElementById('rcpc'),L=document.getElementById('rcpl');const T=(C&&!C.pending?C.topups||[]:[]).filter(t=>t.credits>0&&t.plan!=='gift');box.hidden=!T.length;if(!T.length)return;
   L.innerHTML=T.slice().reverse().map((t,i)=>`<li><span><b>${PN[t.plan]||t.plan}</b> · ฿${(+t.amt||0).toLocaleString()}<small>${th(t.time)} · ${no(t)}</small></span><button class="btn" type="button" data-r="${T.length-1-i}">⬇️ ใบเสร็จ</button></li>`).join('');
   L.onclick=async e=>{const b=e.target.closest('button[data-r]');if(!b)return;const t=T[+b.dataset.r];const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
    const F=(w,s)=>`${w} ${s}px Prompt, "IBM Plex Sans Thai", sans-serif`;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#ffd400';g.fillRect(0,0,W,190);g.fillStyle='#0d0f14';g.font=F(800,58);g.fillText('ใบเสร็จรับเงิน',70,105);g.font=F(600,32);g.fillText('สมองสะดุ้ง AI Studio',70,155);

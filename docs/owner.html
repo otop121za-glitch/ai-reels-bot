@@ -118,7 +118,9 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
       <input id="find" placeholder="ค้นชื่อ หรือวางรหัส SS-XXXX-XXXX" aria-label="ค้นหาลูกค้า">
       <button class="btn" id="reload">🔄 โหลดใหม่</button>
       <button class="btn y" id="kick">🤖 สั่งหุ่นยนต์เช็กงานเดี๋ยวนี้</button>
+      <button class="btn g" id="gift">🎁 สร้างรหัสทดลองฟรี</button>
     </div>
+    <div class="nc gbox" id="gbox" hidden></div>
     <div class="tabs" role="group" aria-label="กรอง"><button data-f="all" aria-pressed="true">ทั้งหมด</button><button data-f="wait" aria-pressed="false">⏳ รอเช็กเงิน</button><button data-f="ok" aria-pressed="false">✅ ยืนยันแล้ว</button><button data-f="rev" aria-pressed="false">⛔ ระงับ</button><button data-f="test" aria-pressed="false">🧪 ทดสอบ</button></div>
     <div id="list"><p class="muted">กำลังโหลด…</p></div>
     <p class="muted" style="margin:24px 0">ขั้นตอนทุกครั้งที่มีลูกค้าจ่าย: มือถือแจ้งเตือนพร้อมสลิป → เช็กแอปธนาคาร → เงินเข้า กด <b>✅ เงินเข้าแล้ว</b> · ไม่เข้า กด <b>⛔ ระงับ</b> · <button class="btn" id="logout" style="min-height:30px">ลบโทเคนออกจากเครื่องนี้</button></p>
@@ -217,7 +219,7 @@ $('qdef').addEventListener('change',()=>{ls.set('ss_qdef',Math.max(5,+$('qdef').
 /* สถิติร้าน: ยอดขายรายวัน (เวลาไทย, ไม่รวมบัญชีทดสอบ) + คะแนนคลิป + จำนวนขอแก้ */
 const bkk=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date(t));
 function sales(){const days=[...Array(14)].map((_,i)=>bkk(Date.now()-(13-i)*864e5)),sum=Object.fromEntries(days.map(d=>[d,{a:0,n:0}]));
- CUST.filter(c=>!c.test).forEach(c=>(c.topups||[]).forEach(t=>{if(t.test||!t.credits)return;const d=bkk(t.time*1000);if(sum[d]){sum[d].a+=+t.amt||PRICE[t.plan]||0;sum[d].n++}}));
+ CUST.filter(c=>!c.test).forEach(c=>(c.topups||[]).forEach(t=>{if(t.test||!t.credits||t.plan==='gift')return;const d=bkk(t.time*1000);if(sum[d]){sum[d].a+=+t.amt||PRICE[t.plan]||0;sum[d].n++}}));
  const v=days.map(d=>sum[d].a),mx=Math.max(1,...v),th=d=>new Date(d+'T12:00:00+07:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
  $('s1').textContent='฿'+v[13].toLocaleString();$('s7').textContent='฿'+v.slice(7).reduce((a,b)=>a+b,0).toLocaleString();
  const rs=CUST.filter(c=>!c.test).flatMap(c=>(c.clips||[]).map(x=>x.rate).filter(Boolean));$('sr').textContent=rs.length?'⭐ '+(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1)+` (${rs.length})`:'—';
@@ -286,6 +288,25 @@ $('sf').onsubmit=async e=>{e.preventDefault();TOK=$('tok').value.trim();$('smsg'
  ls.set('ss_owner_tok',TOK);$('tok').value='';start()}catch(err){$('smsg').textContent='⚠️ '+err.message;TOK=''}};
 function start(){$('setup').hidden=true;$('main').hidden=false;if(new URLSearchParams(location.search).get('kick')==='1'){history.replaceState(null,'',location.pathname);$('kick').click()}quota();if(!MK&&ls.get('ss_okp'))unlock();load().catch(e=>{toast('⚠️ '+e.message);if(/โทเคน/.test(e.message)){ls.del('ss_owner_tok');$('setup').hidden=false;$('main').hidden=true}})}
 if(TOK)start();else $('setup').hidden=false;
+
+/* 🎁 แจกทดลองฟรี: สร้างบัญชีใหม่ 1 เครดิต (ไม่ต้องจ่ายเงิน) แล้วได้รหัสส่งให้ลูกค้าทันที */
+$('gift').onclick=async()=>{
+ if(!MK){toast('⚠️ กด 🔓 ปลดล็อกข้อมูลลูกค้าก่อน แล้วค่อยแจก');return}
+ const name=(prompt('ชื่อร้านหรือชื่อเฟสของคนที่ได้รับ (ไว้จำว่าแจกใคร)','')||'').trim().slice(0,60);if(!name)return;
+ const n=Math.max(1,Math.min(5,parseInt(prompt('แจกกี่เครดิต? (1 เครดิต = 1 คลิป)','1'),10)||1));
+ const b=$('gift');b.disabled=true;
+ try{const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8)),k=[...r].map(x=>AL[x%AL.length]).join(''),code='SS-'+k.slice(0,4)+'-'+k.slice(4),id=await sha16(code),now=Date.now()/1000;
+  const c={id,customer:name,contact:'',plan:'gift',credits:n,expires:now+30*86400,created:now,paid:true,verified:true,notice:'',test:false,gift:true,revoked:false,
+   referrals:[],clips:[],queue:[],topups:[{plan:'gift',credits:n,bonus:0,amt:0,ref:'GIFT-'+k.slice(0,4),time:now,test:false}]};
+  const r1=await gh(`/contents/customers/${id}.json`,{method:'PUT',body:JSON.stringify({message:`owner: gift ${n} credit`,content:b64e(JSON.stringify(await toFile(c,code),null,1))})});
+  if(!r1.ok)throw new Error('สร้างไม่สำเร็จ ('+r1.status+')');
+  c.code=code;CUST.unshift(c);render();
+  const link='https://samongsadung.pages.dev/docs/shop/app.html',msg=`🎁 ยินดีด้วยครับ! ได้สิทธิ์ทดลองทำคลิป AI ฟรี ${n} คลิป\n\n1) เปิด ${link}\n2) ใส่รหัส ${code}\n3) พิมพ์ว่าอยากได้คลิปเรื่องอะไร แล้วกดส่ง ได้คลิปใน 15 นาที\n\n(สิทธิ์ใช้ได้ 30 วัน) ได้คลิปแล้วฝากรีวิวสั้นๆ ให้หน่อยนะครับ 🙏`;
+  const g=$('gbox');g.hidden=false;g.innerHTML=`🎁 แจก ${n} เครดิตให้ ${esc(name)} แล้ว<b>${code}</b><button class="btn" type="button" id="gcopy">📋 คัดลอกข้อความส่งลูกค้า</button> <button class="btn" type="button" id="gcode">คัดลอกแค่รหัส</button>`;
+  $('gcopy').onclick=()=>navigator.clipboard.writeText(msg).then(()=>$('gcopy').textContent='คัดลอกแล้ว ✓ ไปวางในแชตได้เลย');
+  $('gcode').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('gcode').textContent='คัดลอกแล้ว ✓');
+  g.scrollIntoView({behavior:'smooth',block:'center'});toast('🎁 สร้างรหัสทดลองฟรีแล้ว')}
+ catch(err){toast('⚠️ '+err.message)}finally{b.disabled=false}};
 </script>
 <script src="shop/bgfx.js"></script>
 </body>
