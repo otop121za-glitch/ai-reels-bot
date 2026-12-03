@@ -33,6 +33,8 @@ SITE = "https://otop121za-glitch.github.io/ai-reels-bot"
 
 def watermark(src: Path, dst: Path):
     t1, t2 = "ตัวอย่าง · PREVIEW", "สมองสะดุ้ง AI Studio"
+    k = ROOT / "web/fonts/Kanit-Bold.ttf"  # ฟอนต์ไทยในเครื่องหุ่นยนต์บางรุ่นขึ้นเป็นกล่อง -> ใช้ Kanit ใน repo
+    FONT = str(k) if k.exists() else globals()["FONT"]
     vf = (f"scale=540:-2,drawtext=fontfile={FONT}:text='{t1}':fontsize=46:fontcolor=white@0.42:"
           f"borderw=2:bordercolor=black@0.35:x=(w-tw)/2:y=h*0.30,"
           f"drawtext=fontfile={FONT}:text='{t2}':fontsize=30:fontcolor=white@0.42:"
