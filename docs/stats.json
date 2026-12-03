@@ -1,5 +1,5 @@
 {
- "updated": 1796252433.6817715,
+ "updated": 1796265826.2799854,
  "rpm_usd": [
   0.02,
   0.05
@@ -11,8 +11,8 @@
    "followers": 2,
    "reels": {
     "i5fD2C0COa8": {
-     "views": 698,
-     "likes": 12,
+     "views": 734,
+     "likes": 14,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -38,8 +38,17 @@
      "yt": true
     },
     "naiv-cx7fu0": {
-     "views": 262,
+     "views": 286,
      "likes": 2,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    },
+    "sTypj-fO5t4": {
+     "views": 4,
+     "likes": 0,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -51,15 +60,15 @@
     "title": "สมองสะดุ้ง",
     "subs": 2,
     "views": 2438,
-    "videos": 5,
+    "videos": 6,
     "id": "UC_O-cCauzyty32GypOQP6SQ",
     "url": "https://www.youtube.com/@samongsadung"
    },
-   "total_views": 3180,
-   "engagement": 53,
+   "total_views": 3244,
+   "engagement": 55,
    "est_thb": [
-    2.23,
-    5.57
+    2.27,
+    5.68
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -79,8 +88,8 @@
      "yt": true
     },
     "dwEWGOXOALk": {
-     "views": 74,
-     "likes": 0,
+     "views": 82,
+     "likes": 1,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -97,8 +106,17 @@
      "yt": true
     },
     "_8oSw1oJjRI": {
-     "views": 200,
+     "views": 224,
      "likes": 7,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    },
+    "fw954GHtgkk": {
+     "views": 0,
+     "likes": 0,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -110,15 +128,15 @@
     "title": "อดีตไม่ลับ",
     "subs": 3,
     "views": 261,
-    "videos": 5,
+    "videos": 6,
     "id": "UCN87WcL9GfxnNKdMlqU1iQw",
     "url": "https://www.youtube.com/@adeetmailabth"
    },
-   "total_views": 455,
-   "engagement": 10,
+   "total_views": 487,
+   "engagement": 11,
    "est_thb": [
-    0.32,
-    0.8
+    0.34,
+    0.85
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -145,13 +163,22 @@
      "reach": 0,
      "privacy": "public",
      "yt": true
+    },
+    "q24gGXt2X8k": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
     }
    },
    "youtube": {
     "title": "จานนี้มีที่มา",
     "subs": 2,
     "views": 264,
-    "videos": 3,
+    "videos": 4,
     "id": "UCsVSBHGXa8RluKKTNoDgaoQ",
     "url": "https://www.youtube.com/@janneemeeteema-c5s"
    },
