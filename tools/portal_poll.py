@@ -61,6 +61,7 @@ def find_ref(code: str):
 
 
 DAILY = int(os.getenv("DAILY_LIMIT", "3"))
+REF_ON = False  # ปิดโปรชวนเพื่อน (ไม่แจกเครดิตฟรี)
 
 
 def bkk_day(t: float) -> str:
@@ -252,7 +253,7 @@ for m in msgs:
             # ชวนเพื่อน: เพื่อนซื้อแพ็กแรกตั้งแต่ ref_min บาท -> ได้เครดิตฟรีทั้งคู่ (ครั้งเดียวต่อบัญชีใหม่)
             rb, rinfo = 0, ""
             rc = str(req.get("rf") or "")[:8].lower()
-            if not BAD and re.fullmatch(r"[0-9a-f]{8}", rc) and PRICE.get(req["plan"], 0) >= PROMO.get("ref_min", 179):
+            if REF_ON and not BAD and re.fullmatch(r"[0-9a-f]{8}", rc) and PRICE.get(req["plan"], 0) >= PROMO.get("ref_min", 179):
                 rf, rx = find_ref(rc)
                 if rx and not rx.get("revoked") and rx.get("id") != i:
                     rb = int(PROMO.get("ref_bonus", 3))
