@@ -61,6 +61,10 @@ def find_ref(code: str):
 
 
 DAILY = int(os.getenv("DAILY_LIMIT", "3"))
+
+
+def bkk_day(t: float) -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime(t + 7 * 3600))
 ACCOUNTS_ONLY = os.getenv("ACCOUNTS_ONLY") == "1"  # รอบเร็ว (ไม่ต้องติดตั้ง ffmpeg): เปิดบัญชี + เพิ่มเครดิตทันที
 
 
@@ -323,9 +327,9 @@ for m in msgs:
                                               else "เครดิตหมดแล้ว เพิ่มเครดิตได้เลย (เริ่ม 19 บาท)")
     elif c.get("revoked"):
         q["status"], q["note"] = "rejected", "บัญชีถูกระงับ กรุณาติดต่อร้าน"
-    elif sum(x.get("count", 1) for x in c.get("queue", []) if x.get("status") in ("done", "working")
-             and time.time() - x.get("time", 0) < 86400) + K > DAILY:
-        q["status"], q["note"] = "rejected", f"สั่งได้วันละ {DAILY} คลิป พรุ่งนี้สั่งต่อได้เลย (ไม่เสียเครดิต)"
+    elif not c.get("vip") and sum(x.get("count", 1) for x in c.get("queue", []) if x.get("status") in ("done", "working", "queued")
+             and x["rid"] != q["rid"] and bkk_day(x.get("time", 0)) == bkk_day(time.time())) + K > DAILY:  # นับตามวัน (เวลาไทย) รีเซ็ตเที่ยงคืน
+        q["status"], q["note"] = "rejected", f"วันนี้สั่งครบ {DAILY} คลิปแล้ว สั่งต่อได้หลังเที่ยงคืน (ไม่เสียเครดิต)"
     elif not topic:
         q["status"], q["note"] = "rejected", "ไม่มีรายละเอียดงาน"
     c["queue"] = [x for x in c.get("queue", []) if x["rid"] != q["rid"]] + [q]
