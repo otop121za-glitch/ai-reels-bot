@@ -37,6 +37,9 @@ on:
       series:
         description: "ป้ายซีรีส์บนหัวคลิป เช่น EP.1 · ร้านลับซอยเจ็ด (ท้ายคลิปขึ้น ติดตามตอนต่อไป)"
         default: ""
+      character:
+        description: "ตัวละคร (เช่น a:cat · เว้นว่าง = อัตโนมัติ)"
+        default: ""
       own:
         description: "งานของร้านเอง (ใช้โควตาช่องเรา · ไฟล์เต็มไม่มีลายน้ำ · ใส่โลโก้ร้านท้ายคลิป)"
         type: boolean
@@ -76,7 +79,7 @@ jobs:
           GEMINI_API_KEY: ${{ inputs.own && secrets.GEMINI_KEY_CHANNELS || secrets.GEMINI_API_KEY || secrets.GEMINIAPIKEY }}
           PAID: ${{ inputs.own && '1' || '' }}
           VIDEO_STYLE: ${{ inputs.real && 'footage' || 'drama' }}
-          CHARACTER: ${{ inputs.real && 'none' || '' }}
+          CHARACTER: ${{ inputs.character || (inputs.real && 'none' || '') }}
           SERIES_TAG: ${{ inputs.series }}
           END_TEXT: ${{ inputs.series && 'ติดตามตอนต่อไป' || '' }}
           CLIENT_IMAGES: ${{ inputs.images }}
