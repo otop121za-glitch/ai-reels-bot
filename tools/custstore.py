@@ -80,6 +80,8 @@ def load(path: Path) -> dict:
         c["msgs"] = p["msgs"]
     if p.get("nt"):
         c["nt"] = p["nt"]
+    if p.get("code"):
+        c["code"] = p["code"]
     cap = p.get("cap", {})
     for cl in c.get("clips", []):
         if str(cl.get("n")) in cap:
@@ -92,7 +94,8 @@ def dump(c: dict, code: str | None = None) -> str:
     key = mk()
     c = copy.deepcopy(c)
     dk, kc = c.pop("_dk", None), c.pop("_kc", None)
-    if not key:  # ไม่มีกุญแจ (เช่น รันในเครื่องทดสอบ) -> เขียนแบบเดิม
+    if not key:  # ไม่มีกุญแจ (เช่น รันในเครื่องทดสอบ) -> เขียนแบบเดิม (ไม่เก็บรหัสลูกค้าแบบอ่านออก)
+        c.pop("code", None)
         return json.dumps(c, ensure_ascii=False, indent=1)
     dk = dk or os.urandom(32)
     p = {"customer": c.get("customer", ""), "qt": {}, "rn": [], "cap": {}}
@@ -114,6 +117,10 @@ def dump(c: dict, code: str | None = None) -> str:
         c.pop("msgs", None)
     if c.get("nt"):
         p["nt"] = c.pop("nt")
+    cc = norm(code) if code else c.pop("code", None)  # รหัสลูกค้า (เข้ารหัสไว้ ให้หลังร้านเปิดดูได้)
+    c.pop("code", None)
+    if cc:
+        p["code"] = cc
     c["enc"] = _wrap(dk, json.dumps(p, ensure_ascii=False).encode())
     c["ko"] = _wrap(key, dk)
     if code:
