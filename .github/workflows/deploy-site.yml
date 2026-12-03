@@ -9,6 +9,9 @@ on:
       - "docs/**"
       - "shop/**"
       - "web/**"
+      - "assets/mascots/**"
+      - "assets/cast/**"
+      - "orders/**"
       - "index.html"
       - "privacy.html"
       - "terms.html"
@@ -27,7 +30,8 @@ jobs:
       - name: เตรียมไฟล์เว็บ (เฉพาะหน้าเว็บ ไม่มีโค้ดหุ่นยนต์/กุญแจ)
         run: |
           mkdir -p _site
-          cp -r docs shop web _site/ 2>/dev/null || true
+          cp -r docs shop web orders _site/ 2>/dev/null || true
+          mkdir -p _site/assets && cp -r assets/mascots assets/cast _site/assets/
           cp index.html privacy.html terms.html history.json pages.json _site/ 2>/dev/null || true
           rm -rf _site/docs/quota
           # ป้องกันไฟล์ลับหลุด

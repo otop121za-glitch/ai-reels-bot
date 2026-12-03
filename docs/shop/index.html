@@ -171,7 +171,27 @@ h1,h2,h3{font-family:Prompt,sans-serif;letter-spacing:-.2px}
 .cha span{display:inline-block;font:600 12px Prompt,sans-serif;border-radius:999px;padding:2px 10px}
 .cha span.m{color:#7cc8ff;background:rgba(63,211,255,.12)}.cha span.f{color:#ff9ad5;background:rgba(255,122,217,.12)}
 @media(max-width:860px){.chas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cha img{width:96px;height:96px}}
-.mkbox{margin-top:26px;background:linear-gradient(135deg,rgba(255,212,0,.12),rgba(23,27,38,.85) 45%);border:2px solid rgba(255,212,0,.55);border-radius:28px;padding:22px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(255,212,0,.08)}
+
+/* ตัวละครแบบแท็บ */
+.ctabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 18px}
+.ctabs button{font:700 15px Prompt,sans-serif;color:#d9dde6;background:rgba(255,255,255,.04);border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;transition:all .2s}
+.ctabs button span{display:inline-block;margin-left:4px;font-size:12px;background:rgba(255,212,0,.15);color:var(--yl);border-radius:999px;padding:1px 8px}
+.ctabs button[aria-selected=true]{background:var(--yl);color:#0d0f14;border-color:var(--yl);box-shadow:0 8px 24px rgba(255,212,0,.25)}
+.ctabs button[aria-selected=true] span{background:#0d0f14;color:var(--yl)}
+.cpanel{animation:cfade .35s ease}@keyframes cfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.anis.grid{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;overflow:visible;padding:0}
+.anis.grid figure{border-radius:18px;padding:10px 6px 10px;transition:transform .2s,border-color .2s}.anis.grid figure:hover{transform:translateY(-3px);border-color:rgba(255,212,0,.6)}
+.anis.grid img{width:96px;height:96px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}.anis.grid figcaption{font-size:13px;margin-top:2px}
+@media(max-width:560px){.anis.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.anis.grid img{width:78px;height:78px}
+ .chas{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.cha{padding:10px 6px 12px!important;border-radius:18px!important}.cha img{width:78px!important;height:78px!important}.cha b{font-size:14.5px!important}.cha p{display:none}.cha .vo{font-size:11px!important;padding:3px 8px!important}}
+/* หัวข้อ: ตัวหนังสือไล่สี + ประกาย + ขีดเส้นใต้เรืองแสง */
+.sh h2{background:linear-gradient(100deg,#fff 0%,#fff 38%,#ffe066 48%,#fff 58%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #22262f) drop-shadow(0 10px 20px rgba(0,0,0,.55));animation:hshine 6s ease-in-out infinite}
+@keyframes hshine{0%,60%{background-position:120% 0}100%{background-position:-20% 0}}
+.sh h2::after{content:"";display:block;width:72px;height:5px;margin:14px auto 0;border-radius:99px;background:linear-gradient(90deg,transparent,var(--yl),transparent);box-shadow:0 0 14px rgba(255,212,0,.7)}
+.sh small{animation:pglow 2.8s ease-in-out infinite}@keyframes pglow{50%{box-shadow:0 0 26px rgba(255,212,0,.35)}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.sh h2,.sh small,.cha img{animation:none!important}.rv{opacity:1;transform:none;transition:none}}
+.mkbox{margin-top:0;background:linear-gradient(135deg,rgba(255,212,0,.12),rgba(23,27,38,.85) 45%);border:2px solid rgba(255,212,0,.55);border-radius:28px;padding:22px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(255,212,0,.08)}
 .mkh span{display:inline-block;font:700 12px "Chakra Petch",Prompt,sans-serif;letter-spacing:1px;background:var(--yl);color:var(--ink);border-radius:999px;padding:3px 10px}
 .mkh h3{font:800 clamp(22px,3.4vw,28px) Prompt,sans-serif;margin:8px 0 4px}.mkh p{margin:0 0 16px;color:#c9cdd8;font-size:15.5px}
 .mkbox>.btn{margin-top:16px}
@@ -379,7 +399,13 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </div></section>
 
 <section id="chars" style="padding-top:0"><div class="w">
-  <div class="sh"><small>ตัวละคร</small><h2>เลือกหรือสร้างตัวละครประจำร้านคุณ</h2><p>12 ตัวละครหุ่นยนต์ ขยับปาก ทำท่าทางตามเสียงพากย์ อยู่ในคลิปของคุณตลอดเรื่อง<br><b style="color:var(--yl)">👆 แตะที่ตัวละครเพื่อฟังเสียง</b></p></div>
+  <div class="sh"><small>ตัวละคร</small><h2>เลือกหรือสร้างตัวละครประจำร้านคุณ</h2><p>42 ตัวละคร ทั้งหุ่นยนต์และสัตว์ ขยับปาก ทำท่าทางตามเสียงพากย์ อยู่ในคลิปของคุณตลอดเรื่อง<br><b style="color:var(--yl)">👆 แตะที่ตัวละครเพื่อฟังเสียง</b></p></div>
+  <div class="ctabs" role="tablist" aria-label="ประเภทตัวละคร">
+    <button type="button" role="tab" aria-selected="true" data-t="robot">🤖 หุ่นยนต์ <span>12</span></button>
+    <button type="button" role="tab" aria-selected="false" data-t="animal">🐾 สัตว์ &amp; มาสคอต <span>30</span></button>
+    <button type="button" role="tab" aria-selected="false" data-t="make">✨ สร้างเอง</button>
+  </div>
+  <div class="cpanel" data-p="robot">
   <div class="chas">
     <div class="cha" role="button" tabindex="0" data-k="sara" aria-label="ฟังเสียง น้องสาระ" style="--d:0.00s"><img src="chars/sara.png" alt="" loading="lazy"><b>น้องสาระ</b><p>หุ่นยนต์ช่างรู้ สดใส เป็นกันเอง</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
     <div class="cha" role="button" tabindex="0" data-k="adeet" aria-label="ฟังเสียง ลุงอดีต" style="--d:0.23s"><img src="chars/adeet.png" alt="" loading="lazy"><b>ลุงอดีต</b><p>นักสำรวจ เล่าเรื่องเก่งที่สุด</p><span class="m">🎙️ เสียงผู้ชาย</span></div>
@@ -394,12 +420,17 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <div class="cha" role="button" tabindex="0" data-k="pink:glasses" aria-label="ฟังเสียง ครูพิงค์" style="--d:2.30s"><img src="chars/pink-glasses.png" alt="" loading="lazy"><b>ครูพิงค์</b><p>คุณครูใจดี สอนเข้าใจง่าย</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
     <div class="cha" role="button" tabindex="0" data-k="cream:crown" aria-label="ฟังเสียง เจ้าหญิงครีม" style="--d:2.53s"><img src="chars/cream-crown.png" alt="" loading="lazy"><b>เจ้าหญิงครีม</b><p>อ่อนหวาน เหมาะกับนิทาน ของขวัญ</p><span class="f">🎙️ เสียงผู้หญิง</span></div>
   </div>
-  <h3 class="anih2">🐾 + สัตว์และมาสคอตอีก 30 ตัว <small>แมวพูดได้ ช้าง แพนด้า ไดโนเสาร์ ผีน้อย … ปัดดูได้เลย</small></h3>
-  <div class="anis"><figure><img src="chars/a-cat.png" alt="น้องส้ม" loading="lazy"><figcaption>น้องส้ม</figcaption></figure><figure><img src="chars/a-blackcat.png" alt="ดำเมี้ยว" loading="lazy"><figcaption>ดำเมี้ยว</figcaption></figure><figure><img src="chars/a-siamese.png" alt="วิเชียร" loading="lazy"><figcaption>วิเชียร</figcaption></figure><figure><img src="chars/a-shiba.png" alt="ชิบะจัง" loading="lazy"><figcaption>ชิบะจัง</figcaption></figure><figure><img src="chars/a-pug.png" alt="ปั๊กปุ๊ก" loading="lazy"><figcaption>ปั๊กปุ๊ก</figcaption></figure><figure><img src="chars/a-dalmatian.png" alt="ด่างดวง" loading="lazy"><figcaption>ด่างดวง</figcaption></figure><figure><img src="chars/a-rabbit.png" alt="กระต่ายมินนี่" loading="lazy"><figcaption>กระต่ายมินนี่</figcaption></figure><figure><img src="chars/a-bear.png" alt="หมีโกโก้" loading="lazy"><figcaption>หมีโกโก้</figcaption></figure><figure><img src="chars/a-panda.png" alt="แพนแพน" loading="lazy"><figcaption>แพนแพน</figcaption></figure><figure><img src="chars/a-polar.png" alt="หมีน้ำแข็ง" loading="lazy"><figcaption>หมีน้ำแข็ง</figcaption></figure><figure><img src="chars/a-fox.png" alt="จิ้งจอกฟ็อกซี่" loading="lazy"><figcaption>จิ้งจอกฟ็อกซี่</figcaption></figure><figure><img src="chars/a-tiger.png" alt="เสือน้อย" loading="lazy"><figcaption>เสือน้อย</figcaption></figure><figure><img src="chars/a-lion.png" alt="สิงห์โต" loading="lazy"><figcaption>สิงห์โต</figcaption></figure><figure><img src="chars/a-pig.png" alt="หมูอู๊ด" loading="lazy"><figcaption>หมูอู๊ด</figcaption></figure><figure><img src="chars/a-frog.png" alt="กบเขียว" loading="lazy"><figcaption>กบเขียว</figcaption></figure><figure><img src="chars/a-chick.png" alt="ลูกเจี๊ยบ" loading="lazy"><figcaption>ลูกเจี๊ยบ</figcaption></figure><figure><img src="chars/a-penguin.png" alt="เพนกวินปิงปอง" loading="lazy"><figcaption>เพนกวินปิงปอง</figcaption></figure><figure><img src="chars/a-owl.png" alt="นกฮูกปราชญ์" loading="lazy"><figcaption>นกฮูกปราชญ์</figcaption></figure><figure><img src="chars/a-duck.png" alt="เป็ดน้อย" loading="lazy"><figcaption>เป็ดน้อย</figcaption></figure><figure><img src="chars/a-monkey.png" alt="ลิงจ๋อ" loading="lazy"><figcaption>ลิงจ๋อ</figcaption></figure><figure><img src="chars/a-mouse.png" alt="หนูจิ๋ว" loading="lazy"><figcaption>หนูจิ๋ว</figcaption></figure><figure><img src="chars/a-hamster.png" alt="แฮมแก้มป่อง" loading="lazy"><figcaption>แฮมแก้มป่อง</figcaption></figure><figure><img src="chars/a-koala.png" alt="โคอาล่า" loading="lazy"><figcaption>โคอาล่า</figcaption></figure><figure><img src="chars/a-cow.png" alt="วัวนมมู่" loading="lazy"><figcaption>วัวนมมู่</figcaption></figure><figure><img src="chars/a-elephant.png" alt="ช้างน้อย" loading="lazy"><figcaption>ช้างน้อย</figcaption></figure><figure><img src="chars/a-dino.png" alt="ไดโนจู๊ด" loading="lazy"><figcaption>ไดโนจู๊ด</figcaption></figure><figure><img src="chars/a-unicorn.png" alt="ยูนิคอร์น" loading="lazy"><figcaption>ยูนิคอร์น</figcaption></figure><figure><img src="chars/a-ghost.png" alt="ผีน้อยบู" loading="lazy"><figcaption>ผีน้อยบู</figcaption></figure><figure><img src="chars/a-alien.png" alt="มนุษย์ต่างดาว" loading="lazy"><figcaption>มนุษย์ต่างดาว</figcaption></figure><figure><img src="chars/a-sheep.png" alt="แกะฟู" loading="lazy"><figcaption>แกะฟู</figcaption></figure></div>
+  </div>
+  <div class="cpanel" data-p="animal" hidden>
+  <h3 class="anih2">🐾 สัตว์และมาสคอต 30 ตัว <small>แมวพูดได้ ช้าง แพนด้า ไดโนเสาร์ ผีน้อย … ขยับปากตามเสียงทุกตัว</small></h3>
+  <div class="anis grid"><figure><img src="chars/a-cat.png" alt="น้องส้ม" loading="lazy"><figcaption>น้องส้ม</figcaption></figure><figure><img src="chars/a-blackcat.png" alt="ดำเมี้ยว" loading="lazy"><figcaption>ดำเมี้ยว</figcaption></figure><figure><img src="chars/a-siamese.png" alt="วิเชียร" loading="lazy"><figcaption>วิเชียร</figcaption></figure><figure><img src="chars/a-shiba.png" alt="ชิบะจัง" loading="lazy"><figcaption>ชิบะจัง</figcaption></figure><figure><img src="chars/a-pug.png" alt="ปั๊กปุ๊ก" loading="lazy"><figcaption>ปั๊กปุ๊ก</figcaption></figure><figure><img src="chars/a-dalmatian.png" alt="ด่างดวง" loading="lazy"><figcaption>ด่างดวง</figcaption></figure><figure><img src="chars/a-rabbit.png" alt="กระต่ายมินนี่" loading="lazy"><figcaption>กระต่ายมินนี่</figcaption></figure><figure><img src="chars/a-bear.png" alt="หมีโกโก้" loading="lazy"><figcaption>หมีโกโก้</figcaption></figure><figure><img src="chars/a-panda.png" alt="แพนแพน" loading="lazy"><figcaption>แพนแพน</figcaption></figure><figure><img src="chars/a-polar.png" alt="หมีน้ำแข็ง" loading="lazy"><figcaption>หมีน้ำแข็ง</figcaption></figure><figure><img src="chars/a-fox.png" alt="จิ้งจอกฟ็อกซี่" loading="lazy"><figcaption>จิ้งจอกฟ็อกซี่</figcaption></figure><figure><img src="chars/a-tiger.png" alt="เสือน้อย" loading="lazy"><figcaption>เสือน้อย</figcaption></figure><figure><img src="chars/a-lion.png" alt="สิงห์โต" loading="lazy"><figcaption>สิงห์โต</figcaption></figure><figure><img src="chars/a-pig.png" alt="หมูอู๊ด" loading="lazy"><figcaption>หมูอู๊ด</figcaption></figure><figure><img src="chars/a-frog.png" alt="กบเขียว" loading="lazy"><figcaption>กบเขียว</figcaption></figure><figure><img src="chars/a-chick.png" alt="ลูกเจี๊ยบ" loading="lazy"><figcaption>ลูกเจี๊ยบ</figcaption></figure><figure><img src="chars/a-penguin.png" alt="เพนกวินปิงปอง" loading="lazy"><figcaption>เพนกวินปิงปอง</figcaption></figure><figure><img src="chars/a-owl.png" alt="นกฮูกปราชญ์" loading="lazy"><figcaption>นกฮูกปราชญ์</figcaption></figure><figure><img src="chars/a-duck.png" alt="เป็ดน้อย" loading="lazy"><figcaption>เป็ดน้อย</figcaption></figure><figure><img src="chars/a-monkey.png" alt="ลิงจ๋อ" loading="lazy"><figcaption>ลิงจ๋อ</figcaption></figure><figure><img src="chars/a-mouse.png" alt="หนูจิ๋ว" loading="lazy"><figcaption>หนูจิ๋ว</figcaption></figure><figure><img src="chars/a-hamster.png" alt="แฮมแก้มป่อง" loading="lazy"><figcaption>แฮมแก้มป่อง</figcaption></figure><figure><img src="chars/a-koala.png" alt="โคอาล่า" loading="lazy"><figcaption>โคอาล่า</figcaption></figure><figure><img src="chars/a-cow.png" alt="วัวนมมู่" loading="lazy"><figcaption>วัวนมมู่</figcaption></figure><figure><img src="chars/a-elephant.png" alt="ช้างน้อย" loading="lazy"><figcaption>ช้างน้อย</figcaption></figure><figure><img src="chars/a-dino.png" alt="ไดโนจู๊ด" loading="lazy"><figcaption>ไดโนจู๊ด</figcaption></figure><figure><img src="chars/a-unicorn.png" alt="ยูนิคอร์น" loading="lazy"><figcaption>ยูนิคอร์น</figcaption></figure><figure><img src="chars/a-ghost.png" alt="ผีน้อยบู" loading="lazy"><figcaption>ผีน้อยบู</figcaption></figure><figure><img src="chars/a-alien.png" alt="มนุษย์ต่างดาว" loading="lazy"><figcaption>มนุษย์ต่างดาว</figcaption></figure><figure><img src="chars/a-sheep.png" alt="แกะฟู" loading="lazy"><figcaption>แกะฟู</figcaption></figure></div>
+  </div>
+  <div class="cpanel" data-p="make" hidden>
   <div class="mkbox">
     <div class="mkh"><span>✨ ใหม่</span><h3>หรือสร้างตัวละครของคุณเอง แค่พิมพ์</h3><p>บอกสี หมวก แว่น เพศ หรือชื่อ หุ่นยนต์จะประกอบร่างให้ทันที แล้วใช้ในคลิปของคุณได้เลย</p></div>
     <div id="mkdemo"></div>
     <a class="btn y" href="#plans">ชอบตัวนี้ เริ่มใช้งาน →</a>
+  </div>
   </div>
 </div></section>
 
@@ -518,5 +549,12 @@ async function ssAcct(code){try{code=String(code||'').trim().toUpperCase();if(!c
  if(box){box.addEventListener('click',e=>{const c=e.target.closest('.cha');if(c)hear(c)});box.addEventListener('keydown',e=>{const c=e.target.closest('.cha');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hear(c)}})}}
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+/* แท็บตัวละคร + หัวข้อค่อยๆ ลอยขึ้นตอนเลื่อนถึง */
+(()=>{const tabs=[...document.querySelectorAll('.ctabs button')],ps=[...document.querySelectorAll('.cpanel')];
+ tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===b));ps.forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)}));
+ if(!('IntersectionObserver' in window))return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+ document.querySelectorAll('section .sh').forEach(el=>{el.classList.add('rv');io.observe(el)})})();
+</script>
 </body>
 </html>
