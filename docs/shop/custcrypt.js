@@ -24,7 +24,7 @@
     o.customer = p.customer || ''; if (p.contact) o.contact = p.contact;
     const qt = p.qt || {}; o.queue = (c.queue || []).map(q => ({ ...q, topic: qt[q.rid] ?? q.topic ?? '' }));
     o.referrals = (c.referrals || []).map((r, i) => ({ ...r, name: (p.rn || [])[i] ?? r.name }));
-    if (p.msgs) o.msgs = p.msgs; if (p.nt) o.nt = p.nt; if (p.code) o.code = p.code;
+    if (p.msgs) o.msgs = p.msgs; if (p.nt) o.nt = p.nt; if (p.ser) o.ser = p.ser; if (p.code) o.code = p.code;
     const cap = p.cap || {}; o.clips = (c.clips || []).map(x => cap[String(x.n)] != null ? { ...x, caption: cap[String(x.n)] } : x);
     return o;
   }
@@ -40,7 +40,7 @@
     (o.referrals || []).forEach(r => { p.rn.push(r.name || ''); delete r.name });
     p.cap = {}; (o.clips || []).forEach(x => { if (x.caption) { p.cap[String(x.n)] = x.caption; delete x.caption } });
     if (o.msgs && o.msgs.length) { p.msgs = o.msgs.slice(-60); o.msgw = p.msgs[p.msgs.length - 1].f === 'c' } delete o.msgs;
-    if (o.nt) { p.nt = o.nt; delete o.nt }
+    if (o.nt) { p.nt = o.nt; delete o.nt } if (o.ser) { p.ser = o.ser; delete o.ser }
     { const cc = code ? norm(code) : o.code; delete o.code; if (cc) p.code = cc }
     o.enc = await wrap(dk, te.encode(JSON.stringify(p)));
     o.ko = await wrap(mk, dk);

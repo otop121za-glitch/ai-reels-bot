@@ -298,7 +298,8 @@ for m in msgs:
             continue
         note = str(req.get("note", ""))[:300].strip()
         req = {**req, "t": f"{src.get('topic', '')}\n\n[ลูกค้าขอแก้ไขคลิปเดิม \"{cl.get('title', '')}\"]: {note}",
-               "s": src.get("style"), "m": src.get("char"), "v": src.get("voice"), "vs": src.get("vs")}
+               "s": src.get("style"), "m": src.get("char"), "v": src.get("voice"), "vs": src.get("vs"),
+               "sr": next((k for k, e in (c.get("ser") or {}).items() if any(x.get("clip") == n for x in e.get("eps", []))), "")}
         cl["rev"] = True
         FREE = n
     topic = str(req.get("t", ""))[:900].strip()
@@ -309,6 +310,10 @@ for m in msgs:
     vg = req.get("v") if req.get("v") in ("m", "f") else ""
     vs = "footage" if req.get("vs") == "footage" else ""  # ภาพในคลิป: วิดีโอจริง (ไม่ระบุ = การ์ตูนหุ่นยนต์)
     K = 1 if FREE else (3 if req.get("n") == 3 else 1)  # สั่งเป็นชุด 3 คลิป (คนละมุม)
+    # ซีรีส์ต่อเนื่อง: ชื่อเรื่องจากลูกค้า · ทำทีละตอน · ระบบจำเรื่องย่อตอนก่อนไว้ (เก็บในส่วนลับของไฟล์ลูกค้า)
+    sr = re.sub(r"[\x00-\x1f<>\\`$\"{}]", "", str(req.get("sr") or "")).strip()[:40] if style == "series" else ""
+    if sr:
+        K = 1
     q = {"rid": m["id"], "topic": topic, "style": style, "char": ch, "voice": vg, **({"vs": vs} if vs else {}), "time": time.time(), "status": "queued",
          **({"fix": FREE} if FREE else {}), **({"count": K} if K > 1 else {})}
     if c.get("expires", 0) < time.time():
@@ -399,8 +404,23 @@ for m in msgs:
                  "steps": "กระจายตามลำดับรูปตลอดคลิป (รูปแรก = ก่อน, รูปท้าย = หลัง)"}.get(sty.get("imgmode"), "ฉากแรก ฉากสุดท้าย และทุก 3 ฉาก")
         brief += (f"\n\nลูกค้าแนบรูปสินค้าจริง {len(imgs)} รูป ระบบจะแทรกใน{where} "
                   "ให้บทในฉากเหล่านั้นพูดถึงตัวสินค้าโดยตรง")
+    ser_env, ep_n = {}, 0
+    if sr:
+        se = (c.get("ser") or {}).get(sr, {"eps": []})
+        old = next((x for x in se["eps"] if FREE and x.get("clip") == FREE), None)
+        ep_n = old["n"] if old else len(se["eps"]) + 1
+        prev = [x for x in se["eps"] if x["n"] < ep_n][-3:]
+        brief += (f"\n\nนี่คือซีรีส์เรื่อง \"{sr}\" ตอนที่ {ep_n}"
+                  + ("" if prev else " (ตอนแรก: แนะนำตัวละครหลักและปมของเรื่องให้ชัด)")
+                  + "".join(f"\nเรื่องย่อ EP.{x['n']} \"{x.get('title', '')}\": {x.get('t', '')[:160]}" for x in prev)
+                  + ("\nให้เล่าต่อจากตอนก่อนหน้า ตัวละครชื่อเดิม นิสัยเดิม ห้ามเล่าซ้ำ" if prev else "")
+                  + "\nเปิดด้วยฉากดึงคนดูทันที จบตอนแบบค้างคาให้อยากดูตอนต่อไป ประโยคสุดท้ายให้พูดว่า ติดตามตอนต่อไป"
+                  + "\nชื่อคลิปให้ขึ้นต้นด้วย EP." + str(ep_n))
+        ser_env = {"SERIES_TAG": f"EP.{ep_n} · {sr}", "END_TEXT": "ติดตามตอนต่อไป"}
+        if not req.get("cn") and se.get("cn"):
+            req = {**req, "cn": se["cn"]}
     n0 = len(c.get("clips", []))
-    env = {**os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
+    env = {**ser_env, **os.environ, "ORDER_ID": i, "ORDERS_DIR": "customers", "PAID": "1", "CUSTOMER": c["customer"], "BRIEF": brief,
            "COUNT": str(K), "PAGE_KEY": sty["base"], "NICHE": niche, "NOTIFY": "0", "TTS_VOICE": {"m": "th-TH-NiwatNeural", "f": "th-TH-PremwadeeNeural"}.get(q.get("voice", "")) or (CHARS[ch]["voice"] if ch in CHARS else
                          ("th-TH-PremwadeeNeural" if ch.endswith(":f") else "th-TH-NiwatNeural") if ch else sty.get("voice")) or "",
            "CAST_NAMES": ",".join(re.sub(r"[^\w\u0E00-\u0E7F .'-]", "", x).strip()[:14] for x in str(req.get("cn") or "").split(",")[:3] if x.strip())
@@ -427,6 +447,13 @@ for m in msgs:
                 continue
             if x["status"] == "done":
                 x["clip"] = c["clips"][-1].get("n")
+                if sr:  # จำตอนนี้ไว้ให้ตอนต่อไปเล่าต่อ
+                    se = c.setdefault("ser", {}).setdefault(sr, {"eps": []})
+                    if req.get("cn") and not se.get("cn"):
+                        se["cn"] = str(req["cn"])[:50]
+                    se["eps"] = [e for e in se["eps"] if e["n"] != ep_n] + [
+                        {"n": ep_n, "t": clean[:200], "title": c["clips"][-1].get("title", ""), "clip": x["clip"]}]
+                    se["eps"] = sorted(se["eps"], key=lambda e: e["n"])[-30:]
                 if x.get("fix"):
                     c["clips"][-1]["fixof"] = x["fix"]
             elif x.get("fix"):  # แก้ไม่สำเร็จ -> คืนสิทธิ์ขอแก้

@@ -5,6 +5,7 @@
 - เพลงพื้นหลังลดเสียงอัตโนมัติเวลาพากย์ (ducking)
 """
 import math
+import os
 import random
 import subprocess
 import unicodedata
@@ -261,7 +262,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     # ชื่อเรื่อง: สไลด์ลงจากด้านบน 3.2 วินาทีแรก
     if title:
         ev.append(f"Dialogue: 2,{_ts(0)},{_ts(3.2)},Tag,,0,0,0,,"
-                  r"{\fad(150,250)\t(0,250,\fscx105\fscy105)\t(250,400,\fscx100\fscy100)}" + _esc(config.PAGE_NAME))
+                  r"{\fad(150,250)\t(0,250,\fscx105\fscy105)\t(250,400,\fscx100\fscy100)}" + _esc(os.getenv("SERIES_TAG") or config.PAGE_NAME))
         ev.append(f"Dialogue: 2,{_ts(0.15)},{_ts(3.2)},Title,,0,0,0,,"
                   r"{\fad(200,300)\move(540,180,540,300,0,350)\3c&H202020&\4a&HFF&}" + _esc(title))
     # ซับเด้งทีละวลี
@@ -300,7 +301,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     cta = max(total - 2.6, total * 0.8)
     ev.append(f"Dialogue: 3,{_ts(cta)},{_ts(total)},CTA,,0,0,0,,"
               r"{\fad(200,0)\fscx60\fscy60\t(0,220,\fscx108\fscy108)\t(220,340,\fscx100\fscy100)}"
-              "กดติดตาม\\N" + _esc(config.PAGE_NAME))
+              + (_esc(os.getenv("END_TEXT")) + "\\N" if os.getenv("END_TEXT") else "กดติดตาม\\N") + _esc(config.PAGE_NAME))
     out.write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
     return {"dings": ding_times[:7], "cta": cta}
 

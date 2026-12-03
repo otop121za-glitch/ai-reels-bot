@@ -80,6 +80,8 @@ def load(path: Path) -> dict:
         c["msgs"] = p["msgs"]
     if p.get("nt"):
         c["nt"] = p["nt"]
+    if p.get("ser"):
+        c["ser"] = p["ser"]
     if p.get("code"):
         c["code"] = p["code"]
     cap = p.get("cap", {})
@@ -117,6 +119,9 @@ def dump(c: dict, code: str | None = None) -> str:
         c.pop("msgs", None)
     if c.get("nt"):
         p["nt"] = c.pop("nt")
+    if c.get("ser"):  # ความจำซีรีส์ของลูกค้า (เรื่องย่อแต่ละตอน)
+        p["ser"] = c.pop("ser")
+    c.pop("ser", None)
     cc = norm(code) if code else c.pop("code", None)  # รหัสลูกค้า (เข้ารหัสไว้ ให้หลังร้านเปิดดูได้)
     c.pop("code", None)
     if cc:
