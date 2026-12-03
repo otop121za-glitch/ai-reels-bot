@@ -130,7 +130,7 @@ $('anew').onclick=()=>{OLD='';triedT1=false;$('acct').hidden=true;fillItems();re
 async function ssAcct(code){try{code=String(code||'').trim().toUpperCase();if(!code)return {exists:false,usedT1:false};
  try{const s=JSON.parse(localStorage.getItem('ss_signup')||'null');if(s&&s.code===code&&Date.now()-s.t<6*3600e3)return {exists:true,usedT1:s.plan==='t1'}}catch(e){}
  const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
- const r=await fetch(`../../customers/${id}.json?t=${Date.now()}`,{cache:'no-store'});
+ const r=await fetch((/github\.io$/.test(location.hostname)?'../../customers/':'https://raw.githubusercontent.com/otop121za-glitch/ai-reels-bot/main/customers/')+`${id}.json?t=${Date.now()}`,{cache:'no-store'});
  if(r.status===404){['ss_code','ss_name','ss_topup'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});return {exists:false,usedT1:false}}
  const j=await r.json();return {exists:true,usedT1:j.plan==='t1'||(j.topups||[]).some(t=>t.plan==='t1')}}catch(e){return {exists:true,usedT1:false}}}
 if(OLD)ssAcct(OLD).then(a=>{if(a.exists&&a.usedT1)return;if(!a.exists&&!q.get('code')){OLD='';$('acct').hidden=true}

@@ -13,6 +13,7 @@ on:
       - "assets/cast/**"
       - "orders/**"
       - "index.html"
+      - "404.html"
       - "privacy.html"
       - "terms.html"
       - "!docs/quota/**"
@@ -32,7 +33,7 @@ jobs:
           mkdir -p _site
           cp -r docs shop web orders _site/ 2>/dev/null || true
           mkdir -p _site/assets && cp -r assets/mascots assets/cast _site/assets/
-          cp index.html privacy.html terms.html history.json pages.json _site/ 2>/dev/null || true
+          cp index.html 404.html privacy.html terms.html history.json pages.json _site/ 2>/dev/null || true
           rm -rf _site/docs/quota
           # ป้องกันไฟล์ลับหลุด
           find _site -name "*.pem*" -delete

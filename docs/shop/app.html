@@ -230,9 +230,12 @@ const BRAND=(()=>{const g=k=>{try{return localStorage.getItem(k)||''}catch(e){re
 let CODE=null,ID=null,C=null,pending=[];const RATED={},FIXED={};
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 /* หน้าเว็บ (GitHub Pages) อัปเดตไฟล์ช้า 1-5 นาที: ถ้ายังไม่เจอ (เช่น เพิ่งออกรหัสใหม่) ลองอ่านจากที่เก็บไฟล์ตรงๆ ซึ่งอัปเดตทันที */
-async function fetchCust(){let r=await fetch(`../../customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'});
- if(!r.ok)try{r=await fetch(`https://raw.githubusercontent.com/otop121za-glitch/ai-reels-bot/main/customers/${ID}.json?t=${Date.now()}`,{cache:'no-store'})}catch(e){}
- if(!r.ok)throw 0;const j=await r.json();
+async function fetchCust(){const RAW=`https://raw.githubusercontent.com/otop121za-glitch/ai-reels-bot/main/customers/${ID}.json?t=${Date.now()}`,
+ LOCAL=`../../customers/${ID}.json?t=${Date.now()}`,gh=/github\.io$/.test(location.hostname);
+ const get=async u=>{try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)return null;const j=await r.json();return j&&j.id?j:null}catch(e){return null}};
+ /* เว็บบน Cloudflare ไม่มีไฟล์ลูกค้า (และไฟล์ที่ไม่มีจะได้หน้าเว็บแทน) -> อ่านจากที่เก็บไฟล์ตรงๆ */
+ const j=gh?(await get(LOCAL)||await get(RAW)):(await get(RAW)||await get(LOCAL));
+ if(!j)throw 0;
  try{const o=await CustCrypt.open(j,{code:CODE});if(o.customer&&o.customer!=='🔒')store.set('ss_name',o.customer);return o}
  catch(e){if(!e.nokey)throw e;askKey();const o={...j};delete o.enc;delete o.ko;o.customer=store.get('ss_name')||'ลูกค้า';o.locked=true;return o}}
 /* บัญชีเก่า (ก่อนเข้ารหัส): ขอให้หุ่นยนต์ทำกุญแจของรหัสนี้ ครั้งเดียว */
