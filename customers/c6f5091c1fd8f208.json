@@ -1,0 +1,39 @@
+{
+ "id": "c6f5091c1fd8f208",
+ "customer": "🔒",
+ "plan": "t1",
+ "credits": 1,
+ "expires": 1804063796.4938002,
+ "created": 1796287796.493801,
+ "paid": true,
+ "verified": false,
+ "notice": "",
+ "test": false,
+ "clips": [],
+ "queue": [],
+ "referred_by": "",
+ "topups": [
+  {
+   "plan": "t1",
+   "credits": 1,
+   "bonus": 0,
+   "amt": 19,
+   "ref": "SS261203-UGWL",
+   "time": 1796287796.4938035,
+   "test": false,
+   "agree": "2026-12-02"
+  }
+ ],
+ "enc": {
+  "iv": "OzZONlkHvT3FxEQN",
+  "d": "jHyLVi14SWd49Ytojv+iR51a+uwVdla4avJpxRf63R9IebABKvliEJRiAcZkFOtw/EpyluG9bwFuJmkBbYZRoXVj4YZfowOvV2z6VPCRKJATiRAtKLd+yZGYQ/s8NOMOfV0sFg5dqotlDeRYtO4ytF+uxg=="
+ },
+ "ko": {
+  "iv": "fPNwp5zyo0U1UGhG",
+  "d": "4ScCfXMscVfEY1FaKS1yP58f0867VosMRWtnz6iV/7EF5U3Y6XxSpPbSx6jkJwyx"
+ },
+ "kc": {
+  "iv": "DrQr5RSEh+JyMk5Z",
+  "d": "tXCICs3pASkLCb7UxT/MiBcMUPr25gfGBsYyuFXcoOS9NmSmVOpOzAZOybSpN3/b"
+ }
+}
