@@ -5,7 +5,7 @@
   const TB = $('tbox'), KEY = 'ss_draft';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const getC = () => { try { return C } catch (e) { return null } };
-  const radio = (n, v) => { const r = F.querySelector(`input[name="${n}"][value="${CSS.escape(v || '')}"]`); if (r) { r.checked = true; return true } return false };
+  const radio = (n, v) => { const r = F.querySelector(`input[name="${n}"][value="${CSS.escape(v || '')}"]`); if (r) { r.checked = true; return true } if (n === 'm' && v && window.ssPickChar) return ssPickChar(v); return false };
   const val = n => (F.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
   const fire = el => el && el.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -149,36 +149,53 @@
   const bt = $('bigt'), big = on => { document.documentElement.classList.toggle('big', on); if (bt) { bt.setAttribute('aria-pressed', on); bt.textContent = on ? '🔡 ตัวหนังสือปกติ' : '🔠 ตัวหนังสือใหญ่' } ls.set('ss_big', on ? '1' : '') };
   big(ls.get('ss_big') === '1'); if (bt) bt.onclick = () => big(!document.documentElement.classList.contains('big'));
 
-  /* ข้อมูลร้าน + ทำคลิป 1 แตะ */
-  const FLD = ['name', 'prod', 'price', 'hl', 'ct'];
-  const shop = () => { try { return JSON.parse(ls.get('ss_shop') || '{}') } catch (e) { return {} } };
+  /* ข้อมูลร้าน + รายการสินค้า + ทำคลิป 1 แตะ (แตะแล้วเลือกสินค้า) */
+  const FLD = ['name', 'hl', 'ct'];
+  const shop = () => { let S = {}; try { S = JSON.parse(ls.get('ss_shop') || '{}') } catch (e) { }
+    if (!Array.isArray(S.items)) S.items = S.prod ? [{ p: S.prod, price: S.price || '' }] : [];  // ข้อมูลรุ่นเก่า (สินค้าเดียว)
+    S.items = S.items.filter(x => x && x.p); return S };
   const ANG = ['แนะนำ{p} สินค้าขายดีของร้าน บอกจุดเด่นให้ชัดใน 3 วินาทีแรก', '3 เหตุผลที่ลูกค้ากลับมาซื้อ{p}ซ้ำ', 'เบื้องหลังกว่าจะเป็น{p} ใส่ใจทุกขั้นตอน',
     'รีวิวแบบจริงใจ {p} คุ้มไหมกับราคานี้', 'โปรวันนี้ห้ามพลาด {p} สั่งเลยก่อนหมด', 'วิธีใช้หรือกิน{p}ให้ได้ประโยชน์ที่สุด', 'ลูกค้าถามบ่อย 3 ข้อเกี่ยวกับ{p}',
     'ซื้อ{p}เป็นของฝากหรือของขวัญ ทำไมถึงเหมาะ', 'เทียบก่อนและหลังใช้{p}', 'เรื่องเล่าของร้าน ทำไมเราตั้งใจทำ{p}'];
   const doy = () => Math.floor((Date.now() + 7 * 3600e3) / 864e5);
+  const escH = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const itemRow = (x = {}) => `<div class="spi"><input class="sp_p" maxlength="60" placeholder="ชื่อสินค้า เช่น ขนมเปี๊ยะไส้ทะลัก" value="${escH(x.p)}" aria-label="ชื่อสินค้า"><input class="sp_r" maxlength="50" placeholder="ราคา / โปร" value="${escH(x.price)}" aria-label="ราคาหรือโปร"><button type="button" class="sp_x" aria-label="ลบสินค้านี้">×</button></div>`;
   function paint() {
-    const S = shop(), ok = S.name && S.prod, b = $('onetap');
+    const S = shop(), ok = S.name && S.items.length, b = $('onetap');
     FLD.forEach(k => { const el = $('sp_' + k); if (el && document.activeElement !== el) el.value = S[k] || '' });
-    if (b) { b.disabled = !ok; $('onesub').textContent = ok ? 'มุมวันนี้: ' + ANG[doy() % ANG.length].replace('{p}', S.prod).slice(0, 48) + '…' : 'กรอกข้อมูลร้านก่อน (แตะ ✏️ ข้อมูลร้าน)' }
-    $('shopsum').textContent = ok ? `🏪 ${S.name} · ${S.prod}${S.price ? ' · ' + S.price : ''}` : 'กรอกข้อมูลร้านครั้งเดียว ครั้งต่อไปกดปุ่มเดียว หุ่นยนต์คิดมุมใหม่ให้ทุกวัน';
+    const box = $('sp_items'); if (box && !box.contains(document.activeElement)) box.innerHTML = (S.items.length ? S.items : [{}]).map(itemRow).join('');
+    if (b) { b.disabled = !ok; $('onesub').textContent = ok ? `แตะแล้วเลือกสินค้า (${S.items.length} รายการ)` : 'กรอกชื่อร้านและสินค้าก่อน (แตะ ✏️ ข้อมูลร้าน)' }
+    $('shopsum').textContent = ok ? `🏪 ${S.name} · สินค้า ${S.items.length} รายการ` : 'กรอกข้อมูลร้านครั้งเดียว ครั้งต่อไปกดปุ่มเดียว หุ่นยนต์คิดมุมใหม่ให้ทุกวัน';
     if (!ok && $('shopf').hidden && !ls.get('ss_shop_seen')) { $('shopf').hidden = false; $('shopedit').setAttribute('aria-expanded', 'true') }
   }
-  $('shopedit').onclick = () => { const f = $('shopf'), o = f.hidden; f.hidden = !o; $('shopedit').setAttribute('aria-expanded', o); if (o) $('sp_name').focus() };
+  $('spadd').onclick = () => { const box = $('sp_items'); if (box.children.length >= 20) return; box.insertAdjacentHTML('beforeend', itemRow()); box.lastElementChild.querySelector('input').focus() };
+  $('sp_items').addEventListener('click', e => { const x = e.target.closest('.sp_x'); if (!x) return; const box = $('sp_items'); x.parentElement.remove(); if (!box.children.length) box.insertAdjacentHTML('beforeend', itemRow()) });
+  $('shopedit').onclick = () => { const f = $('shopf'), o = f.hidden; f.hidden = !o; $('shopedit').setAttribute('aria-expanded', o); $('onelist').hidden = true; if (o) $('sp_name').focus() };
   $('spsave').onclick = () => {
-    const S = {}; FLD.forEach(k => { S[k] = ($('sp_' + k).value || '').trim() }); ls.set('ss_shop', JSON.stringify(S)); ls.set('ss_shop_seen', '1');
+    const S = {}; FLD.forEach(k => { S[k] = ($('sp_' + k).value || '').trim() });
+    S.items = [...document.querySelectorAll('#sp_items .spi')].map(r => ({ p: r.querySelector('.sp_p').value.trim(), price: r.querySelector('.sp_r').value.trim() })).filter(x => x.p).slice(0, 20);
+    ls.set('ss_shop', JSON.stringify(S)); ls.set('ss_shop_seen', '1');
     const bn = $('bname'); if (bn && !bn.value.trim() && S.name) { bn.value = (S.name + (S.ct ? ' · ' + S.ct : '')).slice(0, 60); bn.dispatchEvent(new Event('input', { bubbles: true })) }
-    if (!S.name || !S.prod) { $('shopsum').textContent = '⚠️ ใส่อย่างน้อย ชื่อร้าน และ ขายอะไร'; return }
+    if (!S.name || !S.items.length) { $('shopsum').textContent = '⚠️ ใส่อย่างน้อย ชื่อร้าน และสินค้า 1 รายการ'; return }
     $('shopf').hidden = true; $('shopedit').setAttribute('aria-expanded', 'false'); paint(); $('onetap').focus();
   };
-  $('onetap').onclick = () => {
-    const S = shop(); if (!S.name || !S.prod) return;
-    const ang = ANG[doy() % ANG.length].replace('{p}', S.prod);
-    TB.value = `ร้าน${S.name}: ${ang}\nสินค้า: ${S.prod}` + (S.price ? `\nราคา/โปร: ${S.price}` : '') + (S.hl ? `\nจุดเด่น: ${S.hl}` : '') + (S.ct ? `\nสั่งซื้อ/ที่ตั้ง: ${S.ct}` : '');
+  function make(S, it) {
+    const all = !it, p = all ? S.items.map(x => x.p).join(', ') : it.p, ang = all ? `แนะนำร้าน${S.name} และสินค้าขายดี ${p}` : ANG[(doy() + S.items.indexOf(it)) % ANG.length].replace('{p}', it.p);
+    TB.value = `ร้าน${S.name}: ${ang}\nสินค้า: ${all ? S.items.map(x => x.p + (x.price ? ` (${x.price})` : '')).join(', ') : it.p}`
+      + (!all && it.price ? `\nราคา/โปร: ${it.price}` : '') + (S.hl ? `\nจุดเด่น: ${S.hl}` : '') + (S.ct ? `\nสั่งซื้อ/ที่ตั้ง: ${S.ct}` : '');
     let st = 'promo'; try { const k = ls.get('ss_biz'), I = window.SS_IDEAS || []; const x = I.find(y => y.k === k); if (x && x.s) st = x.s } catch (e) { }
-    setStyle(st); TB.dispatchEvent(new Event('input', { bubbles: true }));
+    setStyle(st); TB.dispatchEvent(new Event('input', { bubbles: true })); $('onelist').hidden = true;
     F.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (F.requestSubmit) F.requestSubmit(); // เปิดหน้าต่างตรวจก่อนส่ง
+  }
+  $('onetap').onclick = () => {
+    const S = shop(); if (!S.name || !S.items.length) return; const L = $('onelist');
+    if (!L.hidden) { L.hidden = true; return }
+    $('oneitems').innerHTML = S.items.map((x, i) => `<button type="button" data-i="${i}">🛍️ ${escH(x.p)}${x.price ? `<small>${escH(x.price)}</small>` : ''}</button>`).join('')
+      + (S.items.length > 1 ? '<button type="button" class="all" data-i="all">🏪 แนะนำทั้งร้าน (รวมทุกสินค้า)</button>' : '');
+    L.hidden = false; L.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
+  $('oneitems').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const S = shop(); make(S, b.dataset.i === 'all' ? null : S.items[+b.dataset.i]) };
   paint();
 
   /* เทศกาล: โชว์ที่กำลังจะมาใน 70 วัน */
@@ -197,7 +214,7 @@
     row.innerHTML = up.map(f => `<button type="button" data-fe="${f[0]}">${f[1]} <small>${f[5] ? 'อีก ' + f[5] + ' วัน' : 'วันนี้!'}</small></button>`).join('');
     row.onclick = e => {
       const b = e.target.closest('[data-fe]'); if (!b) return; const f = FE.find(x => x[0] === b.dataset.fe), S = shop();
-      TB.value = f[4].replace('{n}', S.name || '[ชื่อร้าน]').replace('{p}', S.prod || '[สินค้า]') + (S.price ? `\nราคา/โปร: ${S.price}` : '\nราคา/โปร: [ราคา]') + (S.ct ? `\nสั่งซื้อ: ${S.ct}` : '');
+      const it = S.items[0] || {}; TB.value = f[4].replace('{n}', S.name || '[ชื่อร้าน]').replace('{p}', it.p || '[สินค้า]') + (it.price ? `\nราคา/โปร: ${it.price}` : '\nราคา/โปร: [ราคา]') + (S.ct ? `\nสั่งซื้อ: ${S.ct}` : '');
       setStyle('promo'); TB.dispatchEvent(new Event('input', { bubbles: true })); TB.focus();
       msg(S.name ? `${f[1]} ใส่ข้อมูลร้านให้แล้ว ตรวจแล้วกดส่งได้เลย` : `${f[1]} แก้คำในวงเล็บ [ ] เป็นของร้านคุณ แล้วกดส่ง`);
     };

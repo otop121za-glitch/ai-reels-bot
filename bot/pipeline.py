@@ -92,6 +92,9 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         prod_at = {k: prod[x % len(prod)] for x, k in enumerate(sorted({0, n - 1, *range(2, n - 1, 2)}))}
     else:
         prod_at = {k: prod[x % len(prod)] for x, k in enumerate(sorted({0, n - 1, *range(3, n - 1, 3)}))} if prod else {}
+    if prod and len(prod) > len(prod_at) and os.getenv("CLIENT_IMAGES_MODE") != "steps":  # รูปเยอะ (สูงสุด 10) -> กระจายให้ได้ใช้ครบทุกรูป
+        m = min(len(prod), n)
+        prod_at = {round(x * (n - 1) / max(1, m - 1)): prod[x] for x in range(m)}
 
     def visuals(plan):
         i, s, lens = plan

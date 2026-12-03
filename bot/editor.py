@@ -562,12 +562,20 @@ def _mascot_src(key: str):
         return _face_src(key[5:])
     if key.startswith("c:"):
         return _custom_src(key)
-    if key.startswith("a:"):  # ตัวละครสัตว์/มาสคอต 30 ตัว (tools/animal_parts.py)
+    if key.startswith("a:"):  # ตัวละครสัตว์/มาสคอต 30 ตัว (+ เครื่องประดับ เช่น "a:cat:crown")
         base = config.BASE_DIR / "assets" / "animals"
-        k = key[2:]
+        k, acc = (key[2:].split(":", 1) + [""])[:2]
         if not k.isalnum() or not (base / f"{k}_body.png").exists():
             return None
-        return lambda name: Image.open(base / f"{k}_{name}.png").convert("RGBA")
+        ap = config.BASE_DIR / "assets" / "cast" / f"acc_{acc}.png"
+        accim = Image.open(ap).convert("RGBA") if acc and acc.replace("_", "").isalnum() and ap.exists() else None
+
+        def ld_a(name):
+            im = Image.open(base / f"{k}_{name}.png").convert("RGBA")
+            if accim is not None and name.startswith("head_"):
+                im.alpha_composite(accim)
+            return im
+        return ld_a
     if ":" in key:
         pal, acc = (key.split(":", 1) + ["none"])[:2]
         base = config.BASE_DIR / "assets" / "cast"
