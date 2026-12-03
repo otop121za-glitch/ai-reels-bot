@@ -76,6 +76,12 @@
       ['เสียง', { '': 'ตามตัวละคร', m: 'ผู้ชาย', f: 'ผู้หญิง' }[val('v')]], ['รูปสินค้า', imgs ? imgs + ' รูป' : 'ไม่มี'],
       ['ใช้เครดิต', n + ' เครดิต · เสร็จใน 10–15 นาที']];
     $('cfml').innerHTML = rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+    const SELL = ['basket', 'minimal', 'mirror', 'review', 'promo', 'kin', 'reno'], w = $('cfmw');
+    if (w) {
+      w.hidden = !(SELL.includes($('ssel').value) && !imgs);
+      w.innerHTML = '⚠️ <b>ยังไม่ได้แนบรูปสินค้า</b> หุ่นยนต์จะหาภาพใกล้เคียงให้ ซึ่งอาจไม่ตรงสินค้าของคุณ แนบรูปจริง 2–3 รูป ภาพจะตรงกว่ามาก<br><button type="button" id="cfmimg">📷 แนบรูปก่อน</button>';
+      const bi = $('cfmimg'); if (bi) bi.onclick = () => { D.close(); const pc = $('pcam'), pg = $('pimg'); (pg || pc).click() };
+    }
     if (D.showModal) D.showModal(); else { ok = true; F.requestSubmit() }
   }, true);
   if (D) {
@@ -129,4 +135,117 @@
 
   // ต่อท้าย render เดิม
   try { const _r = render; render = function () { _r.apply(this, arguments); try { filt(); sumMore() } catch (e) { } } } catch (e) { }
+})();
+
+/* ชุดสะดวก: ข้อมูลร้าน + 1 แตะ · เทศกาล · ถ่ายรูป · บันทึก/แชร์ · ค้นหาคลิป · เครดิตใกล้หมดอายุ · ตัวหนังสือใหญ่ */
+(() => {
+  const $ = id => document.getElementById(id);
+  const F = $('of'); if (!F) return;
+  const TB = $('tbox'), ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } } };
+  const msg = (t, c) => { const m = $('omsg'); if (m) { m.style.color = c || 'var(--yl)'; m.textContent = t } };
+  const setStyle = k => { const s = $('ssel'); if (s && s.querySelector(`option[value="${k}"]`)) { s.value = k; s.dispatchEvent(new Event('change', { bubbles: true })) } };
+
+  /* ตัวหนังสือใหญ่ */
+  const bt = $('bigt'), big = on => { document.documentElement.classList.toggle('big', on); if (bt) { bt.setAttribute('aria-pressed', on); bt.textContent = on ? '🔡 ตัวหนังสือปกติ' : '🔠 ตัวหนังสือใหญ่' } ls.set('ss_big', on ? '1' : '') };
+  big(ls.get('ss_big') === '1'); if (bt) bt.onclick = () => big(!document.documentElement.classList.contains('big'));
+
+  /* ข้อมูลร้าน + ทำคลิป 1 แตะ */
+  const FLD = ['name', 'prod', 'price', 'hl', 'ct'];
+  const shop = () => { try { return JSON.parse(ls.get('ss_shop') || '{}') } catch (e) { return {} } };
+  const ANG = ['แนะนำ{p} สินค้าขายดีของร้าน บอกจุดเด่นให้ชัดใน 3 วินาทีแรก', '3 เหตุผลที่ลูกค้ากลับมาซื้อ{p}ซ้ำ', 'เบื้องหลังกว่าจะเป็น{p} ใส่ใจทุกขั้นตอน',
+    'รีวิวแบบจริงใจ {p} คุ้มไหมกับราคานี้', 'โปรวันนี้ห้ามพลาด {p} สั่งเลยก่อนหมด', 'วิธีใช้หรือกิน{p}ให้ได้ประโยชน์ที่สุด', 'ลูกค้าถามบ่อย 3 ข้อเกี่ยวกับ{p}',
+    'ซื้อ{p}เป็นของฝากหรือของขวัญ ทำไมถึงเหมาะ', 'เทียบก่อนและหลังใช้{p}', 'เรื่องเล่าของร้าน ทำไมเราตั้งใจทำ{p}'];
+  const doy = () => Math.floor((Date.now() + 7 * 3600e3) / 864e5);
+  function paint() {
+    const S = shop(), ok = S.name && S.prod, b = $('onetap');
+    FLD.forEach(k => { const el = $('sp_' + k); if (el && document.activeElement !== el) el.value = S[k] || '' });
+    if (b) { b.disabled = !ok; $('onesub').textContent = ok ? 'มุมวันนี้: ' + ANG[doy() % ANG.length].replace('{p}', S.prod).slice(0, 48) + '…' : 'กรอกข้อมูลร้านก่อน (แตะ ✏️ ข้อมูลร้าน)' }
+    $('shopsum').textContent = ok ? `🏪 ${S.name} · ${S.prod}${S.price ? ' · ' + S.price : ''}` : 'กรอกข้อมูลร้านครั้งเดียว ครั้งต่อไปกดปุ่มเดียว หุ่นยนต์คิดมุมใหม่ให้ทุกวัน';
+    if (!ok && $('shopf').hidden && !ls.get('ss_shop_seen')) { $('shopf').hidden = false; $('shopedit').setAttribute('aria-expanded', 'true') }
+  }
+  $('shopedit').onclick = () => { const f = $('shopf'), o = f.hidden; f.hidden = !o; $('shopedit').setAttribute('aria-expanded', o); if (o) $('sp_name').focus() };
+  $('spsave').onclick = () => {
+    const S = {}; FLD.forEach(k => { S[k] = ($('sp_' + k).value || '').trim() }); ls.set('ss_shop', JSON.stringify(S)); ls.set('ss_shop_seen', '1');
+    const bn = $('bname'); if (bn && !bn.value.trim() && S.name) { bn.value = (S.name + (S.ct ? ' · ' + S.ct : '')).slice(0, 60); bn.dispatchEvent(new Event('input', { bubbles: true })) }
+    if (!S.name || !S.prod) { $('shopsum').textContent = '⚠️ ใส่อย่างน้อย ชื่อร้าน และ ขายอะไร'; return }
+    $('shopf').hidden = true; $('shopedit').setAttribute('aria-expanded', 'false'); paint(); $('onetap').focus();
+  };
+  $('onetap').onclick = () => {
+    const S = shop(); if (!S.name || !S.prod) return;
+    const ang = ANG[doy() % ANG.length].replace('{p}', S.prod);
+    TB.value = `ร้าน${S.name}: ${ang}\nสินค้า: ${S.prod}` + (S.price ? `\nราคา/โปร: ${S.price}` : '') + (S.hl ? `\nจุดเด่น: ${S.hl}` : '') + (S.ct ? `\nสั่งซื้อ/ที่ตั้ง: ${S.ct}` : '');
+    let st = 'promo'; try { const k = ls.get('ss_biz'), I = window.SS_IDEAS || []; const x = I.find(y => y.k === k); if (x && x.s) st = x.s } catch (e) { }
+    setStyle(st); TB.dispatchEvent(new Event('input', { bubbles: true }));
+    F.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (F.requestSubmit) F.requestSubmit(); // เปิดหน้าต่างตรวจก่อนส่ง
+  };
+  paint();
+
+  /* เทศกาล: โชว์ที่กำลังจะมาใน 70 วัน */
+  const FE = [['newyear', '🎆 ปีใหม่', 1, 1, 'โปรต้อนรับปีใหม่ ส่งท้ายปีเก่า ของขวัญปีใหม่จากร้าน{n} {p}'], ['xmas', '🎄 คริสต์มาส', 12, 25, 'คริสต์มาสนี้ให้{p}จากร้าน{n}เป็นของขวัญ โปรพิเศษ'],
+    ['dad', '💛 วันพ่อ', 12, 5, 'วันพ่อนี้ ตอบแทนพ่อด้วย{p}จากร้าน{n}'], ['d1212', '🛒 12.12', 12, 12, 'ลดแรง 12.12 ร้าน{n} {p} เฉพาะวันนี้'],
+    ['cny', '🧧 ตรุษจีน', 2, 6, 'ตรุษจีนเฮงๆ ร้าน{n} {p} ของไหว้ ของฝาก เสริมมงคล'], ['val', '💘 วาเลนไทน์', 2, 14, 'วาเลนไทน์นี้มอบ{p}จากร้าน{n}ให้คนพิเศษ'],
+    ['d33', '🛒 3.3', 3, 3, 'โปร 3.3 ร้าน{n} {p}'], ['songkran', '💦 สงกรานต์', 4, 13, 'สงกรานต์คลายร้อน ร้าน{n} {p} โปรหยุดยาว'], ['school', '🎒 เปิดเทอม', 5, 10, 'เปิดเทอมนี้ ร้าน{n} {p} ช่วยประหยัด'],
+    ['mom', '💙 วันแม่', 8, 12, 'วันแม่นี้ ให้{p}จากร้าน{n}แทนคำขอบคุณ'], ['d99', '🛒 9.9', 9, 9, 'โปร 9.9 ร้าน{n} {p}'], ['d1010', '🛒 10.10', 10, 10, 'โปร 10.10 ร้าน{n} {p}'],
+    ['loy', '🏮 ลอยกระทง', 11, 14, 'คืนลอยกระทง ร้าน{n} {p}'], ['d1111', '🛒 11.11', 11, 11, 'ลดจัดหนัก 11.11 ร้าน{n} {p}']];
+  (() => {
+    const row = $('festrow'), box = $('fest'); if (!row) return;
+    const now = new Date(Date.now() + 7 * 3600e3), today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const up = FE.map(f => { let y = now.getUTCFullYear(), t = Date.UTC(y, f[2] - 1, f[3]); if (t < today) t = Date.UTC(y + 1, f[2] - 1, f[3]); return [...f, Math.round((t - today) / 864e5)] })
+      .filter(f => f[5] <= 70).sort((a, b) => a[5] - b[5]).slice(0, 5);
+    if (!up.length) return; box.hidden = false;
+    row.innerHTML = up.map(f => `<button type="button" data-fe="${f[0]}">${f[1]} <small>${f[5] ? 'อีก ' + f[5] + ' วัน' : 'วันนี้!'}</small></button>`).join('');
+    row.onclick = e => {
+      const b = e.target.closest('[data-fe]'); if (!b) return; const f = FE.find(x => x[0] === b.dataset.fe), S = shop();
+      TB.value = f[4].replace('{n}', S.name || '[ชื่อร้าน]').replace('{p}', S.prod || '[สินค้า]') + (S.price ? `\nราคา/โปร: ${S.price}` : '\nราคา/โปร: [ราคา]') + (S.ct ? `\nสั่งซื้อ: ${S.ct}` : '');
+      setStyle('promo'); TB.dispatchEvent(new Event('input', { bubbles: true })); TB.focus();
+      msg(S.name ? `${f[1]} ใส่ข้อมูลร้านให้แล้ว ตรวจแล้วกดส่งได้เลย` : `${f[1]} แก้คำในวงเล็บ [ ] เป็นของร้านคุณ แล้วกดส่ง`);
+    };
+  })();
+
+  /* ถ่ายรูปจากกล้อง -> ส่งต่อให้ช่องรูปสินค้าเดิม */
+  const cam = $('pcam'), pim = $('pimg');
+  if (cam && pim) cam.addEventListener('change', () => {
+    if (!cam.files.length) return;
+    try { const dt = new DataTransfer(); [...cam.files].forEach(f => dt.items.add(f)); pim.files = dt.files; pim.dispatchEvent(new Event('change', { bubbles: true })) } catch (e) { }
+    cam.value = '';
+  });
+
+  /* บันทึก / แชร์คลิป */
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-save]'); if (!b) return;
+    let C0 = null; try { C0 = C } catch (x) { }
+    const c = ((C0 && C0.clips) || []).find(x => x.n === +b.dataset.save); if (!c || !c.full) return;
+    const name = ((c.title || 'clip').replace(/[\\/:*?"<>|]+/g, '').slice(0, 40) || 'clip') + '.mp4', old = b.textContent;
+    b.disabled = true; b.textContent = '⏳ กำลังเตรียมคลิป…';
+    try {
+      const r = await fetch(c.full); if (!r.ok) throw 0; const blob = await r.blob();
+      const file = new File([blob], name, { type: 'video/mp4' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: c.title || '' }) }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 4000) }
+    } catch (err) {
+      if (!(err && err.name === 'AbortError')) { const a = document.createElement('a'); a.href = c.full; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove() }
+    } finally { b.disabled = false; b.textContent = old }
+  });
+
+  /* ค้นหาคลิป */
+  const cs = $('csearch');
+  const srch = () => {
+    if (!cs) return; const q = cs.value.trim().toLowerCase();
+    document.querySelectorAll('#clips .clip').forEach(el => {
+      const h = (el.querySelector('h3') || {}).textContent || '';
+      if (q) el.hidden = !h.toLowerCase().includes(q); else if (el.dataset.qh) el.hidden = false;
+      el.dataset.qh = q ? '1' : '';
+    });
+  };
+  if (cs) cs.addEventListener('input', () => { if (!cs.value.trim()) { const f = document.querySelector('#cfilt [aria-pressed=true]'); if (f) f.click(); else srch() } else srch() });
+
+  /* หลัง render: เครดิตใกล้หมดอายุ · ช่องค้นหา */
+  const after = () => {
+    let C0 = null; try { C0 = C } catch (x) { } if (!C0) return;
+    const w = $('expw'), d = Math.ceil(((C0.expires || 0) * 1000 - Date.now()) / 864e5), cr = C0.credits || 0;
+    if (w) { w.hidden = !(cr > 0 && d > 0 && d <= 7); if (!w.hidden) w.textContent = `⏰ เครดิต ${cr} เครดิต จะหมดอายุในอีก ${d} วัน ใช้ให้คุ้มก่อนหมดนะครับ` }
+    if (cs) { cs.hidden = (C0.clips || []).length < 4; if (cs.value.trim()) srch() }
+  };
+  try { const _r = render; render = function () { _r.apply(this, arguments); try { after() } catch (e) { } } } catch (e) { }
 })();
