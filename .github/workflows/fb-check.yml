@@ -1,0 +1,31 @@
+name: FB check (ดูเพจที่หุ่นยนต์เข้าถึงได้)
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: เพจที่ token เข้าถึงได้ (ไม่แสดง token)
+        env:
+          TOK: ${{ secrets.FB_PAGE_TOKEN || secrets.FBPAGETOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse
+          tok = os.environ.get("TOK", "").strip()
+          if not tok:
+              print("NO_TOKEN"); raise SystemExit(0)
+          def g(path, **p):
+              p["access_token"] = tok
+              try:
+                  return json.load(urllib.request.urlopen("https://graph.facebook.com/v21.0/" + path + "?" + urllib.parse.urlencode(p), timeout=30))
+              except urllib.error.HTTPError as e:
+                  return json.load(e)
+          me = g("me", fields="id,name")
+          print("ME:", me.get("name"), "| err:", me.get("error", {}).get("message", ""))
+          d = g("debug_token", input_token=tok).get("data", {})
+          print("TYPE:", d.get("type"), "| valid:", d.get("is_valid"), "| expires:", d.get("expires_at"), "| scopes:", ",".join(d.get("scopes", [])))
+          r = g("me/accounts", fields="name,id,tasks", limit=100)
+          for x in r.get("data", []):
+              print("PAGE:", x.get("name"), "| id=", x.get("id"), "| tasks=", ",".join(x.get("tasks", [])))
+          print("ACCOUNTS_ERR:", r.get("error", {}).get("message", ""))
+          PY
