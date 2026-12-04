@@ -17,7 +17,7 @@ CID = "".join(os.getenv("YT_CLIENT_ID", "").split())
 CSEC = "".join(os.getenv("YT_CLIENT_SECRET", "").split())
 DIR = Path(__file__).resolve().parent.parent / "youtube"
 PRIVACY = os.getenv("YT_PRIVACY", "public")
-SHOP = os.getenv("SHOP_URL", "https://otop121za-glitch.github.io/ai-reels-bot/shop/")
+SHOP = os.getenv("SHOP_URL", "https://samongsadung.pages.dev")
 
 
 def _fernet():
