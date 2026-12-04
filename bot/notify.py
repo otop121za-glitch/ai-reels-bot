@@ -8,7 +8,7 @@ TOPIC = "".join(os.getenv("NTFY_TOPIC", "").split())
 SERVER = os.getenv("NTFY_SERVER", "https://ntfy.sh")
 
 
-def send(title: str, message: str, url: str = "", priority: int = 5, tags: str = "", image: str = "") -> bool:
+def send(title: str, message: str, url: str = "", priority: int = 4, tags: str = "", image: str = "") -> bool:
     """ส่งแบบ JSON (รองรับภาษาไทยทุกช่อง)"""
     if not TOPIC:
         return False

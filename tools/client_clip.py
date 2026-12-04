@@ -171,5 +171,5 @@ if os.getenv("NOTIFY") != "0":
     notify.send(f"✅ คลิปลูกค้าเสร็จ · {CUSTOMER}" if done else f"❌ ทำคลิปลูกค้าไม่สำเร็จ · {CUSTOMER}",
     (f"{len(done)} คลิป: " + ", ".join(done) + "\nแตะเพื่อเปิดหน้าส่งงาน แล้วแชร์ลิงก์ให้ลูกค้า") if done
     else "ลองกดทำใหม่อีกครั้ง หรือส่งรายละเอียดให้ผู้ช่วย AI ดู",
-    url=url if done else "", priority=5, tags="white_check_mark" if done else "warning")
+    url=url if done else "", priority=4, tags="white_check_mark" if done else "warning")
 sys.exit(0 if done else 1)

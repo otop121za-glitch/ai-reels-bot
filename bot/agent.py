@@ -313,7 +313,7 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 notify.send(f"🎬 ลงคลิปใหม่แล้ว · {config.PAGE_NAME}",
                             (state["video"].get("title") or "คลิปใหม่") + ("\n🔒 ยังเป็นส่วนตัว — แตะเพื่อกดเป็นสาธารณะ" if priv else "\n✅ เผยแพร่แล้ว"),
                             url=f"https://studio.youtube.com/video/{yt['video_id']}/edit" if priv else yt["url"],
-                            priority=5, tags="movie_camera", image=state["video"].get("thumb_url", ""))
+                            priority=4, tags="movie_camera", image=state["video"].get("thumb_url", ""))
                 log(f"🎉 ขึ้น YouTube แล้ว! {yt['url']}" + (" (ส่วนตัว: โปรเจกต์ยังไม่ผ่านตรวจ ต้องกดเป็นสาธารณะใน YouTube Studio)"
                                                          if yt["privacy"] != "public" else ""))
             except Exception as e:

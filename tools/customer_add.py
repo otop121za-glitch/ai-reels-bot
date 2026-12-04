@@ -31,7 +31,7 @@ if __name__ == "__main__":
     url = "https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/app.html"
     ok = notify.send(f"🔑 รหัสลูกค้าใหม่ · {name}",
                      f"รหัสเข้าใช้: {code}\n{credits} คลิป · ใช้ได้ {days} วัน\n\nส่งให้ลูกค้า:\nเข้าใช้ที่ {url}\nรหัส {code}",
-                     url=url, priority=5, tags="key")
+                     url=url, priority=4, tags="key")
     print("✅ สร้างลูกค้าแล้ว · ส่งรหัสเข้ามือถือ" + ("แล้ว" if ok else " ไม่สำเร็จ (ตั้ง NTFY_TOPIC ก่อน)"))
     if not ok:
         sys.exit(1)
