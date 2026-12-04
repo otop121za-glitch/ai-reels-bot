@@ -9,6 +9,7 @@ from . import config
 PALETTES = ["white", "gold", "cream", "blue", "pink", "green", "dark"]
 ACCS = ["none", "explorer", "chef", "crown", "helmet", "cap", "bow", "glasses", "tophat"]
 BASE = config.BASE_DIR / "assets" / "cast"
+ANIMALS = sorted({f.name.split("_")[0] for f in (config.BASE_DIR / "assets" / "animals").glob("*_body.png")})
 CANVAS_H = 640
 BOTTOM = 110  # เว้นขอบล่างให้ UI ของ Reels
 
@@ -25,8 +26,13 @@ def normalize_cast(cast) -> list[dict]:
         used.add(pal)
         acc = c.get("accessory") if c.get("accessory") in ACCS else "none"
         g = "female" if str(c.get("gender", "")).lower().startswith(("f", "ห")) else "male"
-        out.append({"id": cid, "name": str(c.get("name") or f"ตัวละคร{i + 1}")[:14], "gender": g,
-                    "palette": pal, "accessory": acc})
+        item = {"id": cid, "name": str(c.get("name") or f"ตัวละคร{i + 1}")[:14], "gender": g,
+                "palette": pal, "accessory": acc}
+        an = str(c.get("animal") or "").strip().lower()
+        if an in ANIMALS:  # นักแสดงเป็นสัตว์ (เครื่องประดับใส่บนหัวสัตว์)
+            item["src_key"] = f"a:{an}" + (f":{acc}" if acc != "none" else "")
+            item["accessory"] = "none"
+        out.append(item)
     if len(out) < 2:
         out = [{"id": "a", "name": "บอตบอต", "gender": "male", "palette": "white", "accessory": "none"},
                {"id": "b", "name": "หนูนิด", "gender": "female", "palette": "pink", "accessory": "bow"}]
@@ -186,8 +192,16 @@ def pose_image(cast: list[dict], out: Path, W: int = 1000, Hh: int = 560) -> Pat
     fr = Image.new("RGBA", (W, Hh), (0, 0, 0, 0))
     sc = 0.85
     for c, x in zip(cast, centers(len(cast), W)):
-        def ld(name):
-            im = Image.open(BASE / name).convert("RGBA")
+        src = None
+        if c.get("src_key"):
+            from . import editor
+            src = editor._mascot_src(c["src_key"])
+
+        def ld(name, src=src, c=c):
+            if src and not name.startswith("acc_"):
+                im = src(name.replace(f"{c['palette']}_", "", 1).removesuffix(".png"))
+            else:
+                im = Image.open(BASE / name).convert("RGBA")
             return im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
         head, body, arm = ld(f"{c['palette']}_head_o2.png"), ld(f"{c['palette']}_body.png"), ld(f"{c['palette']}_arm.png")
         L = head.width

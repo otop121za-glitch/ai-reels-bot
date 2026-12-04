@@ -73,6 +73,8 @@ if config.VIDEO_STYLE == "drama":
   gender ("male"/"female"), role บทบาท, palette สีตัว (white/gold/cream/blue/pink/green/dark — dark ใช้กับตัวร้าย/ขี้สงสัย),
   accessory ชุดตามบทบาท (none/explorer/chef/crown/helmet/cap/bow/glasses/tophat)
   เช่น นักสำรวจ=explorer, พ่อครัว=chef, กษัตริย์/ขุนนางสมมติ=crown, ทหาร=helmet, นักวิทยาศาสตร์=glasses, เด็กสาว=bow
+  นักแสดงเป็นสัตว์น่ารักได้ด้วย: ใส่ animal = ชนิดสัตว์ (ใส่ accessory ได้เหมือนกัน) — ให้ตัวละครหลากหลาย ไม่ซ้ำหน้าเดิมทุกคลิป
+  ใช้ตัวละครตามที่ "นักแสดงแนะนำวันนี้" ในงานบอก (ถ้ามี) ตั้งชื่อใหม่ให้เข้ากับตัวละคร
 - ทุกฉากต้องมี speaker = id ของคนพูด (หรือ "narrator" ได้ไม่เกิน 2 ฉาก) 1 ฉาก = 1 บรรทัดพูด
 - โครงเรื่อง: เปิดด้วยปัญหา/คำถามชวนสงสัย -> ตัวละครโต้ตอบ สืบหา/ถกเถียง -> เฉลยข้อเท็จจริงจากข้อมูลที่ค้นเจอ -> หักมุมหรือมุกปิด
   บทพูดสั้น กระชับ เป็นธรรมชาติ มีอารมณ์ (ตกใจ สงสัย ขำ) ตัวละครพูดสลับกัน ไม่ใช่คนเดียวพูดยาว
@@ -122,7 +124,8 @@ TOOLS = [
                               "type": "object", "required": ["id", "name", "gender"],
                               "properties": {"id": {"type": "string"}, "name": {"type": "string"},
                                              "gender": {"type": "string"}, "role": {"type": "string"},
-                                             "palette": {"type": "string"}, "accessory": {"type": "string"}}}},
+                                             "palette": {"type": "string"}, "accessory": {"type": "string"},
+                                             "animal": {"type": "string", "description": "ถ้าให้นักแสดงเป็นสัตว์ ใส่ชนิด (ว่าง = หุ่นยนต์)"}}}},
                           "highlights": {"type": "array", "items": {"type": "string"},
                                          "description": "คำสำคัญที่จะไฮไลต์สีเหลืองในซับ"},
                           "music_mood": {"type": "string", "enum": ["chill", "upbeat", "epic", "mystery"]},
@@ -181,6 +184,18 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         task = (f"เพจนี้ชื่อ {config.PAGE_NAME} ทำคลิปแนว: {config.NICHE} เท่านั้น — "
                 "ถ้าเทรนด์ไหนเข้ากับแนวนี้ให้ใช้ ถ้าไม่มีให้เลือกเรื่องน่าสนใจในแนวนี้ที่ยังไม่เคยทำ (ดู get_history)")
     task += f"\nอนุญาตให้โพสต์: {'ใช่' if publish else 'ไม่ (ทำคลิปอย่างเดียว)'}"
+    if config.VIDEO_STYLE == "drama" and not os.getenv("CLIENT_ORDER"):  # สลับหน้านักแสดงทุกคลิป
+        import random
+        from . import drama
+        rnd = random.Random()
+        accs = [a for a in drama.ACCS if a != "none"]
+        pick = []
+        for _ in range(rnd.choice([2, 3])):
+            if drama.ANIMALS and rnd.random() < 0.6:
+                pick.append(f"สัตว์ animal={rnd.choice(drama.ANIMALS)} accessory={rnd.choice(accs + ['none'] * 3)}")
+            else:
+                pick.append(f"หุ่นยนต์ palette={rnd.choice(drama.PALETTES)} accessory={rnd.choice(accs)}")
+        task += "\nนักแสดงแนะนำวันนี้ (ใช้ตามนี้ ปรับบทบาทให้เข้ากับเรื่อง): " + " | ".join(pick)
     tools = TOOLS
     if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: หัวข้อมาแล้ว ไม่ต้องดูเทรนด์/ประวัติ ค้นสั้นๆ ให้เร็ว
         tools = [t for t in TOOLS if t["name"] not in ("get_trends", "get_history")]
