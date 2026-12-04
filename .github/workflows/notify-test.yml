@@ -12,5 +12,5 @@ jobs:
         run: |
           python3 -c "
           from bot import notify
-          ok = notify.send('🎬 ทดสอบแจ้งเตือน', 'ถ้าเห็นข้อความนี้ = พร้อมแล้ว คลิปใหม่จะเด้งแบบนี้ทุกครั้ง', url='https://otop121za-glitch.github.io/ai-reels-bot/', priority=5, tags='movie_camera')
+          ok = notify.send('🧪 [ทดสอบ] 🛍️ ลูกค้าใหม่ ร้านทดสอบ ซื้อ 10 เครดิต (10 คลิป)', 'ยอด 179 บาท · ตัวอย่างการแจ้งเตือนเมื่อลูกค้าสมัคร/จ่ายเงิน\nของจริง: เช็กเงินเข้าแอปธนาคาร แล้วกด ✅ ในหลังร้าน', url='https://otop121za-glitch.github.io/ai-reels-bot/docs/owner.html', priority=5, tags='moneybag')
           print('✅ ส่งแล้ว' if ok else '❌ ยังไม่ได้ใส่ NTFY_TOPIC หรือส่งไม่สำเร็จ'); raise SystemExit(0 if ok else 1)"
