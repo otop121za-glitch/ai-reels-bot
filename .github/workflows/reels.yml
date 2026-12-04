@@ -42,6 +42,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: read
 
 concurrency:
   group: reels-bot
@@ -58,6 +59,8 @@ jobs:
         env:
           WANT: ${{ inputs.page || 'all' }}
           CRON: ${{ github.event.schedule }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -67,6 +70,21 @@ jobs:
           pages = [p for p in json.load(open("pages.json", encoding="utf-8"))
                    if (want == "all" and p.get("enabled", True) and p.get("page_id")
                        and (rnd is None or rnd in p.get("rounds", [0, 1, 2]))) or p["key"] == want]
+          # ลูกค้ามาก่อน: ถ้ามีคลิปลูกค้ากำลังรอ/กำลังทำ ข้ามรอบอัตโนมัติของช่องเรา (ไม่แย่งโควตา AI)
+          if want == "all" and os.environ.get("CRON"):
+              import urllib.request
+              busy = 0
+              for st in ("queued", "in_progress"):
+                  try:
+                      rq = urllib.request.Request(f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/client-clip.yml/runs?status={st}&per_page=5",
+                                                  headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+                      busy += json.load(urllib.request.urlopen(rq, timeout=20)).get("total_count", 0)
+                  except Exception:
+                      pass
+              if busy:
+                  import sys
+                  print(f"มีคลิปลูกค้า {busy} งาน -> ข้ามรอบนี้", file=sys.stderr)
+                  pages = []
           print("pages=" + json.dumps(pages, ensure_ascii=False))
           PY
 
