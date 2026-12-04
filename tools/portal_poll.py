@@ -435,7 +435,7 @@ for m in msgs:
            **({"CLIENT_IMAGES_MODE": sty["imgmode"]} if imgs and sty.get("imgmode") else {}),
            # โควตาฟรี: ใช้ AI รุ่น Lite เป็นหลัก (โควตาต่อวันมากกว่าหลายเท่า) + จำกัดการดูภาพ · เปิดจ่ายเงินแล้วตั้ง CLIENT_MODEL=- เพื่อกลับไปรุ่นเต็ม
            **({} if os.getenv("CLIENT_MODEL") == "-" else {"GEMINI_MODEL": os.getenv("CLIENT_MODEL") or "gemini-3.5-flash-lite",
-                                                           "VISION_MAX": os.getenv("CLIENT_VISION_MAX") or "10"})}
+                                                           "VISION_MAX": os.getenv("CLIENT_VISION_MAX") or "18"})}
     ok = subprocess.run([sys.executable, str(ROOT / "tools/client_clip.py")], env=env).returncode == 0
     c = CS.load(f)
     for x in c["queue"]:

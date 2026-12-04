@@ -136,8 +136,17 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                 art = config.VIDEO_STYLE in ("animation", "drama")
                 _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: {'ภาพการ์ตูน' if art else 'ฟุตเทจ'} '{kw}'"
                           + (f" (เปลี่ยนภาพ ครั้งที่ {attempt})" if attempt else ""))
-                clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.{'jpg' if art else 'mp4'}", used, kws,
-                                        theme, context=chunks[j], log=lambda m: _log(job, m), art=art)
+                try:
+                    clip = footage.get_clip(kw, ln, work / f"c{i}_{j}_{attempt}.{'jpg' if art else 'mp4'}", used, kws,
+                                            theme, context=chunks[j], log=lambda m: _log(job, m), art=art)
+                except footage.NoMatch:
+                    # คลิปร้านลูกค้า: คลังภาพไม่มีภาพที่ตรงสินค้า -> ใช้รูปสินค้าของลูกค้า หรือการ์ดสินค้าแทนภาพมั่ว
+                    img = prod[(i + j) % len(prod)] if prod else _product_card(work / f"card{i}_{j}.jpg", chunks[j])
+                    _log(job, f"🛍️ ฉาก {i + 1} ช็อต {j + 1}: ไม่มีภาพในคลังที่ตรงสินค้า -> " + ("ใช้รูปสินค้าของลูกค้า" if prod else "ใช้การ์ดสินค้า"))
+                    editor.art_shot(img, ln, (i + j) % 4, shot)
+                    if j == 0 and first is None:
+                        first = img
+                    break
                 if j == 0 and first is None:
                     first = clip
                 if art:
@@ -264,3 +273,49 @@ def run_job(job_id: str, topic: str | None = None, publish: bool | None = None):
 def publish_existing(video_name: str, caption: str) -> dict:
     path = config.OUTPUT_DIR / Path(video_name).name
     return facebook.publish_reel(path, caption)
+
+
+def _product_card(out: Path, said: str = "") -> Path:
+    """การ์ดสินค้า (ใช้แทนภาพจากคลังที่ไม่ตรงสินค้า): ชื่อสินค้า + ราคา จากรายละเอียดที่ลูกค้าพิมพ์"""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    brief = os.getenv("BRIEF", "")
+    def field(*keys):
+        for k in keys:
+            m = re.search(k + r"\s*[:：]\s*([^\n]{1,60})", brief)
+            if m:
+                return m.group(1).strip()
+        return ""
+    name = field("สินค้า", "เมนู") or (said[:40] if said else "")
+    price = field("ราคา/โปร", "ราคา", "โปร")
+    shop = field("ร้าน") or (re.match(r"ร้าน([^:\n]{1,30})", brief.strip()) or [None, ""])[1]
+    W, H = 1080, 1920
+    im = Image.new("RGB", (W, H), (16, 18, 26))
+    g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(g).ellipse((W * .5 - 620, H * .42 - 620, W * .5 + 620, H * .42 + 620), fill=(255, 212, 0, 70))
+    im.paste(g.filter(ImageFilter.GaussianBlur(220)), (0, 0), g.filter(ImageFilter.GaussianBlur(220)))
+    d = ImageDraw.Draw(im)
+    fb = config.BASE_DIR / "web/fonts/Kanit-Bold.ttf"
+    F = lambda n: ImageFont.truetype(str(fb), n)
+    y = int(H * .30)
+    if shop:
+        d.text((W / 2, y), shop[:30], font=F(54), fill=(201, 205, 216), anchor="mm")
+        y += 110
+    words, lines, cur = (name or "สินค้าของร้าน").split(" "), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if cur and d.textlength(t, font=F(110)) > W * .86:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = t
+    lines.append(cur)
+    for ln in lines[:3]:
+        d.text((W / 2, y), ln, font=F(110), fill=(255, 255, 255), anchor="mm")
+        y += 140
+    if price:
+        y += 40
+        tw = d.textlength(price[:30], font=F(72))
+        d.rounded_rectangle((W / 2 - tw / 2 - 50, y - 64, W / 2 + tw / 2 + 50, y + 64), 64, fill=(255, 212, 0))
+        d.text((W / 2, y), price[:30], font=F(72), fill=(16, 18, 26), anchor="mm")
+    im.save(out, quality=92)
+    return out

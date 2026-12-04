@@ -196,6 +196,10 @@ def download(url: str, out: Path) -> Path:
 _VCACHE: dict = {}  # (ประโยค, คำค้น) -> ภาพที่ AI จัดอันดับไว้แล้วแต่ยังไม่ได้ใช้
 
 
+class NoMatch(RuntimeError):
+    """คลิปร้านลูกค้า: AI ดูแล้วไม่มีภาพไหนตรงกับสินค้า/ร้าน -> ให้ pipeline ใช้รูปสินค้าลูกค้าหรือการ์ดสินค้าแทน"""
+
+
 def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str] = (),
              theme: list[str] = (), context: str = "", log=print, art: bool = False) -> Path:
     cand_fn = candidates_art if art else candidates_real
@@ -212,7 +216,7 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
     queries = list(dict.fromkeys(q for q in queries if q.strip()))
 
     vision = bool((config.PIXABAY_API_KEY or config.PEXELS_API_KEY) and config.GEMINI_API_KEY and context)
-    fallback, last = None, None
+    fallback, last, rejected = None, None, False
     for qi, q in enumerate(queries):
         if config.PIXABAY_API_KEY or (not art and config.PEXELS_API_KEY):
             cands = cand_fn(q, min_sec, used, True) or cand_fn(q, min_sec, used, False)
@@ -233,14 +237,15 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
                     vision = False
                 elif not good:
                     _VCACHE[key] = []
+                    rejected = True
                     log(f"   👁️ AI ดูภาพแล้วไม่ตรงกับ '{q}' -> ค้นใหม่")
-                    if qi < 3:
+                    if qi < 3 or client:  # คลิปลูกค้า: ไม่ใช้ภาพที่ AI บอกว่าไม่ตรงเด็ดขาด
                         continue
                 else:
                     pick = cands[good[0]]
                     _VCACHE[key] = [cands[i] for i in good[1:]]
                     log(f"   👁️ AI เลือกภาพที่ {good[0] + 1}/{len(cands)} ({pick['tags'][:40]}) · สำรองอีก {len(good) - 1}")
-            elif key in _VCACHE and qi < 3:
+            elif key in _VCACHE and (qi < 3 or client):
                 continue  # ภาพชุดนี้ AI ดูแล้วว่าไม่ตรง / ใช้หมดแล้ว -> ลองคำค้นถัดไป
             used.add(pick["id"])
             try:
@@ -255,6 +260,8 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
                     return download(url, out)
                 except Exception as e:
                     last = e
+    if client and (rejected or not fallback):  # ไม่มีภาพที่ตรงร้านจริง -> ไม่ยัดภาพมั่วให้ลูกค้า
+        raise NoMatch(f"ไม่มีภาพที่ตรงกับร้าน: {keywords}")
     if fallback:
         used.add(fallback["id"])
         return download(fallback["url"], out)
