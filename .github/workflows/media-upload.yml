@@ -1,0 +1,19 @@
+name: media-upload (อัปไฟล์จาก branch ขึ้น release)
+on:
+  workflow_dispatch:
+    inputs:
+      branch: {required: true}
+      tag: {required: true, default: clips}
+permissions:
+  contents: write
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.branch }}"}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release upload "${{ inputs.tag }}" media/* --clobber
+          git push origin --delete "${{ inputs.branch }}" || true
