@@ -234,6 +234,8 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
                 from . import llm_gemini
                 good = llm_gemini.pick_image(context, q, [c["thumb"] for c in cands])
                 if good is None:  # ใช้ AI ดูภาพไม่ได้ (โควตา) -> ใช้ตัวที่ดีที่สุดตามแท็ก
+                    if client:  # คลิปลูกค้า: ภาพที่ AI ไม่ได้ตรวจ ห้ามใช้ -> ใช้รูปสินค้า/การ์ดสินค้าแทน
+                        raise NoMatch("AI ตรวจภาพไม่ได้ (โควตา)")
                     vision = False
                 elif not good:
                     _VCACHE[key] = []
@@ -247,6 +249,8 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
                     log(f"   👁️ AI เลือกภาพที่ {good[0] + 1}/{len(cands)} ({pick['tags'][:40]}) · สำรองอีก {len(good) - 1}")
             elif key in _VCACHE and (qi < 3 or client):
                 continue  # ภาพชุดนี้ AI ดูแล้วว่าไม่ตรง / ใช้หมดแล้ว -> ลองคำค้นถัดไป
+            elif client:
+                raise NoMatch("ตรวจภาพด้วย AI ไม่ได้")
             used.add(pick["id"])
             try:
                 return download(pick["url"], out)
@@ -260,7 +264,7 @@ def get_clip(keywords: str, min_sec: float, out: Path, used: set, alts: list[str
                     return download(url, out)
                 except Exception as e:
                     last = e
-    if client and (rejected or not fallback):  # ไม่มีภาพที่ตรงร้านจริง -> ไม่ยัดภาพมั่วให้ลูกค้า
+    if client:  # คลิปลูกค้า: ใช้เฉพาะภาพที่ AI ตรวจแล้วว่าตรงร้าน ไม่มี = ใช้รูปสินค้า/การ์ดสินค้าแทน (ไม่ยัดภาพมั่ว)
         raise NoMatch(f"ไม่มีภาพที่ตรงกับร้าน: {keywords}")
     if fallback:
         used.add(fallback["id"])

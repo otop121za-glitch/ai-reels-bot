@@ -129,8 +129,17 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             b = len(txt) if sp < 0 else sp
             chunks.append(txt[a:b].strip() or txt)
             acc += ln
+        pname = (re.search(r"สินค้า\s*[:：]\s*([^\n,(]{2,40})", os.getenv("BRIEF", "")) or [None, ""])[1].strip()
+        pkeys = [w for w in re.split(r"\s+", pname) if len(w) >= 2][:3]
         for j, ln in enumerate(lens):
             shot = work / f"shot{i}_{j}.mp4"
+            if prod and pkeys and any(k in chunks[j] for k in pkeys):  # กำลังพูดถึงสินค้า -> โชว์รูปสินค้าจริงของลูกค้าเสมอ
+                img = prod[(i + j) % len(prod)]
+                _log(job, f"🛍️ ฉาก {i + 1} ช็อต {j + 1}: พูดถึง '{pname}' -> ใช้รูปสินค้าของลูกค้า")
+                editor.art_shot(img, ln, (i + j) % 4, shot)
+                first = first or img
+                parts.append(shot)
+                continue
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
                 kw = kws[(j + attempt) % len(kws)]
                 art = config.VIDEO_STYLE in ("animation", "drama")
