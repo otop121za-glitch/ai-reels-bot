@@ -132,6 +132,16 @@ def art_shot(img: Path, dur: float, style: int, out: Path):
          "-filter_complex", fc, "-map", "[v]", *ENC, out])
 
 
+def card_shot(img: Path, dur: float, style: int, out: Path):
+    """การ์ดสินค้าเต็มจอ + ซูมเข้า/ออกช้าๆ (ไม่ย่อเป็นกรอบเล็ก ไม่แพนจนตัวหนังสือตกขอบ)"""
+    d = max(dur, 0.1)
+    z = f"1.0+0.06*t/{d}" if style % 2 == 0 else f"1.06-0.06*t/{d}"
+    fc = (f"[0:v]scale={W}:{H},scale=w='iw*({z})':h=-2:eval=frame,crop={W}:{H}:(iw-{W})/2:(ih-{H})/2,"
+          f"setsar=1,fps={FPS},format=yuv420p[v]")
+    run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", img, "-t", f"{dur:.3f}",
+         "-filter_complex", fc, "-map", "[v]", *ENC, out])
+
+
 def qa_issues(path: Path, black: bool = True) -> list[str]:
     """ตรวจภาพค้าง (>0.8 วิ) และภาพดำ"""
     vf = "freezedetect=n=0.002:d=0.8" + (",blackdetect=d=0.3:pix_th=0.06" if black else "")

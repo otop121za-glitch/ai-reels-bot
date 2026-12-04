@@ -152,7 +152,10 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                     # คลิปร้านลูกค้า: คลังภาพไม่มีภาพที่ตรงสินค้า -> ใช้รูปสินค้าของลูกค้า หรือการ์ดสินค้าแทนภาพมั่ว
                     img = prod[(i + j) % len(prod)] if prod else _product_card(work / f"card{i}_{j}.jpg", chunks[j])
                     _log(job, f"🛍️ ฉาก {i + 1} ช็อต {j + 1}: ไม่มีภาพในคลังที่ตรงสินค้า -> " + ("ใช้รูปสินค้าของลูกค้า" if prod else "ใช้การ์ดสินค้า"))
-                    editor.art_shot(img, ln, (i + j) % 4, shot)
+                    if prod:
+                        editor.art_shot(img, ln, (i + j) % 4, shot)
+                    else:
+                        editor.card_shot(img, ln, (i + j) % 2, shot)
                     if j == 0 and first is None:
                         first = img
                     break
@@ -284,47 +287,100 @@ def publish_existing(video_name: str, caption: str) -> dict:
     return facebook.publish_reel(path, caption)
 
 
+_CARD_N = [0]
+
+
 def _product_card(out: Path, said: str = "") -> Path:
-    """การ์ดสินค้า (ใช้แทนภาพจากคลังที่ไม่ตรงสินค้า): ชื่อสินค้า + ราคา จากรายละเอียดที่ลูกค้าพิมพ์"""
+    """การ์ดสินค้า (ใช้แทนภาพจากคลังที่ไม่ตรงสินค้า) สลับ 4 แบบ/4 สี ไม่ให้ซ้ำซาก:
+    ชื่อสินค้า+ราคา / โปรราคาใหญ่ / จุดเด่น / สั่งซื้อ-ติดต่อ — ข้อความทั้งหมดมาจากที่ลูกค้าพิมพ์"""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    k = _CARD_N[0]
+    _CARD_N[0] += 1
     brief = os.getenv("BRIEF", "")
     def field(*keys):
-        for k in keys:
-            m = re.search(k + r"\s*[:：]\s*([^\n]{1,60})", brief)
+        for kk in keys:
+            m = re.search(kk + r"\s*[:：]\s*([^\n]{1,80})", brief)
             if m:
                 return m.group(1).strip()
         return ""
-    name = field("สินค้า", "เมนู") or (said[:40] if said else "")
+    name = field("สินค้า", "เมนู") or (said[:40] if said else "สินค้าของร้าน")
     price = field("ราคา/โปร", "ราคา", "โปร")
-    shop = field("ร้าน") or (re.match(r"ร้าน([^:\n]{1,30})", brief.strip()) or [None, ""])[1]
+    shop = field("ร้าน") or ((re.match(r"ร้าน([^:\n·]{1,30})", brief.strip()) or [None, ""])[1] or "").strip()
+    point = field("จุดเด่น", "จุดขาย", "รายละเอียด")
+    contact = field("สั่งซื้อ/ที่ตั้ง", "ติดต่อ", "LINE", "ไลน์", "โทร", "สั่งซื้อ")
+    if not contact:
+        m = re.search(r"((?:LINE|ไลน์|Line)\s*[:@]?\s*@?[\w.\-]+|0\d{1,2}[- ]?\d{3}[- ]?\d{3,4})", brief)
+        contact = m.group(1) if m else ""
+    pals = [((16, 18, 26), (255, 212, 0), (255, 255, 255)), ((60, 14, 22), (255, 120, 90), (255, 240, 230)),
+            ((10, 40, 36), (80, 230, 170), (235, 255, 248)), ((22, 20, 60), (170, 140, 255), (245, 242, 255))]
+    bg, acc, ink = pals[k % 4]
     W, H = 1080, 1920
-    im = Image.new("RGB", (W, H), (16, 18, 26))
+    im = Image.new("RGB", (W, H), bg)
     g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(g).ellipse((W * .5 - 620, H * .42 - 620, W * .5 + 620, H * .42 + 620), fill=(255, 212, 0, 70))
-    im.paste(g.filter(ImageFilter.GaussianBlur(220)), (0, 0), g.filter(ImageFilter.GaussianBlur(220)))
+    gd = ImageDraw.Draw(g)
+    cx, cy = [(.5, .40), (.25, .30), (.78, .36), (.5, .28)][k % 4]
+    gd.ellipse((W * cx - 600, H * cy - 600, W * cx + 600, H * cy + 600), fill=acc + (80,))
+    for t in range(6):  # จุดแสงตกแต่ง
+        x, y = (k * 197 + t * 331) % W, (k * 113 + t * 271) % int(H * .55) + 120
+        gd.ellipse((x - 18, y - 18, x + 18, y + 18), fill=acc + (110,))
+    g = g.filter(ImageFilter.GaussianBlur(160 if k % 2 == 0 else 120))
+    im.paste(g, (0, 0), g)
     d = ImageDraw.Draw(im)
     fb = config.BASE_DIR / "web/fonts/Kanit-Bold.ttf"
     F = lambda n: ImageFont.truetype(str(fb), n)
-    y = int(H * .30)
-    if shop:
-        d.text((W / 2, y), shop[:30], font=F(54), fill=(201, 205, 216), anchor="mm")
-        y += 110
-    words, lines, cur = (name or "สินค้าของร้าน").split(" "), [], ""
-    for w in words:
-        t = (cur + " " + w).strip()
-        if cur and d.textlength(t, font=F(110)) > W * .86:
-            lines.append(cur)
-            cur = w
-        else:
-            cur = t
-    lines.append(cur)
-    for ln in lines[:3]:
-        d.text((W / 2, y), ln, font=F(110), fill=(255, 255, 255), anchor="mm")
-        y += 140
-    if price:
-        y += 40
-        tw = d.textlength(price[:30], font=F(72))
-        d.rounded_rectangle((W / 2 - tw / 2 - 50, y - 64, W / 2 + tw / 2 + 50, y + 64), 64, fill=(255, 212, 0))
-        d.text((W / 2, y), price[:30], font=F(72), fill=(16, 18, 26), anchor="mm")
+    def wrap(text, size, maxw=W * .84):
+        words, lines, cur = text.split(" "), [], ""
+        for w in words:
+            t = (cur + " " + w).strip()
+            if cur and d.textlength(t, font=F(size)) > maxw:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = t
+        lines.append(cur)
+        return lines[:3]
+    def block(text, size, y, fill, gap=1.25):
+        for ln in wrap(text, size):
+            while d.textlength(ln, font=F(size)) > W * .9 and size > 40:
+                size -= 6
+            d.text((W / 2, y), ln, font=F(size), fill=fill, anchor="mm")
+            y += int(size * gap)
+        return y
+    def pill(text, size, y, fill, tc):
+        text = text[:34]
+        tw = d.textlength(text, font=F(size))
+        d.rounded_rectangle((W / 2 - tw / 2 - 48, y - size * .9, W / 2 + tw / 2 + 48, y + size * .9), int(size * .9), fill=fill)
+        d.text((W / 2, y), text, font=F(size), fill=tc, anchor="mm")
+        return y + int(size * 2.2)
+    kind = k % 4
+    if kind == 2 and not point:
+        kind = 0
+    if kind == 3 and not contact:
+        kind = 1 if price else 0
+    if kind == 1 and not price:
+        kind = 0
+    y = int(H * .22)
+    d.rounded_rectangle((W / 2 - 60, y - 70, W / 2 + 60, y - 60), 5, fill=acc)
+    if kind == 0:  # ชื่อสินค้า + ราคา
+        if shop:
+            y = block(shop[:30], 54, y + 10, tuple(int(c * .8) for c in ink))
+        y = block(name, 112, y + 40, ink, 1.2)
+        if price:
+            pill(price, 70, y + 70, acc, bg)
+    elif kind == 1:  # โปร/ราคา ตัวใหญ่
+        y = block("โปรพิเศษ", 64, y + 10, acc)
+        parts = [p.strip() for p in re.split(r"[·,|/]", price) if p.strip()][:3]
+        for p_ in parts:
+            y = pill(p_, 86, y + 70, acc if p_ is parts[0] else ink, bg) - 40
+        block(name[:40], 56, y + 90, ink)
+    elif kind == 2:  # จุดเด่น
+        y = block("จุดเด่น", 64, y + 10, acc)
+        y = block(point, 92, y + 50, ink, 1.25)
+        block(name[:40], 52, y + 60, tuple(int(c * .75) for c in ink))
+    else:  # สั่งซื้อ / ติดต่อ
+        y = block("สั่งซื้อได้เลย", 104, y + 20, ink)
+        y = pill(contact, 74, y + 70, acc, bg)
+        if shop:
+            block(shop[:30], 54, y + 10, tuple(int(c * .8) for c in ink))
     im.save(out, quality=92)
     return out
