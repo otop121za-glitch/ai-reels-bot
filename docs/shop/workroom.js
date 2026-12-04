@@ -153,27 +153,39 @@
   const FLD = ['name', 'hl', 'ct'];
   const shop = () => { let S = {}; try { S = JSON.parse(ls.get('ss_shop') || '{}') } catch (e) { }
     if (!Array.isArray(S.items)) S.items = S.prod ? [{ p: S.prod, price: S.price || '' }] : [];  // ข้อมูลรุ่นเก่า (สินค้าเดียว)
-    S.items = S.items.filter(x => x && x.p); return S };
+    S.items = S.items.filter(x => x && x.p); let ch = false; S.items.forEach(x => { if (!x.id) { x.id = 'i' + Math.random().toString(36).slice(2, 9); ch = true } }); if (ch) ls.set('ss_shop', JSON.stringify(S)); return S };
   const ANG = ['แนะนำ{p} สินค้าขายดีของร้าน บอกจุดเด่นให้ชัดใน 3 วินาทีแรก', '3 เหตุผลที่ลูกค้ากลับมาซื้อ{p}ซ้ำ', 'เบื้องหลังกว่าจะเป็น{p} ใส่ใจทุกขั้นตอน',
     'รีวิวแบบจริงใจ {p} คุ้มไหมกับราคานี้', 'โปรวันนี้ห้ามพลาด {p} สั่งเลยก่อนหมด', 'วิธีใช้หรือกิน{p}ให้ได้ประโยชน์ที่สุด', 'ลูกค้าถามบ่อย 3 ข้อเกี่ยวกับ{p}',
     'ซื้อ{p}เป็นของฝากหรือของขวัญ ทำไมถึงเหมาะ', 'เทียบก่อนและหลังใช้{p}', 'เรื่องเล่าของร้าน ทำไมเราตั้งใจทำ{p}'];
   const doy = () => Math.floor((Date.now() + 7 * 3600e3) / 864e5);
   const escH = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const itemRow = (x = {}) => `<div class="spi"><input class="sp_p" maxlength="60" placeholder="ชื่อสินค้า เช่น ขนมเปี๊ยะไส้ทะลัก" value="${escH(x.p)}" aria-label="ชื่อสินค้า"><input class="sp_r" maxlength="50" placeholder="ราคา / โปร" value="${escH(x.price)}" aria-label="ราคาหรือโปร"><button type="button" class="sp_x" aria-label="ลบสินค้านี้">×</button></div>`;
+  const newId = () => Math.random().toString(36).slice(2, 10);
+  const itemRow = (x = {}) => { const id = x.id || newId(); return `<div class="spi" data-id="${id}"><input class="sp_p" maxlength="60" placeholder="ชื่อสินค้า เช่น ขนมเปี๊ยะไส้ทะลัก" value="${escH(x.p)}" aria-label="ชื่อสินค้า"><input class="sp_r" maxlength="50" placeholder="ราคา / โปร" value="${escH(x.price)}" aria-label="ราคาหรือโปร"><button type="button" class="sp_c" data-n="0" aria-label="แนบรูปสินค้านี้">📷</button><button type="button" class="sp_x" aria-label="ลบสินค้านี้">×</button></div>` };
+  /* คลังรูปสินค้า: เก็บรูปของแต่ละสินค้าไว้ในเครื่อง (IndexedDB) แนบครั้งเดียวใช้ได้ทุกครั้ง */
+  const DB = (() => { let p; const op = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('ss_shop', 1); r.onupgradeneeded = () => r.result.createObjectStore('pics'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }));
+    const tx = async (m, f) => { const db = await op(); return new Promise((ok, no) => { const t = db.transaction('pics', m), st = t.objectStore('pics'), q = f(st); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error) }) };
+    return { get: id => tx('readonly', s => s.get(id)).then(x => x || []).catch(() => []), put: (id, v) => tx('readwrite', s => s.put(v, id)).catch(() => {}), del: id => tx('readwrite', s => s.delete(id)).catch(() => {}) } })();
+  const shrinkPic = async f => { const im = await createImageBitmap(f), k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return await new Promise(r => c.toBlob(r, 'image/jpeg', .82)) };
+  const camLabel = async row => { const b = row.querySelector('.sp_c'), n = (await DB.get(row.dataset.id)).length; b.dataset.n = n; b.textContent = n ? `📷 ${n}` : '📷'; b.setAttribute('aria-label', n ? `รูปสินค้านี้ ${n} รูป แตะเพื่อเปลี่ยน` : 'แนบรูปสินค้านี้') };
+  let camRow = null;
   function paint() {
     const S = shop(), ok = S.name && S.items.length, b = $('onetap');
     FLD.forEach(k => { const el = $('sp_' + k); if (el && document.activeElement !== el) el.value = S[k] || '' });
-    const box = $('sp_items'); if (box && !box.contains(document.activeElement)) box.innerHTML = (S.items.length ? S.items : [{}]).map(itemRow).join('');
+    const box = $('sp_items'); if (box && !box.contains(document.activeElement)) { box.innerHTML = (S.items.length ? S.items : [{}]).map(itemRow).join(''); box.querySelectorAll('.spi').forEach(camLabel) }
     if (b) { b.disabled = !ok; $('onesub').textContent = ok ? `แตะแล้วเลือกสินค้า (${S.items.length} รายการ)` : 'กรอกชื่อร้านและสินค้าก่อน (แตะ ✏️ ข้อมูลร้าน)' }
     $('shopsum').textContent = ok ? `🏪 ${S.name} · สินค้า ${S.items.length} รายการ` : 'กรอกข้อมูลร้านครั้งเดียว ครั้งต่อไปกดปุ่มเดียว หุ่นยนต์คิดมุมใหม่ให้ทุกวัน';
     if (!ok && $('shopf').hidden && !ls.get('ss_shop_seen')) { $('shopf').hidden = false; $('shopedit').setAttribute('aria-expanded', 'true') }
   }
   $('spadd').onclick = () => { const box = $('sp_items'); if (box.children.length >= 20) return; box.insertAdjacentHTML('beforeend', itemRow()); box.lastElementChild.querySelector('input').focus() };
-  $('sp_items').addEventListener('click', e => { const x = e.target.closest('.sp_x'); if (!x) return; const box = $('sp_items'); x.parentElement.remove(); if (!box.children.length) box.insertAdjacentHTML('beforeend', itemRow()) });
+  $('sp_items').addEventListener('click', e => { const c = e.target.closest('.sp_c'); if (!c) return; camRow = c.closest('.spi'); $('sp_file').click() });
+  $('sp_file').addEventListener('change', async e => { const fs = [...e.target.files].slice(0, 10); e.target.value = ''; if (!fs.length || !camRow) return; const b = camRow.querySelector('.sp_c'); b.textContent = '⏳';
+    const bl = (await Promise.all(fs.map(f => shrinkPic(f).catch(() => null)))).filter(Boolean); await DB.put(camRow.dataset.id, bl); camLabel(camRow);
+    $('shopsum').textContent = `📷 เก็บรูป ${bl.length} รูปไว้กับ "${camRow.querySelector('.sp_p').value || 'สินค้านี้'}" แล้ว · อย่าลืมกดบันทึกข้อมูลร้าน` });
+  $('sp_items').addEventListener('click', e => { const x = e.target.closest('.sp_x'); if (!x) return; const box = $('sp_items'); DB.del(x.parentElement.dataset.id); x.parentElement.remove(); if (!box.children.length) box.insertAdjacentHTML('beforeend', itemRow()) });
   $('shopedit').onclick = () => { const f = $('shopf'), o = f.hidden; f.hidden = !o; $('shopedit').setAttribute('aria-expanded', o); $('onelist').hidden = true; if (o) $('sp_name').focus() };
   $('spsave').onclick = () => {
     const S = {}; FLD.forEach(k => { S[k] = ($('sp_' + k).value || '').trim() });
-    S.items = [...document.querySelectorAll('#sp_items .spi')].map(r => ({ p: r.querySelector('.sp_p').value.trim(), price: r.querySelector('.sp_r').value.trim() })).filter(x => x.p).slice(0, 20);
+    S.items = [...document.querySelectorAll('#sp_items .spi')].map(r => ({ id: r.dataset.id, p: r.querySelector('.sp_p').value.trim(), price: r.querySelector('.sp_r').value.trim() })).filter(x => x.p).slice(0, 20);
     ls.set('ss_shop', JSON.stringify(S)); ls.set('ss_shop_seen', '1');
     const bn = $('bname'); if (bn && !bn.value.trim() && S.name) { bn.value = (S.name + (S.ct ? ' · ' + S.ct : '')).slice(0, 60); bn.dispatchEvent(new Event('input', { bubbles: true })) }
     if (!S.name || !S.items.length) { $('shopsum').textContent = '⚠️ ใส่อย่างน้อย ชื่อร้าน และสินค้า 1 รายการ'; return }
@@ -186,14 +198,20 @@
     let st = 'promo'; try { const k = ls.get('ss_biz'), I = window.SS_IDEAS || []; const x = I.find(y => y.k === k); if (x && x.s) st = x.s } catch (e) { }
     setStyle(st); TB.dispatchEvent(new Event('input', { bubbles: true })); $('onelist').hidden = true;
     F.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (F.requestSubmit) F.requestSubmit(); // เปิดหน้าต่างตรวจก่อนส่ง
+    (async () => {  // ใส่รูปจากคลังรูปสินค้าให้เอง
+      try { if (window.PIMG) { const ids = (all ? S.items : [it]).map(x => x.id).filter(Boolean), per = all ? Math.max(1, Math.floor(10 / Math.max(1, ids.length))) : 10;
+        const pics = (await Promise.all(ids.map(id => DB.get(id)))).flatMap(a => a.slice(0, per)).slice(0, 10);
+        if (pics.length) { PIMG.clear(); PIMG.add(pics) } } } catch (e) { }
+      if (F.requestSubmit) F.requestSubmit(); // เปิดหน้าต่างตรวจก่อนส่ง
+    })();
   }
   $('onetap').onclick = () => {
     const S = shop(); if (!S.name || !S.items.length) return; const L = $('onelist');
     if (!L.hidden) { L.hidden = true; return }
-    $('oneitems').innerHTML = S.items.map((x, i) => `<button type="button" data-i="${i}">🛍️ ${escH(x.p)}${x.price ? `<small>${escH(x.price)}</small>` : ''}</button>`).join('')
+    $('oneitems').innerHTML = S.items.map((x, i) => `<button type="button" data-i="${i}">🛍️ ${escH(x.p)}<small>${x.price ? escH(x.price) + ' · ' : ''}<span data-pc="${escH(x.id || '')}"></span></small></button>`).join('')
       + (S.items.length > 1 ? '<button type="button" class="all" data-i="all">🏪 แนะนำทั้งร้าน (รวมทุกสินค้า)</button>' : '');
     L.hidden = false; L.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    L.querySelectorAll('[data-pc]').forEach(async el => { const n = el.dataset.pc ? (await DB.get(el.dataset.pc)).length : 0; el.textContent = n ? `📷 ${n} รูป` : '📷 ยังไม่มีรูป' });
   };
   $('oneitems').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const S = shop(); make(S, b.dataset.i === 'all' ? null : S.items[+b.dataset.i]) };
   paint();
