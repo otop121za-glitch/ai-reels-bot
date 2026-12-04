@@ -1,0 +1,22 @@
+{
+ "id": "SS261204-CWKP",
+ "customer": "ทดสอบภาพตรงสินค้า",
+ "created": 1796346487.8608198,
+ "price": 0.0,
+ "deposit": 0.0,
+ "paid": false,
+ "revisions": 2,
+ "clips": [
+  {
+   "n": 1,
+   "title": "เปี๊ยะไส้ทะลัก ป้าแดง",
+   "duration": 48.5,
+   "time": 1796347190.9854043,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261204-CWKP-1-9f67abb5.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261204-CWKP-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261204-CWKP-1-9f67abb5.mp4",
+   "caption": "ขนมเปี๊ยะไส้ทะลัก ร้านป้าแดง อบสดทุกเช้า ไส้แน่น หวานน้อย ราคาคุ้มค่า สั่งซื้อทางไลน์แอดพะแดง\n\n#ขนมเปี๊ยะไส้ทะลัก #ร้านป้าแดง #ขนมเปี๊ยะสูตรหวานน้อย #รีวิวขนมอร่อย #ร้านดังในตำนาน"
+  }
+ ]
+}
