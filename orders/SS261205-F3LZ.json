@@ -1,0 +1,22 @@
+{
+ "id": "SS261205-F3LZ",
+ "customer": "บ้านกาแฟดอย",
+ "created": 1796451610.7133613,
+ "price": 0.0,
+ "deposit": 0.0,
+ "paid": false,
+ "revisions": 2,
+ "clips": [
+  {
+   "n": 1,
+   "title": "กาแฟเย็นสูตรเข้ม ขายดี",
+   "duration": 53.0,
+   "time": 1796451969.9634893,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261205-F3LZ-1-634cf168.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261205-F3LZ-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261205-F3LZ-1-634cf168.mp4",
+   "caption": "กาแฟเย็นสูตรเข้มข้น เมนูขายดีอันดับ 1 ที่บ้านกาแฟดอย คัดสรรเมล็ดอาราบิก้าแท้ ชงสดใหม่ทุกแก้ว ใครสายเข้มต้องลองครับ\n\n#บ้านกาแฟดอย #กาแฟเย็น #คอกาแฟ #รีวิวคาเฟ่ #กาแฟคั่วเข้ม"
+  }
+ ]
+}
