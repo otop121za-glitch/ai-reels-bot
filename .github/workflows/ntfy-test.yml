@@ -1,0 +1,12 @@
+name: ntfy upload test
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          T=sst-$RANDOM$RANDOM
+          echo small: $(curl -s -o /dev/null -w "%{http_code}" -d '{"topic":"'$T'","message":"hi","priority":1}' https://ntfy.sh)
+          for s in 2000 1000000 3000000 5000000; do head -c $s /dev/urandom | base64 -w0 | head -c $s > f.txt
+            r=$(curl -s -w " HTTP%{http_code}" -X PUT -H "Filename: r.txt" -H "Priority: 1" --data-binary @f.txt https://ntfy.sh/$T); echo "$s => ${r: -60}"; done
