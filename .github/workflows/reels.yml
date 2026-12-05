@@ -74,6 +74,18 @@ jobs:
           if want == "all" and os.environ.get("CRON"):
               import urllib.request
               busy = 0
+              # คลิปลูกค้าจริงทำใน portal-poll: ถ้ารันนานเกิน 4 นาที = กำลังทำคลิปให้ลูกค้า
+              try:
+                  import datetime as _dt
+                  rq = urllib.request.Request(f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/portal-poll.yml/runs?status=in_progress&per_page=5",
+                                              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+                  now = _dt.datetime.now(_dt.timezone.utc)
+                  for r in json.load(urllib.request.urlopen(rq, timeout=20)).get("workflow_runs", []):
+                      st0 = _dt.datetime.fromisoformat((r.get("run_started_at") or r["created_at"]).replace("Z", "+00:00"))
+                      if (now - st0).total_seconds() > 240:
+                          busy += 1
+              except Exception:
+                  pass
               for st in ("queued", "in_progress"):
                   try:
                       rq = urllib.request.Request(f"https://api.github.com/repos/{os.environ['REPO']}/actions/workflows/client-clip.yml/runs?status={st}&per_page=5",
