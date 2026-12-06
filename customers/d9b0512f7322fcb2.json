@@ -13,7 +13,18 @@
  "gift": true,
  "revoked": false,
  "referrals": [],
- "clips": [],
+ "clips": [
+  {
+   "n": 1,
+   "title": "จบปัญหาน้ำฝนหน้าบ้าน ด้วยรางวี 1 เมตร",
+   "duration": 49.3,
+   "time": 1796564570.8007112,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/d9b0512f7322fcb2-1-44b0918d.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/d9b0512f7322fcb2-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/d9b0512f7322fcb2-1-44b0918d.mp4"
+  }
+ ],
  "queue": [
   {
    "rid": "1BU7m0T96hLv",
@@ -22,7 +33,8 @@
    "voice": "",
    "vs": "footage",
    "time": 1796564352.059573,
-   "status": "working"
+   "status": "done",
+   "clip": 1
   }
  ],
  "topups": [
@@ -37,15 +49,15 @@
   }
  ],
  "enc": {
-  "iv": "iqoN7QKdH0rWPK9G",
-  "d": "W+IjNzmjXe4Fd0nlkaru2wEcD5Vowu4yAWC+xYbKDVuqW2duVnM6PBYLoLFtJr26sXtfNQq8monUP5yF6wMYipKFhaenx/EaNCnq6GdZEAZ3HbEbPzeysnYJ2EwYfWSrUtBvOEU6hDANcrM1vdJPl+cBHDozLwd3AEodTwoRaEYvcAvuDdx4E2MUoK8VWgSQkGAJLIg3KzO4ucIr57x8lhSSTb8J6FYRooohjP7L9p9Ji3gqtxIXy/BTeccx46M/1bix3zoVICW69OUs26xbQc28QMZMa4a833+UjiJl0kURUefFB58jJvgiHPaA74PwESKDRTA6BLPT+ccV/o+rcbch+NnpbIBxlFHo1dduTgUqYepx2Lw+RzgUtTlmLakE41kFGRwFBGZzckZJW+ei9ha9nuwT7DpQ8jY5FXfUqIfizWWSyqxxJGrPyU8bv0H6ZorXNaNLW5xWsz28fUdhh9y/sBsk8+gPbqPqP3jJcroT+iFu2eKp+yeNXSTUyd6JC01dN24g2qUvQe6zw+5AbMxHt1IMhctCNw9n3w7rxHQDPhkKbjdUlgdTn3royMEpBgtGuhnzpKx/aM4P91xVEcvSrLizDln+rQGY6lGed0hGW6+SGquvl8OJXaVZ7DCnfu3JPBvPUPHqNuflI4y6vyRhX3BGTXGGq46hjPfyO/lrAuNVPilGM5doMZ7p+G9wV7aX6PQGfw6XYoG7BYw/WqkO20hRL9XR9R6X4QsGtMBh8WZ/BrS2cSutdmS7It6dstj5SA/BYhkcbXojVMNzbhMmRd2tf8phKU11crZ3Kd57mrpBgrnwNcVtvNKB5RCt05iKxzq1c55+HmQGF6EBM/kq/nrbsdyQ+XTfAPF/iCn9lX42bM5Hks3ZKQtbtK5UTbPMKjyNbTYqm490VkfPsE792/OxaWvLCP8tZk9koMNZoOvHZxM0pinFTf70bRmBeJBWuXrLEuk3YRBQSRL7Y6vVbzG8Y4ZTXmmJBSgX00PVST2n9XGcBxqgghtHaJHHACxpRnA9bAkjaJrQJg8lYlTF424MKMFlkPH6DyFN7aGA/NFA19yuIcFyWgjNXTwnr6nR0UKokI+dZeFdtlALDvKI2Bega236DFJV0iaZ4r/7TEIbwBSTHZgK3/Ao4PljZrdkIHSEEnETR2ZAwH+0ut5ZpORqGpfY3u3R7SsDKPFOfTfL7Fog6cF4kThSifZHSrBMkv6gPRLN9GiGZSxB64vlpibHHaDGZLFxVLnt2CvDlug7s4pEtyK4Fh+96+vzYQD6l451lWmsndM6oS+s75SC3YiFDFffjzdM64f5qTJQESEOHJcwjSDijcqwxEu4DFJrt4zyH39zmFS5gXhKE2k1NpRV13hkCfRnrt3YCxZRWqWCQWbQKNFubO3Y11f51q2jqUXEfx7pVSJr6XBBWwOoUxKmYDkdLMYFhFom"
+  "iv": "Uo58YLYWYkjHFKCg",
+  "d": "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"
  },
  "ko": {
-  "iv": "xnNM4HDu/sFn9qYM",
-  "d": "6FrPmr8hmGyYxgknuRv8w6fWEconLh6ZyL0BZ3d5izCv8hcUpQRKqqZrik6tj5zd"
+  "iv": "TnIDYeiK9wBT9SXC",
+  "d": "TNsIt5wxwKcpoLT/P4U8mp3o1hBmz4tKKNH3KdRDPqaLiLpd4ZDNW4edlUlwkByo"
  },
  "kc": {
-  "iv": "4BOMAP0bfRyrOQ/g",
-  "d": "7ru0ItHN0iLW+sjavTB9WDTmpOuc+ZGmboCHTb2K0/OMMyD3bDzrnEMtqlWo+B2F"
+  "iv": "EXymDhRQSKUNz9Ty",
+  "d": "G6S9yNAJVzZ/5zGZDb0NaAVZgFMVk9IL7G1poQ59qW7d5rJbaSYLZDmxFPQlJBFM"
  }
 }
