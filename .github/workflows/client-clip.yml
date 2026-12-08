@@ -85,7 +85,7 @@ jobs:
           CLIENT_IMAGES: ${{ inputs.images }}
           CLIENT_IMAGES_MODE: ${{ inputs.images && 'steps' || '' }}
           BRAND_LOGO: ${{ inputs.own && 'docs/brand/sara.png' || '' }}
-          BRAND_NAME: ${{ inputs.own && 'สมองสะดุ้ง AI Studio · เริ่ม 19 บาท' || '' }}
+          BRAND_NAME: ${{ inputs.own && 'สมองสะดุ้ง AI Studio · เริ่ม 19 บาท · samongsadung.pages.dev' || '' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELSAPIKEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
