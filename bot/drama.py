@@ -36,6 +36,14 @@ def normalize_cast(cast) -> list[dict]:
     if len(out) < 2:
         out = [{"id": "a", "name": "บอตบอต", "gender": "male", "palette": "white", "accessory": "none"},
                {"id": "b", "name": "หนูนิด", "gender": "female", "palette": "pink", "accessory": "bow"}]
+    if config.horror():  # เรื่องผี: บังคับนักแสดงเป็นผีน้อย/นกฮูก/แมวดำ/จิ้งจอก (AI มักลืมทำตาม)
+        spooky = [a for a in ("ghost", "owl", "blackcat", "fox") if a in ANIMALS]
+        have = [str(c.get("src_key", "")).split(":")[1] for c in out if str(c.get("src_key", "")).count(":")]
+        free = [a for a in spooky if a not in have] or spooky
+        for c in out:
+            if str(c.get("src_key", "")).split(":")[1:2] and c["src_key"].split(":")[1] in spooky:
+                continue
+            c["src_key"], c["accessory"] = f"a:{free.pop(0) if free else spooky[0]}", "none"
     # ชื่อตัวละครที่ลูกค้าตั้งเอง (CAST_NAMES="ป้าแดง,น้องมะลิ") แทนชื่อที่ AI ตั้ง
     import os
     for c, nm in zip(out, [x.strip()[:14] for x in os.getenv("CAST_NAMES", "").split(",") if x.strip()]):
