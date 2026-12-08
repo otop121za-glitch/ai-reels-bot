@@ -318,7 +318,7 @@ def render(events: list[dict], total: float, out: Path) -> Path | None:
             elif ty == "menu":
                 slide = _ease(k / 0.4)
                 x = -W * 0.5 + (W * 0.5 + W * 0.5) * slide
-                y = H * 0.24 + e["ph"] / 2
+                y = H * 0.115 + e["ph"] / 2
                 put(fr, e["panel"], x, y, fade)
                 top = y - e["ph"] / 2 + 100
                 for j, r in enumerate(e["rows"]):

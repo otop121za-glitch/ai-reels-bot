@@ -436,7 +436,7 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
     elif mt:
         mi = add_input(mt)
         if os.getenv("CLIENT_ORDER"):  # คลิปขายของ: พรีเซนเตอร์ตัวเล็กมุมขวาล่าง ไม่บังสินค้า
-            chain.append(f"[{mi}:v]format=rgba,scale=400:-1[mz];{last}[mz]overlay=x=W-w+20:y=H-h-40:format=auto:eof_action=pass,{tail}")
+            chain.append(f"[{mi}:v]format=rgba,scale=520:-1[mz];{last}[mz]overlay=x=W-w+20:y=H-h-40:format=auto:eof_action=pass,{tail}")
         else:
             chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=-40:y=H-h-130:format=auto:eof_action=pass,{tail}")
     else:
