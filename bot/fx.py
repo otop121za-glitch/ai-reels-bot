@@ -374,7 +374,7 @@ def render(events: list[dict], total: float, out: Path) -> Path | None:
 
 
 def track(timeline: list[dict], total: float, work: Path) -> Path | None:
-    if not os.getenv("CLIENT_ORDER") or os.getenv("FX_ANIM", "1") == "0":
+    if not os.getenv("CLIENT_ORDER") or os.getenv("CLIENT_LONG") or config.horror() or os.getenv("FX_ANIM", "1") == "0":
         return None
     ev = plan(timeline, total, os.getenv("BRIEF", ""))
     global LAST_EVENTS

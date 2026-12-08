@@ -59,3 +59,16 @@ VIDEO_STYLE = os.getenv("VIDEO_STYLE", "drama").strip().lower()  # animation = �
 
 # ปิดการโพสต์ Facebook ได้ (ตั้ง Variable FB_ENABLED=true เมื่อมีบัญชี/เพจใช้งานได้อีกครั้ง)
 FB_ENABLED = os.getenv("FB_ENABLED", "true").lower() != "false"
+
+
+HORROR_WORDS = ("ผี", "หลอน", "ลี้ลับ", "สยอง", "ขนลุก", "อาถรรพ์", "horror", "ghost")
+
+
+def horror() -> bool:
+    """โหมดเรื่องผี/ลี้ลับ: ช่องลี้ลับสะดุ้ง หรือหัวข้อ/งานลูกค้าที่เป็นเรื่องผี (อ่านค่าใหม่ทุกครั้ง เพราะ portal ทำหลายงานต่อกัน)"""
+    if os.getenv("HORROR") in ("0", "1"):
+        return os.getenv("HORROR") == "1"
+    if os.getenv("PAGE_KEY", "") == "leelab" and not os.getenv("CLIENT_ORDER"):
+        return True
+    txt = " ".join(os.getenv(k, "") for k in ("BRIEF", "TOPIC", "NICHE", "CLIENT_STYLE"))
+    return any(w in txt for w in HORROR_WORDS)

@@ -449,6 +449,7 @@ for m in msgs:
            # สไตล์ขายของ -> คลิปโฆษณาสั้น 25-35 วิ · สไตล์เล่าเรื่อง/สาระ -> ยาวแบบเดิม
            **({} if style in ("review", "promo", "minimal", "mirror", "basket", "reno") else {"CLIENT_LONG": "1"}),
            **({"VIDEO_STYLE": "footage", "CHARACTER": chx or "none"} if q.get("vs") == "footage" else {}),
+           "HORROR": "1" if style == "mystery" else "0",  # เรื่องลึกลับ: โทนหนังผี เสียงลม ภาพมืดขยับได้
            **({"CLIENT_IMAGES_MODE": sty["imgmode"]} if imgs and sty.get("imgmode") else {}),
            # โควตาฟรี: ใช้ AI รุ่น Lite เป็นหลัก (โควตาต่อวันมากกว่าหลายเท่า) + จำกัดการดูภาพ · เปิดจ่ายเงินแล้วตั้ง CLIENT_MODEL=- เพื่อกลับไปรุ่นเต็ม
            **({} if os.getenv("CLIENT_MODEL") == "-" else {"GEMINI_MODEL": os.getenv("CLIENT_MODEL") or "gemini-3.5-flash-lite",

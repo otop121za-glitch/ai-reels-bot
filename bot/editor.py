@@ -373,7 +373,7 @@ def _karaoke(p: str, d: float, hl=()) -> str:
         words = re.findall(r"\S+\s*|\s+", p) or [p]
     total = sum(len(w) for w in words) or 1
     lead = 0.12  # เริ่มเปลี่ยนสีหลังซับเด้งขึ้นเล็กน้อย
-    out = [r"{\1c&H00E6FF&\2c&HFFFFFF&}" + r"{\k" + str(int(lead * 100)) + "}"]
+    out = [(r"{\1c&H3C3CE6&\2c&HF0F0F0&}" if HORROR else r"{\1c&H00E6FF&\2c&HFFFFFF&}") + r"{\k" + str(int(lead * 100)) + "}"]
     span = max(0.1, d - lead - 0.05)
     for w in words:
         cs = max(1, int(round(span * len(w) / total * 100)))
@@ -390,6 +390,7 @@ def _esc(s: str) -> str:
     return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+HORROR = False  # โหมดเรื่องผี: โทนมืด อมเขียวฟ้า เม็ดฟิล์ม ซับจางเข้า สีแดง เสียงลม
 FX_TRACK: Path | None = None
 SHAKES: list = []  # เวลาที่ภาพสั่น (คำแรง เช่น เผ็ด! หม่าล่า!)  # แอนิเมชันประกอบ (bot/fx.py) ซ้อนก่อนซับ
 DRAMA: dict | None = None  # ตั้งโดย pipeline เมื่อเป็นละคร: {"cast", "spans", "lines"}
@@ -440,7 +441,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             hit = any(h in txt for h in hl)
             if hit and (not ding_times or t - ding_times[-1] > 2.5) and t > 1.5:
                 ding_times.append(t)
-            pop = r"{\fscx82\fscy82\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}"
+            pop = (r"{\fad(220,140)\blur1.2\3c&H101010&}" if HORROR else
+                   r"{\fscx82\fscy82\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}")
             ev.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d - 0.02)},Sub,,0,0,0,,{pop}{_karaoke(p, d, hl)}")
             t += d
     # ละคร: ป้ายชื่อเหนือหัวคนที่กำลังพูด (สีตามตัวละคร)
@@ -482,7 +484,7 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         lbl = f"[x{k}]"
         chain.append(f"{last}[{k}:v]xfade=transition={tr}:duration={T}:offset={starts[k]:.3f}{lbl}")
         last = lbl
-    if os.getenv("CLIENT_ORDER") and os.getenv("BEAT_PULSE", "1") != "0":
+    if os.getenv("CLIENT_ORDER") and not HORROR and os.getenv("BEAT_PULSE", "1") != "0":
         # ซูมกระแทกทุกครั้งที่เปลี่ยนฉาก + ภาพสั่นตอนพูดคำแรง (แบบคลิป TikTok)
         zp = "+".join(f"0.06*between(t,{a:.2f},{a + 0.28:.2f})*(1-(t-{a:.2f})/0.28)" for a in starts[1:][:20]) or "0"
         sh = "+".join(f"between(t,{b:.2f},{b + 0.4:.2f})*(1-(t-{b:.2f})/0.4)" for b in SHAKES[:6]) or "0"
@@ -496,6 +498,10 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
     sub = ass.resolve().as_posix().replace(":", r"\:")
     grade = ("eq=contrast=1.05:saturation=1.08,colorbalance=rm=0.03:gm=0.01:bm=-0.03,"  # โทนอุ่นแบบโฆษณา ทุกฉากเป็นชุดเดียวกัน
              "vignette=PI/5.5,noise=alls=4:allf=t,")
+    if HORROR:  # หนังผี: มืดลง สีจืด อมเขียวฟ้า ขอบมืดหนัก เม็ดฟิล์ม + ไฟกะพริบเบาๆ
+        grade = ("eq=contrast=1.14:brightness='-0.07+0.02*sin(t*7)*sin(t*2.3)':saturation=0.55:eval=frame,"
+                 "colorbalance=rs=-0.06:gs=0.02:bs=0.09:rm=-0.04:gm=0.03:bm=0.05,"
+                 "vignette=PI/3.4,noise=alls=10:allf=t,")
     tail = (grade + f"drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"
             f"subtitles='{sub}',format=yuv420p[v]")
 
@@ -553,6 +559,13 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
     a_parts.append("[mus][key]sidechaincompress=threshold=0.025:ratio=6:attack=15:release=350:makeup=1[duck]")
     mix += ["[nar]", "[duck]"]
 
+    if HORROR:  # เสียงลมหวีดเบาๆ ตลอดคลิป (แต่งจากสัญญาณรบกวน ไม่ใช้ไฟล์มีลิขสิทธิ์)
+        inputs += ["-f", "lavfi", "-i", f"anoisesrc=color=brown:amplitude=0.6:duration={total + 1:.2f}:seed=7"]
+        wi = sum(1 for x in inputs if x == "-i") - 1
+        a_parts.append(f"[{wi}:a]aformat=sample_rates=44100:channel_layouts=stereo,lowpass=f=650,highpass=f=90,"
+                       f"volume='0.10+0.08*sin(2*PI*t/6.5)*sin(2*PI*t/2.7)':eval=frame,"
+                       f"afade=t=in:d=1.5,afade=t=out:st={max(total - 2, 0):.2f}:d=2[wind]")
+        mix.append("[wind]")
     # เสียงเอฟเฟกต์: (ไฟล์, เวลา, ความดัง)
     fx_files = {"impact": audio_fx.sfx_impact, "whoosh": None, "ding": audio_fx.sfx_ding,
                 "pop": audio_fx.sfx_pop, "riser": audio_fx.sfx_riser}

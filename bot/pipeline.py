@@ -42,6 +42,12 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     n = len(sc["scenes"])
     theme = [t.strip() for t in sc.get("theme", []) if str(t).strip()] if isinstance(sc.get("theme"), list) \
         else [t.strip() for t in str(sc.get("theme", "")).split(",") if t.strip()]
+    HR = config.horror()
+    editor.HORROR = HR
+    if HR:  # ธีมภาพสำรองของเรื่องผี: มืด หมอก กลางคืน
+        theme = list(dict.fromkeys([*theme, "dark forest night", "fog night", "full moon night", "old house night", "candle dark"]))
+        if sc.get("music_mood") != "mystery":
+            sc["music_mood"] = "mystery"
     tts.reset_voice()
     from . import drama
     cast = drama.normalize_cast(sc.get("cast")) if (config.VIDEO_STYLE == "drama" or (sc.get("cast") and config.VIDEO_STYLE != "footage")) else None
@@ -156,6 +162,10 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
                 kw = kws[(j + attempt) % len(kws)]
                 art = config.VIDEO_STYLE in ("animation", "drama")
+                if HR:  # เรื่องผี: ใช้วิดีโอจริงที่ขยับได้ + บังคับบรรยากาศมืด (ไม่ใช้ภาพการ์ตูนสดใส)
+                    art = False
+                    if not any(w in kw.lower() for w in ("night", "dark", "fog", "moon", "shadow", "candle", "mist")):
+                        kw = f"{kw} night"
                 _log(job, f"🎞️ ฉาก {i + 1} ช็อต {j + 1}/{len(lens)}: {'ภาพการ์ตูน' if art else 'ฟุตเทจ'} '{kw}'"
                           + (f" (เปลี่ยนภาพ ครั้งที่ {attempt})" if attempt else ""))
                 try:

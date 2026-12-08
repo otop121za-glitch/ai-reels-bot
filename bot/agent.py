@@ -190,12 +190,23 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
         rnd = random.Random()
         accs = [a for a in drama.ACCS if a != "none"]
         pick = []
+        spooky = [a for a in ("ghost", "owl", "blackcat", "fox") if a in drama.ANIMALS]
         for _ in range(rnd.choice([2, 3])):
-            if drama.ANIMALS and rnd.random() < 0.6:
+            if config.horror() and spooky:  # เรื่องผี: ตัวละครเข้าบรรยากาศ (ผีน้อย นกฮูก แมวดำ) ไม่ใช่หมู/ลูกเจี๊ยบสดใส
+                pick.append(f"สัตว์ animal={rnd.choice(spooky)} accessory=none")
+            elif drama.ANIMALS and rnd.random() < 0.6:
                 pick.append(f"สัตว์ animal={rnd.choice(drama.ANIMALS)} accessory={rnd.choice(accs + ['none'] * 3)}")
             else:
                 pick.append(f"หุ่นยนต์ palette={rnd.choice(drama.PALETTES)} accessory={rnd.choice(accs)}")
         task += "\nนักแสดงแนะนำวันนี้ (ใช้ตามนี้ ปรับบทบาทให้เข้ากับเรื่อง): " + " | ".join(pick)
+    if config.horror():
+        task += ("\nรูปแบบคลิปเรื่องผี/ลี้ลับ (ใช้แทนข้อกำหนดความยาวปกติ): 7-10 ฉาก รวม 330-450 ตัวอักษร (≈35-48 วินาที) "
+                 "ความยาว 30-55 วินาทีถือว่าผ่าน · music_mood ต้องเป็น mystery\n"
+                 "- ฉาก 1: ประโยคหลอนสั้นๆ ชวนขนลุกทันที (เช่น เสียงเรียกตอนตีสอง) ห้ามทักทาย\n"
+                 "- เล่าเป็นเรื่องมีจังหวะ: ปูบรรยากาศ -> สิ่งผิดปกติ -> เฉลยตำนาน/ที่มา -> ปิดด้วยข้อคิดหรือคำถามชวนคอมเมนต์\n"
+                 "- keywords ภาพทุกฉากต้องเป็นบรรยากาศมืด/กลางคืน เป็นภาษาอังกฤษ เช่น dark forest night, fog, "
+                 "banana tree night, old wooden house night, moonlight, candle, shadow ห้ามคำที่พาไปภาพสดใส/อาหาร/การ์ตูน\n"
+                 "- บอกชัดว่าเป็นตำนาน/ความเชื่อ ห้ามเลือด ศพ ความรุนแรง หรืออ้างคนจริง/สถานที่จริงว่าเกิดเหตุร้าย")
     tools = TOOLS
     if os.getenv("CLIENT_ORDER"):  # งานลูกค้า: หัวข้อมาแล้ว ไม่ต้องดูเทรนด์/ประวัติ ค้นสั้นๆ ให้เร็ว
         tools = [t for t in TOOLS if t["name"] not in ("get_trends", "get_history")]
@@ -238,12 +249,15 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                                  "ถ้าค้นหัวข้อนี้ไม่เจอ ให้เปลี่ยนไปหัวข้ออื่นที่ค้นเจอ"}
             chars = sum(len(x.get("text", "").replace(" ", "")) for x in inp.get("scenes", []))
             short = bool(os.getenv("CLIENT_ORDER")) and not os.getenv("CLIENT_LONG")
-            if ((chars < 200 or len(inp.get("scenes", [])) < 5) if short else (chars < 470 or len(inp.get("scenes", [])) < 10)) \
+            hr = config.horror()
+            if ((chars < 290 or len(inp.get("scenes", [])) < 7) if hr else
+                    (chars < 200 or len(inp.get("scenes", [])) < 5) if short else (chars < 470 or len(inp.get("scenes", [])) < 10)) \
                     and state["attempts"] < 3:
                 state["attempts"] += 1  # นับรอบที่ถูกตีกลับด้วย กันวนไม่จบ
                 log(f"↩️ บทสั้นไป ({len(inp.get('scenes', []))} ฉาก, {chars} ตัวอักษร) ให้ AI เขียนเพิ่ม")
                 return {"error": f"บทสั้นเกินไป: มี {len(inp.get('scenes', []))} ฉาก {chars} ตัวอักษร (ไม่นับช่องว่าง) "
-                                 + ("ต้องมี 6-8 ฉาก และรวม 230-330 ตัวอักษร (≈30 วินาที) " if short else
+                                 + ("ต้องมี 7-10 ฉาก และรวม 330-450 ตัวอักษร (≈40 วินาที) " if hr else
+                                    "ต้องมี 6-8 ฉาก และรวม 230-330 ตัวอักษร (≈30 วินาที) " if short else
                                     "ต้องมี 10-14 ฉาก และรวม 500-650 ตัวอักษร (≈60 วินาที) ") +
                                  "ให้ขยายเนื้อหาด้วยข้อมูลที่ค้นได้ แล้วเรียก make_video ใหม่"}
             state["attempts"] += 1
