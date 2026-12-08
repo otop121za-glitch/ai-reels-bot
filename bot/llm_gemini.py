@@ -301,6 +301,50 @@ def pick_image(sentence: str, keywords: str, thumbs: list[str]) -> list[int] | N
     return None
 
 
+def match_photos(scenes: list[str], images: list) -> list[int] | None:
+    """รูปสินค้าจริงของลูกค้า: ให้ AI ดูรูปทั้งหมดครั้งเดียว แล้วจับคู่ว่าฉากไหนควรใช้รูปไหน (ภาพตรงกับคำพูด)
+    คืน [หมายเลขรูปต่อฉาก, -1 = ไม่มีรูปที่ตรง] หรือ None ถ้าใช้ไม่ได้ (ใช้โควตา 1 ครั้งต่อคลิป)"""
+    if not config.GEMINI_API_KEY or not images or not scenes:
+        return None
+    import base64
+    import io
+    from PIL import Image, ImageOps
+    lines = "\n".join(f"ฉาก {i}: {t}" for i, t in enumerate(scenes))
+    parts = [{"text": f"บทพากย์คลิปขายของ {len(scenes)} ฉาก:\n{lines}\n\n"
+                      f"รูปจริงของร้าน {len(images)} รูป (หมายเลข 0-{len(images) - 1}) ด้านล่าง\n"
+                      "จับคู่ให้แต่ละฉากใช้รูปที่ตรงกับสิ่งที่พูดในฉากนั้นมากที่สุด (เช่น พูดถึงกุ้ง -> รูปที่เห็นกุ้ง, "
+                      "พูดถึงราคา -> รูปป้ายราคา/เมนู, พูดถึงร้าน/ที่ตั้ง/สั่งซื้อ -> รูปหน้าร้าน) "
+                      "ฉากแรกให้ใช้รูปสินค้าที่น่ากิน/น่าซื้อที่สุด ใช้รูปซ้ำได้แต่ไม่ควรติดกัน "
+                      "พยายามใช้ทุกรูปอย่างน้อย 1 ครั้ง ถ้าไม่มีรูปไหนเกี่ยวเลยใส่ -1\n"
+                      'ตอบ JSON: {"scenes": [หมายเลขรูปของฉาก 0, ฉาก 1, ...]}'}]
+    for i, p in enumerate(images):
+        try:
+            im = ImageOps.exif_transpose(Image.open(p)).convert("RGB")
+            im.thumbnail((384, 384))
+            b = io.BytesIO()
+            im.save(b, "JPEG", quality=80)
+            parts += [{"text": f"รูป {i}:"}, {"inline_data": {"mime_type": "image/jpeg",
+                                                              "data": base64.b64encode(b.getvalue()).decode()}}]
+        except Exception:
+            parts += [{"text": f"รูป {i}: (เปิดไม่ได้)"}]
+    body = {"contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "maxOutputTokens": 300}}
+    for model in VISION_MODELS:
+        try:
+            r = requests.post(API.format(model=model), json=body, timeout=(10, 60),
+                              headers={"x-goog-api-key": config.GEMINI_API_KEY})
+            if r.status_code != 200:
+                continue
+            _count(model, r.json())
+            txt = "".join(x.get("text", "") for x in r.json()["candidates"][0]["content"]["parts"])
+            got = json.loads(txt[txt.index("{"):txt.rindex("}") + 1]).get("scenes", [])
+            out = [int(x) if isinstance(x, (int, float)) and 0 <= int(x) < len(images) else -1 for x in got]
+            return (out + [-1] * len(scenes))[:len(scenes)]
+        except Exception:
+            continue
+    return None
+
+
 def probe_models():
     """เช็กว่าคีย์นี้ใช้รุ่นไหนได้บ้าง และเขียนไทยได้ไหม (ใช้โควตารุ่นละ 1 ครั้ง)"""
     r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", timeout=30,

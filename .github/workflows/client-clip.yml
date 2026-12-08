@@ -71,7 +71,7 @@ jobs:
             curl -fsSL -o ~/.local/share/fonts/Kanit-$w.ttf "https://github.com/google/fonts/raw/main/ofl/kanit/Kanit-$w.ttf" || true
           done
           fc-cache -f >/dev/null
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt && (pip install -q "rembg>=2.0.50" onnxruntime || echo "no rembg")
       - name: เลือกสไตล์
         id: s
         run: |

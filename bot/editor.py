@@ -113,6 +113,57 @@ def _is_client_photo(img) -> bool:
     return str(img) in [x.strip() for x in os.getenv("CLIENT_IMAGES", "").split(",") if x.strip()]
 
 
+_REMBG: dict = {}
+
+
+def _parallax(img: Path, d: float, out: Path) -> bool:
+    """ภาพ 3 มิติ: ตัดสินค้าออกจากพื้นหลัง (rembg) แล้วให้ฉากหน้า-ฉากหลังเลื่อนคนละทาง มีเงา
+    ไม่มี rembg / ตัดไม่ดี -> คืน False ให้ใช้แบบเอียงแทน"""
+    if os.getenv("PARALLAX", "1") == "0" or _REMBG.get("off"):
+        return False
+    try:
+        from PIL import Image, ImageOps, ImageFilter
+        from rembg import remove, new_session
+        if "s" not in _REMBG:
+            _REMBG["s"] = new_session(os.getenv("REMBG_MODEL", "u2netp"))
+        im = ImageOps.exif_transpose(Image.open(img)).convert("RGB")
+        sc = max(W / im.width, H / im.height)
+        im = im.resize((int(im.width * sc + 0.5), int(im.height * sc + 0.5)), Image.LANCZOS)
+        l, t = (im.width - W) // 2, (im.height - H) // 2
+        im = im.crop((l, t, l + W, t + H))
+        fg = remove(im, session=_REMBG["s"])
+        a = fg.getchannel("A")
+        cov = sum(1 for v in a.resize((64, 112)).getdata() if v > 128) / (64 * 112)
+        if not 0.08 <= cov <= 0.75:  # ตัดได้น้อย/มากเกินไป = ไม่เหมาะ
+            print(f"[parallax] ข้าม (พื้นที่วัตถุ {cov:.0%})", flush=True)
+            return False
+        a = a.filter(ImageFilter.GaussianBlur(1.2))
+        fg.putalpha(a)
+        sh = Image.new("RGBA", fg.size, (0, 0, 0, 0))
+        sh.putalpha(a.point(lambda v: int(v * 0.55)).filter(ImageFilter.GaussianBlur(18)))
+        sh.alpha_composite(fg, (0, 0))  # เงานุ่มใต้สินค้า
+        bgp, fgp = out.with_suffix(".bg.jpg"), out.with_suffix(".fg.png")
+        im.save(bgp, quality=92)
+        sh.save(fgp)
+        fc = (f"[0:v]scale={int(W * 1.18)}:-2,gblur=sigma=5,eq=brightness=-0.06:saturation=1.05,"
+              f"crop={W}:{H}:x='(iw-{W})*(0.15+0.7*t/{d})':y='(ih-{H})/2'[bg];"
+              f"[1:v]format=rgba,scale=w='trunc({W}*(1.06+0.07*t/{d})/2)*2':h=-2:eval=frame[fg];"
+              f"[bg][fg]overlay=x='(W-w)/2-28*t/{d}+14':y='(H-h)/2-10*t/{d}':format=auto,"
+              f"setsar=1,fps={FPS},eq=contrast=1.05:saturation=1.12,vignette=PI/6,format=yuv420p[v]")
+        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", bgp,
+             "-loop", "1", "-framerate", str(FPS), "-i", fgp, "-t", f"{d:.3f}",
+             "-filter_complex", fc, "-map", "[v]", *ENC, out])
+        _with_sweep(out)
+        print("[parallax] ภาพ 3 มิติ: " + Path(img).name, flush=True)
+        return True
+    except ImportError:
+        _REMBG["off"] = True
+        return False
+    except Exception as e:
+        print(f"[parallax] ใช้แบบเอียงแทน: {e}", flush=True)
+        return False
+
+
 def product_shot(img: Path, dur: float, style: int, out: Path):
     """รูปสินค้าจริงของลูกค้า -> เต็มจอ + กล้องขยับชัดๆ (ฟรี ไม่ใช้ AI เปลี่ยนภาพ ของในรูปตรงของจริง 100%)
     0 ซูมพุ่งเข้า  1 แพนไล่  2 เอียงแบบ 3 มิติ  3 เริ่มกว้างแล้วซูมไปจุดเด่น"""
@@ -124,6 +175,8 @@ def product_shot(img: Path, dur: float, style: int, out: Path):
         mv = f"scale=w='trunc(iw*{z}/2)*2':h=-2:eval=frame,crop={W}:{H}:(iw-{W})/2:'(ih-{H})*0.55'"
     elif style == 1:
         mv = (f"scale={int(W * 1.24)}:-2,crop={W}:{H}:x='(iw-{W})*{e}':y='(ih-{H})/2'")
+    elif style == 2 and _parallax(img, d, out):
+        return
     elif style == 2:
         a = f"(0.05*sin(2*PI*t/{d * 1.1:.3f})-0.02)"
         mv = (f"scale={int(W * 1.22)}:-2,rotate=a='{a}':ow={int(W * 1.22)}:oh=ih:c=black,"

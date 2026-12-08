@@ -6,7 +6,7 @@ import time
 import traceback
 from datetime import datetime
 from pathlib import Path
-from . import config, trends, script_gen, tts, footage, editor, facebook
+from . import config, trends, script_gen, tts, footage, editor, facebook, llm_gemini
 
 HISTORY = config.BASE_DIR / ("history.json" if config.PAGE_KEY == "sara" else f"history/{config.PAGE_KEY}.json")
 JOBS: dict[str, dict] = {}  # สถานะงานสำหรับหน้าเว็บ
@@ -96,6 +96,16 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     if prod and len(prod) > len(prod_at) and os.getenv("CLIENT_IMAGES_MODE") != "steps":  # รูปเยอะ (สูงสุด 10) -> กระจายให้ได้ใช้ครบทุกรูป
         m = min(len(prod), n)
         prod_at = {round(x * (n - 1) / max(1, m - 1)): prod[x] for x in range(m)}
+    if prod and os.getenv("CLIENT_ORDER") and os.getenv("CLIENT_IMAGES_MODE") != "steps" and os.getenv("PHOTO_MATCH", "1") != "0":
+        # ให้ AI ดูรูปแล้วจับคู่กับคำพูดแต่ละฉาก (พูดถึงกุ้ง = เห็นกุ้ง) แทนการเรียงตามลำดับ
+        try:
+            mp = llm_gemini.match_photos([str(s.get("text", "")) for s in sc["scenes"]], prod)
+        except Exception as e:
+            mp = None
+            _log(job, f"⚠️ จับคู่รูปกับบทไม่สำเร็จ: {e}")
+        if mp and sum(1 for x in mp if x >= 0) >= max(2, len(prod_at) // 2):
+            prod_at = {i: prod[x] for i, x in enumerate(mp) if x >= 0}
+            _log(job, "🧠 AI ดูรูปแล้วจับคู่กับบท: " + " ".join(f"ฉาก{i + 1}=รูป{x + 1}" for i, x in enumerate(mp) if x >= 0))
 
     def visuals(plan):
         i, s, lens = plan

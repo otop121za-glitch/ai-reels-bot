@@ -62,7 +62,7 @@ jobs:
             curl -fsSL -o ~/.local/share/fonts/Kanit-$w.ttf "https://github.com/google/fonts/raw/main/ofl/kanit/Kanit-$w.ttf" || true
           done
           fc-cache -f >/dev/null
-          pip install -r requirements.txt
+          pip install -r requirements.txt && (pip install -q "rembg>=2.0.50" onnxruntime || echo "no rembg")
       - if: steps.chk.outputs.n != '0'
         name: 🤖 ทำคลิปให้ลูกค้า
         env:

@@ -196,6 +196,15 @@ def plan(timeline: list[dict], total: float, brief: str = "") -> list[dict]:
         # ไม่ให้ทับป้ายสติกเกอร์: เลื่อนป้ายที่ชนออก
         ev = [e for e in ev if not (e["type"] == "badge" and mt - 0.5 < e["t"] < mt + 3.4)]
         ev.append({"type": "menu", "t": mt, "dur": 3.4, "items": items, "price": price})
+    m = re.search(r"(?:ที่ตั้ง|ที่อยู่ร้าน|พิกัด|สาขา|ร้านอยู่)\s*[:：]\s*([^\n·]{3,60})", brief)
+    if m and hi - lo > 6:
+        loc = m.group(1).strip()
+        pt = next((s["start"] + 0.2 for s in timeline if any(k in s["text"] for k in ("อยู่", "ที่ตั้ง", "แวะ", "มาที่", "ตลาด", "สาขา"))
+                   and lo <= s["start"] <= hi - 2.6), max(hi - 3.0, lo))
+        busy = [e for e in ev if e["type"] == "menu" and e["t"] - 2.8 < pt < e["t"] + e["dur"]]
+        if not busy:
+            ev = [e for e in ev if not (e["type"] == "badge" and pt - 0.5 < e["t"] < pt + 2.8)]
+            ev.append({"type": "pin", "t": pt, "dur": 2.8, "loc": loc})
     return sorted(ev, key=lambda e: e["t"])
 
 
@@ -228,6 +237,25 @@ def render(events: list[dict], total: float, out: Path) -> Path | None:
                         "delay": rnd.uniform(0, 1.4), "life": rnd.uniform(0.6, 1.0)} for _ in range(12)]
         elif e["type"] == "arrow":
             e["img"] = emoji("👇", 84)
+        elif e["type"] == "pin":
+            f = _font(38)
+            words, lines, cur = e["loc"].split(" "), [], ""
+            for w_ in words:
+                if len(cur + " " + w_) > 18 and cur:
+                    lines.append(cur)
+                    cur = w_
+                else:
+                    cur = (cur + " " + w_).strip()
+            lines = (lines + [cur])[:2]
+            pw, ph = int(W * 0.8), 70 + 50 * len(lines) + 20
+            card = Image.new("RGBA", (pw + 12, ph + 12), (0, 0, 0, 0))
+            d = ImageDraw.Draw(card)
+            d.rounded_rectangle((10, 12, pw + 10, ph + 10), 26, fill=(0, 0, 0, 110))
+            d.rounded_rectangle((0, 0, pw, ph), 26, fill=(255, 255, 255, 245), outline=(230, 40, 30, 255), width=5)
+            d.text((pw // 2, 40), "มาที่ร้านได้เลย", font=_font(32), anchor="mm", fill=(230, 40, 30, 255))
+            for j, ln in enumerate(lines):
+                d.text((pw // 2, 92 + j * 50), ln, font=f, anchor="mm", fill=(20, 20, 20, 255))
+            e["card"], e["pinimg"], e["ph"] = card, emoji("📍", 96), ph
         elif e["type"] == "menu":
             f1, f2, f3 = _font(40), _font(34), _font(38)
             pw = int(W * 0.78)
@@ -317,6 +345,12 @@ def render(events: list[dict], total: float, out: Path) -> Path | None:
                         put(fr, p["img"], p["x"], p["y"], fade, math.sin(kk * math.pi), kk * 90)
             elif ty == "arrow":
                 put(fr, e["img"], W * 0.5, H * 0.585 + 16 * abs(math.sin(k * 6)), fade)
+            elif ty == "pin":
+                cy = H * 0.30
+                put(fr, e["card"], W / 2, cy, fade, _pop(k / 0.35))
+                drop = _ease(min(1.0, max(0.0, (k - 0.15) / 0.35)))
+                bounce = abs(math.sin(min(k, 1.6) * 7)) * 18 * max(0.0, 1 - k / 1.6) if k > 0.5 else 0
+                put(fr, e["pinimg"], W / 2, cy - e["ph"] / 2 - 30 - (1 - drop) * 300 - bounce, fade * min(1.0, k / 0.15))
             elif ty == "menu":
                 slide = _ease(k / 0.4)
                 x = -W * 0.5 + (W * 0.5 + W * 0.5) * slide
