@@ -7,6 +7,7 @@
 import math
 import os
 import random
+import re
 import subprocess
 import unicodedata
 from pathlib import Path
@@ -231,6 +232,28 @@ def _chunks(text: str, max_len: int = 15) -> list[str]:
     return out
 
 
+def _karaoke(p: str, d: float, hl=()) -> str:
+    """ซับแบบคาราโอเกะ: คำที่กำลังพูดค่อยๆ เปลี่ยนเป็นสีเหลือง (ตามเวลาโดยประมาณจากความยาวคำ) · คำไฮไลต์ยังเด่นเหมือนเดิม"""
+    if os.getenv("KARAOKE", "1") != "1" or not p.strip():
+        txt = _esc(p)
+        for h in hl:
+            txt = txt.replace(h, r"{\c&H00E6FF&}" + h + r"{\c&HFFFFFF&}")
+        return txt
+    try:
+        from pythainlp.tokenize import word_tokenize
+        words = [w for w in word_tokenize(p, keep_whitespace=True) if w]
+    except Exception:
+        words = re.findall(r"\S+\s*|\s+", p) or [p]
+    total = sum(len(w) for w in words) or 1
+    lead = 0.12  # เริ่มเปลี่ยนสีหลังซับเด้งขึ้นเล็กน้อย
+    out = [r"{\1c&H00E6FF&\2c&HFFFFFF&}" + r"{\k" + str(int(lead * 100)) + "}"]
+    span = max(0.1, d - lead - 0.05)
+    for w in words:
+        cs = max(1, int(round(span * len(w) / total * 100)))
+        out.append(r"{\kf" + str(cs) + "}" + _esc(w))
+    return "".join(out)
+
+
 def _ts(t: float) -> str:
     t = max(t, 0)
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
@@ -285,15 +308,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for p in parts:
             d = s["dur"] * len(p) / total_chars
             txt = _esc(p)
-            hit = False
-            for h in hl:
-                if h in txt:
-                    hit = True
-                    txt = txt.replace(h, r"{\c&H00E6FF&}" + h + r"{\c&HFFFFFF&}")
+            hit = any(h in txt for h in hl)
             if hit and (not ding_times or t - ding_times[-1] > 2.5) and t > 1.5:
                 ding_times.append(t)
             pop = r"{\fscx82\fscy82\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}"
-            ev.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d - 0.02)},Sub,,0,0,0,,{pop}{txt}")
+            ev.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d - 0.02)},Sub,,0,0,0,,{pop}{_karaoke(p, d, hl)}")
             t += d
     # ละคร: ป้ายชื่อเหนือหัวคนที่กำลังพูด (สีตามตัวละคร)
     if DRAMA and lay:
