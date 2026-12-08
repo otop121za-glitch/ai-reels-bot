@@ -37,6 +37,17 @@ PLANS.update({"c1": ("1 เครดิต", 1, 90), "c3": ("3 เครดิ�
 PRICE = {x["k"]: x["p"] for x in PROMO["packs"]}
 
 
+def coupon(req: dict, c=None) -> int:
+    """โค้ดโปร (promo.json -> coupons): ได้เครดิตเพิ่ม · แพ็กราคาถึงขั้นต่ำ · ยังไม่หมดเขต · ใช้ได้ครั้งเดียวต่อบัญชี"""
+    k = str(req.get("cp") or "").strip().upper()
+    x = PROMO.get("coupons", {}).get(k)
+    if not k or not x or time.time() > x.get("until", 0) or PRICE.get(req.get("plan"), 0) < x.get("min", 0):
+        return 0
+    if c and k in (c.get("coupons") or []):
+        return 0
+    return int(x.get("bonus", 0))
+
+
 def bonus(plan: str) -> int:
     """โบนัสโปรเปิดร้าน (หมดเขตตามวันที่ในไฟล์ ไม่ต่ออายุเอง)"""
     return int(PROMO.get("bonus", {}).get(plan, 0)) if time.time() < PROMO.get("until", 0) else 0
@@ -231,7 +242,10 @@ for m in msgs:
             elif c.get("revoked"):
                 notify.send("⚠️ บัญชีที่ถูกระงับพยายามเติมเครดิต", f"{c['customer']} · ยอด {req.get('amt')} บาท · ออเดอร์ {req.get('ref')}\nตรวจสอบแล้วคืนเงินถ้าจำเป็น", priority=4)
             else:
-                bn = 0 if BAD else bonus(req["plan"])
+                cb = 0 if BAD else coupon(req, c)
+                bn = 0 if BAD else bonus(req["plan"]) + cb
+                if cb:
+                    c.setdefault("coupons", []).append(str(req.get("cp")).strip().upper())
                 add = 0 if BAD else pl[1] + bn
                 again = req["plan"] == "t1" and any(t.get("plan") == "t1" for t in c.get("topups", []))
                 c["credits"] = c.get("credits", 0) + add
@@ -249,7 +263,8 @@ for m in msgs:
             git_save(f"portal: topup {i}")
         elif pl and not f.exists():
             name = str(req.get("name", "ลูกค้า"))[:60]
-            bn = 0 if BAD else bonus(req["plan"])
+            cb = 0 if BAD else coupon(req)
+            bn = 0 if BAD else bonus(req["plan"]) + cb
             # ชวนเพื่อน: เพื่อนซื้อแพ็กแรกตั้งแต่ ref_min บาท -> ได้เครดิตฟรีทั้งคู่ (ครั้งเดียวต่อบัญชีใหม่)
             rb, rinfo = 0, ""
             rc = str(req.get("rf") or "")[:8].lower()
@@ -265,7 +280,7 @@ for m in msgs:
             CS.save(f, {"id": i, "customer": name, "contact": str(req.get("contact", ""))[:80], "plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb,
                                      "expires": time.time() + pl[2] * 86400, "created": time.time(), "paid": not BAD,
                                      "verified": bool(sv["ok"]), "notice": NOTE, "test": bool(req.get("test")), "clips": [], "queue": [],
-                                     "referred_by": rc if rb else "",
+                                     "referred_by": rc if rb else "", "coupons": [str(req.get("cp")).strip().upper()] if cb else [],
                                      "topups": [{"plan": req["plan"], "credits": 0 if BAD else pl[1] + bn + rb, "bonus": bn + rb, "amt": req.get("amt"), "ref": req.get("ref"),
                                                  "time": time.time(), "test": bool(req.get("test")), "agree": str(req.get("agree") or "")[:10], **({"slip": SV} if SV else {})}]},
                     req.get("c"))

@@ -56,6 +56,7 @@ nav{border-bottom:1px solid #1d2230}
 .pics{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 10px}.pics div{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.pics img{width:100%;height:100%;object-fit:cover}.pics button{all:unset;position:absolute;top:2px;right:2px;background:#000c;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font:700 13px/22px sans-serif;cursor:pointer}
 .chatb{display:block;text-align:center;margin:10px 0 0;font:600 14.5px Prompt,sans-serif;color:var(--mute)}.chatb a{color:var(--yl)}
 .firstok{background:rgba(31,157,85,.15);border:1.5px solid #1f9d55;border-radius:14px;padding:12px;margin:12px 0;font:600 15px Prompt,sans-serif;color:#b7f5cf}
+.cpm{font:600 14px Prompt,sans-serif;margin-top:6px;min-height:1.2em}.cpm.ok{color:#5ee08f}.cpm.no{color:#ff8a7a}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="สมองสะดุ้ง AI Studio"><meta property="og:title" content="เพิ่มเครดิต · สมองสะดุ้ง AI Studio"><meta property="og:description" content="จ่ายผ่านพร้อมเพย์ ใช้ได้ทันที แพ็กทดลอง 19 บาท ได้ 1 คลิป"><meta property="og:url" content="https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/pay.html"><meta property="og:image" content="https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="th_TH"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="จ่ายผ่านพร้อมเพย์ ใช้ได้ทันที แพ็กทดลอง 19 บาท ได้ 1 คลิป">
@@ -83,6 +84,7 @@ nav{border-bottom:1px solid #1d2230}
     <div class="ref">เลขที่ออเดอร์ <b id="ref"></b></div>
     <label style="margin-top:14px">เลือกจำนวนเครดิต<select id="item"></select></label>
     <div class="bon" id="bon" hidden></div>
+    <label style="margin:12px 0 0">โค้ดโปร (ถ้ามี)<input id="cp" maxlength="20" autocomplete="off" placeholder="เช่น MAEKHA" style="text-transform:uppercase"></label><div class="cpm" id="cpm" role="status"></div>
     <div class="t1n" id="t1note" hidden>แพ็กทดลอง 19 บาท ใช้ได้คนละครั้ง เลือกแพ็กอื่นได้เลยครับ</div>
     <div class="acct" id="acct" hidden>💳 เพิ่มเข้าบัญชีเดิม <b id="acode"></b> <button type="button" id="anew">ซื้อเป็นบัญชีใหม่แทน</button></div>
     <div class="seg" role="group" aria-label="จำนวนที่ชำระ"><button type="button" id="dep" aria-pressed="true">มัดจำ 50%</button><button type="button" id="full" aria-pressed="false">จ่ายเต็มจำนวน</button></div>
@@ -208,6 +210,14 @@ async function sendFirst(code){const fb=fpBrief();if(!fb)return false;
  try{if(fb.shop)localStorage.setItem('ss_bname',[fb.shop,fb.ct].filter(Boolean).join(' · '));if(fb.shop)localStorage.setItem('ss_chname',fb.shop);
   if(!localStorage.getItem('ss_shop'))localStorage.setItem('ss_shop',JSON.stringify({name:fb.shop,items:[{id:'i'+Date.now().toString(36),p:fb.it,price:fb.pr}],hl:fb.pt,ct:fb.ct}))}catch(x){}
  kick();return true}
+
+/* โค้ดโปร: ตรวจในหน้าก่อน (ร้านตรวจซ้ำตอนเปิดบัญชี) */
+let CP={};fetch('promo.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{CP=j.coupons||{};cpCheck()}).catch(()=>{});
+function cpCheck(){const k=($('cp').value||'').trim().toUpperCase(),el=$('cpm');el.className='cpm';el.textContent='';if(!k)return 0;const x=CP[k],it=ITEMS[+$('item').value]||[],p=it[1]||0;
+ if(!x||Date.now()/1000>x.until){el.className='cpm no';el.textContent='❌ ไม่พบโค้ดนี้ หรือหมดเขตแล้ว';return 0}
+ if(p<(x.min||0)){el.className='cpm no';el.textContent=`❌ ใช้ได้กับแพ็ก ${x.min} บาทขึ้นไป`;return 0}
+ el.className='cpm ok';el.textContent=`✅ ${x.text||('ได้เพิ่ม +'+x.bonus+' เครดิต')}`;return x.bonus}
+$('cp').addEventListener('input',cpCheck);$('item').addEventListener('change',cpCheck);
 let slipBlob=null;
 $('slip').onchange=async e=>{const file=e.target.files[0];if(!file)return;const img=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(img.width,img.height));
  const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -223,7 +233,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('msg'),fd=new FormData(e.
   await fetch(`https://ntfy.sh/${ORDERS}`,{method:'PUT',body:slipBlob,headers:{'Filename':`slip-${ref}.jpg`,'Title':`Slip ${ref}`,'Priority':'4'}});
   const plan=ITEMS[+$('item').value][2];
   if(plan){const top=!!OLD,code=OLD||newCode();const s64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.onerror=()=>r('');fr.readAsDataURL(slipBlob)});
-   const rq=await fetch(`https://ntfy.sh/${REQ}`,{method:'PUT',headers:{'Filename':'r.txt','Priority':'1'},body:await enc({type:'signup',slip:s64,agree:'2026-12-02',c:code,plan,rf:(()=>{try{return localStorage.getItem('ss_ref')||''}catch(x){return ''}})(),name:fd.get('name'),contact:fd.get('contact'),amt:a,ref,test,ts:Date.now()})});if(!rq.ok)throw 0;kick();
+   const rq=await fetch(`https://ntfy.sh/${REQ}`,{method:'PUT',headers:{'Filename':'r.txt','Priority':'1'},body:await enc({type:'signup',slip:s64,agree:'2026-12-02',c:code,plan,rf:(()=>{try{return localStorage.getItem('ss_ref')||''}catch(x){return ''}})(),name:fd.get('name'),contact:fd.get('contact'),cp:cpCheck()?($('cp').value||'').trim().toUpperCase():'',amt:a,ref,test,ts:Date.now()})});if(!rq.ok)throw 0;kick();
    try{localStorage.setItem('ss_code',code);if(plan==='t1')localStorage.setItem('ss_trial','1');if(top)localStorage.setItem('ss_topup',JSON.stringify({code,add:PLANS[plan].c+bonusOf(plan),t:Date.now()}));else localStorage.setItem('ss_signup',JSON.stringify({code,plan,name:fd.get('name'),credits:PLANS[plan].c+bonusOf(plan),t:Date.now()}))}catch(x){}
    let first=false;try{first=await sendFirst(code)}catch(x){}$('firstok').hidden=!first;if(first){$('goapp').textContent='👀 ดูหุ่นยนต์ทำคลิปแรก →';$('prod').hidden=true}
    $('f').hidden=true;$('done').hidden=false;$('code').textContent=code;$('plan').textContent=(top?'เพิ่ม ':'')+PLANS[plan].n;if(top)$('doneh').textContent='เพิ่มเครดิตเรียบร้อย ใช้ได้เลย!';return}

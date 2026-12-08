@@ -54,6 +54,24 @@ def build(yday: str) -> tuple[str, str]:
     return title, msg
 
 
+def youtube(prev: dict) -> tuple[str, dict]:
+    """ยอด YouTube ทุกช่อง: ผู้ติดตาม + วิวรวม + เพิ่มจากเมื่อวาน"""
+    try:
+        P = json.loads((ROOT / "docs/stats.json").read_text()).get("pages", {})
+    except Exception:
+        return "", {}
+    lines, snap = [], {}
+    for k, pg in P.items():
+        rs = [r for r in (pg.get("reels") or {}).values() if r.get("yt")]
+        if not rs:
+            continue
+        views, subs = sum(int(r.get("views") or 0) for r in rs), int(pg.get("followers") or 0)
+        snap[k] = {"v": views, "s": subs}
+        dv, ds = views - prev.get(k, {}).get("v", views), subs - prev.get(k, {}).get("s", subs)
+        lines.append(f"• {pg.get('name', k)}: 👥 {subs}" + (f" (+{ds})" if ds > 0 else "") + f" · 👀 {views:,}" + (f" (+{dv:,})" if dv > 0 else ""))
+    return ("\n\n📺 YouTube\n" + "\n".join(lines)) if lines else "", snap
+
+
 def main():
     now = time.time()
     if int(time.strftime("%H", time.gmtime(now + 7 * 3600))) < 8:
@@ -65,6 +83,12 @@ def main():
     except Exception:
         pass
     title, msg = build(day(now - 86400))
+    try:
+        prev = json.loads(MARK.read_text()).get("yt", {})
+    except Exception:
+        prev = {}
+    yt, snap = youtube(prev)
+    msg += yt
     print(title, msg, sep="\n")
     if TOPIC:
         body = json.dumps({"topic": TOPIC, "title": title, "message": msg, "priority": 3, "tags": ["bar_chart"],
@@ -74,7 +98,7 @@ def main():
         except Exception as e:
             print("⚠️ ส่งสรุปไม่ได้:", e)
             return
-    MARK.write_text(json.dumps({"d": today}))
+    MARK.write_text(json.dumps({"d": today, "yt": snap}))
 
 
 if __name__ == "__main__":

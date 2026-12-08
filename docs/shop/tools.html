@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เครื่องมือฟรีสำหรับแม่ค้าออนไลน์ · สมองสะดุ้ง AI Studio</title>
+<meta name="description" content="เครื่องมือฟรีสำหรับแม่ค้าออนไลน์: เขียนแคปชันขายของ คิดราคาโปร ทำ QR พร้อมเพย์ร้านค้า ปฏิทินวันขายดี ใช้ได้ทันทีไม่ต้องสมัคร">
+<meta property="og:type" content="website"><meta property="og:site_name" content="สมองสะดุ้ง AI Studio">
+<meta property="og:title" content="เครื่องมือฟรีสำหรับแม่ค้าออนไลน์"><meta property="og:description" content="เขียนแคปชันขายของ · คิดราคาโปร · QR พร้อมเพย์ · ปฏิทินวันขายดี ใช้ฟรี ไม่ต้องสมัคร">
+<link rel="icon" href="../brand/sara.png">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0f14;--yl:#ffd400;--mute:#aab0bd;--line:#2a3142}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;font:16.5px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;color:#fff;background:#0d0f14}
+h1,h2,h3{font-family:Prompt,sans-serif;line-height:1.2;margin:0}
+a{color:var(--yl)}
+nav{border-bottom:1px solid #1d2230;background:rgba(13,15,20,.92)}
+nav .w{display:flex;align-items:center;gap:10px;min-height:56px}nav img{width:32px;height:32px;border-radius:50%}
+nav a{color:#fff;text-decoration:none;font:700 16px Prompt,sans-serif}nav .sp{flex:1}
+.w{max-width:720px;margin:0 auto;padding:0 18px}
+.hero{text-align:center;padding:28px 0 8px}.hero h1{font-size:30px}.hero h1 b{color:var(--yl)}.hero p{color:var(--mute);margin:8px 0 0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.tabs button{all:unset;cursor:pointer;white-space:nowrap;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font:700 14.5px Prompt,sans-serif;color:#dfe3ea}
+.tabs button[aria-selected=true]{background:var(--yl);color:var(--ink);border-color:var(--yl)}
+.tabs button:focus-visible{outline:3px solid #3a8bff}
+.card{background:#151925;border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0}
+label{display:grid;gap:6px;font:600 14.5px Prompt,sans-serif;margin-bottom:12px}
+input,select,textarea{font:16px "IBM Plex Sans Thai";padding:11px 13px;border:1.5px solid #343c50;border-radius:12px;background:#0d0f14;color:#fff;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--yl);outline:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--yl);color:var(--ink);font:700 15.5px Prompt,sans-serif;cursor:pointer;text-decoration:none}
+.btn.g{background:#232a3b;color:#fff;border:1.5px solid #343c50}
+.btn:focus-visible{outline:3px solid #3a8bff;outline-offset:2px}
+.out{display:grid;gap:10px;margin-top:14px}
+.cap{background:#0f131c;border:1px solid var(--line);border-radius:14px;padding:12px;white-space:pre-wrap;font-size:15px}
+.cap .btn{margin-top:8px;min-height:38px;font-size:14px}
+.res{background:#0f131c;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.res table{width:100%;border-collapse:collapse;font-size:15px}.res th,.res td{padding:10px 12px;border-bottom:1px solid #222838;text-align:left}.res th{font:600 13px Prompt,sans-serif;color:var(--mute)}
+.res tr:last-child td{border-bottom:0}.good{color:#5ee08f;font-weight:700}.bad{color:#ff8a7a;font-weight:700}
+.qrbox{text-align:center}.qrbox img{width:min(320px,90%);border-radius:14px;background:#fff;margin:10px auto;display:block}
+.ev{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:#0f131c;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.ev .d{text-align:center;background:rgba(255,212,0,.12);border:1px solid rgba(255,212,0,.4);border-radius:12px;padding:6px 0;font:800 20px Prompt,sans-serif;color:var(--yl)}.ev .d small{display:block;font:600 11.5px Prompt,sans-serif;color:#e8e2b8}
+.ev b{font:700 16px Prompt,sans-serif}.ev p{margin:2px 0 0;color:var(--mute);font-size:14px}.ev .soon{color:#ff9f43;font:700 12.5px Prompt,sans-serif}
+.cta{text-align:center;background:linear-gradient(135deg,rgba(255,212,0,.16),rgba(255,212,0,.04));border:1.5px solid rgba(255,212,0,.5);border-radius:22px;padding:20px;margin:18px 0 30px}
+.cta h3{font-size:20px}.cta p{color:#dfe3ea;margin:6px 0 12px}
+.muted{color:var(--mute);font-size:13.5px}
+footer{color:var(--mute);font-size:13.5px;text-align:center;padding:10px 0 90px}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14">
+</head>
+<body>
+<nav><div class="w"><img src="../brand/sara.png" alt=""><a href="./">สมองสะดุ้ง AI Studio</a><span class="sp"></span><a href="./#plans" style="color:var(--yl)">ทำคลิป 19.-</a></div></nav>
+<main class="w">
+  <div class="hero"><h1>เครื่องมือ<b>ฟรี</b>สำหรับแม่ค้าออนไลน์</h1><p>ใช้ได้ทันที ไม่ต้องสมัคร ไม่ต้องจ่าย</p></div>
+  <div class="tabs" role="tablist" aria-label="เครื่องมือ">
+    <button role="tab" aria-selected="true" aria-controls="t-cap" id="b-cap">✍️ เขียนแคปชัน</button>
+    <button role="tab" aria-selected="false" aria-controls="t-pro" id="b-pro">🧮 คิดราคาโปร</button>
+    <button role="tab" aria-selected="false" aria-controls="t-qr" id="b-qr">📱 QR พร้อมเพย์</button>
+    <button role="tab" aria-selected="false" aria-controls="t-cal" id="b-cal">📅 วันขายดี</button>
+  </div>
+
+  <section class="card" role="tabpanel" id="t-cap" aria-labelledby="b-cap">
+    <h2>✍️ เขียนแคปชันขายของ</h2><p class="muted">ใส่สินค้า ได้แคปชัน 3 แบบพร้อมแฮชแท็ก กดคัดลอกไปโพสต์ได้เลย</p>
+    <label>สินค้า *<input id="c_item" placeholder="เช่น ขนมเปี๊ยะไส้ทะลัก"></label>
+    <div class="row"><label>ราคา / โปร<input id="c_price" placeholder="เช่น กล่องละ 99"></label><label>สั่งซื้อทาง<input id="c_ct" placeholder="เช่น LINE @ร้าน"></label></div>
+    <label>จุดเด่น (คั่นด้วย , )<input id="c_pt" placeholder="เช่น ไส้แน่น, อบใหม่ทุกวัน, มีส่ง"></label>
+    <label>ลงที่<select id="c_pf"><option value="tt">TikTok</option><option value="fb">Facebook</option><option value="ig">Instagram</option></select></label>
+    <button class="btn" id="c_go">✨ เขียนแคปชันให้หน่อย</button>
+    <div class="out" id="c_out"></div>
+  </section>
+
+  <section class="card" role="tabpanel" id="t-pro" aria-labelledby="b-pro" hidden>
+    <h2>🧮 คิดราคาโปร ไม่ให้ขาดทุน</h2><p class="muted">ใส่ต้นทุนกับราคาขาย ดูว่าจัดโปรซื้อหลายชิ้นแบบไหน ยังได้กำไร</p>
+    <div class="row"><label>ต้นทุนต่อชิ้น (บาท)<input id="p_cost" type="number" inputmode="decimal" min="0" placeholder="เช่น 45"></label><label>ราคาขายปกติ (บาท)<input id="p_price" type="number" inputmode="decimal" min="0" placeholder="เช่น 99"></label></div>
+    <div class="row"><label>ค่าส่ง/ค่าแพ็กต่อออเดอร์<input id="p_ship" type="number" inputmode="decimal" min="0" value="0"></label><label>ค่าธรรมเนียมแพลตฟอร์ม (%)<input id="p_fee" type="number" inputmode="decimal" min="0" value="0"></label></div>
+    <button class="btn" id="p_go">🧮 คิดให้หน่อย</button>
+    <div class="out" id="p_out"></div>
+  </section>
+
+  <section class="card" role="tabpanel" id="t-qr" aria-labelledby="b-qr" hidden>
+    <h2>📱 ทำ QR พร้อมเพย์ของร้าน</h2><p class="muted">ทำในเครื่องคุณเอง ไม่ส่งข้อมูลออกไปไหน ใส่ยอดได้ ลูกค้าสแกนแล้วยอดขึ้นเลย</p>
+    <div class="row"><label>เบอร์พร้อมเพย์ หรือเลขบัตร 13 หลัก<input id="q_id" inputmode="numeric" placeholder="08xxxxxxxx"></label><label>ยอดเงิน (ไม่ใส่ = ลูกค้ากรอกเอง)<input id="q_amt" type="number" inputmode="decimal" min="0" placeholder="เช่น 199"></label></div>
+    <label>ชื่อร้าน (ขึ้นใต้ QR)<input id="q_name" maxlength="40" placeholder="เช่น ร้านป้าแดง"></label>
+    <button class="btn" id="q_go">📱 สร้าง QR</button>
+    <div class="qrbox" id="q_out"></div>
+  </section>
+
+  <section class="card" role="tabpanel" id="t-cal" aria-labelledby="b-cal" hidden>
+    <h2>📅 ปฏิทินวันขายดี</h2><p class="muted">วันที่คนช้อปเยอะ เตรียมคลิปโปรไว้ล่วงหน้า 2–3 วัน</p>
+    <div id="cal"></div>
+  </section>
+
+  <div class="cta"><h3>อยากได้คลิปขายของ พากย์ไทย ใน 15 นาที?</h3><p>พิมพ์ชื่อสินค้า + แนบรูป หุ่นยนต์ AI ทำให้ มือใหม่ก็ทำได้</p><a class="btn" href="pay.html?plan=t1">🚀 ลองทำคลิปแรก 19 บาท</a></div>
+</main>
+<footer><div class="w">© 2026 สมองสะดุ้ง AI Studio · <a href="./">หน้าร้าน</a> · <a href="privacy.html">ความเป็นส่วนตัว</a></div></footer>
+<script src="qr.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'}[c]));
+/* แท็บ */
+const TABS=['cap','pro','qr','cal'];
+function show(k){TABS.forEach(t=>{$('b-'+t).setAttribute('aria-selected',t===k);$('t-'+t).hidden=t!==k});try{history.replaceState(null,'','#'+k)}catch(e){}}
+TABS.forEach(t=>$('b-'+t).onclick=()=>show(t));if(TABS.includes(location.hash.slice(1)))show(location.hash.slice(1));
+async function copy(t,b){try{await navigator.clipboard.writeText(t);b.textContent='✅ คัดลอกแล้ว'}catch(e){prompt('คัดลอกข้อความนี้',t)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy,b)});
+
+/* ✍️ แคปชัน (เทมเพลต ทำในเครื่อง) */
+$('c_go').onclick=()=>{const it=$('c_item').value.trim();if(!it){$('c_item').focus();return}
+ const pr=$('c_price').value.trim(),ct=$('c_ct').value.trim(),pts=$('c_pt').value.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean),pf=$('c_pf').value;
+ const tag=w=>'#'+w.replace(/[^฀-๿a-zA-Z0-9]/g,'');
+ const tags=[tag(it),...(pf==='tt'?['#ของดีบอกต่อ','#tiktokป้ายยา','#fyp']:pf==='ig'?['#ของดีบอกต่อ','#รีวิว','#shoponline']:['#ของดีบอกต่อ','#ขายของออนไลน์','#ส่งทั่วไทย'])].join(' ');
+ const L=pts.map(p=>'✅ '+p).join('\n');
+ const V=[
+  `🔥 ${it} ที่ใครลองแล้วต้องกลับมาซื้อซ้ำ!\n${L?L+'\n':''}${pr?'💰 '+pr+'\n':''}${ct?'📩 สั่งเลย: '+ct+'\n':'📩 ทักแชทสั่งได้เลย\n'}\n${tags}`,
+  `ใครกำลังหา${it}อยู่ 👀\nร้านเรามีแบบที่${pts[0]||'คุ้มค่า'} ${pts[1]?'และ'+pts[1]:''}\n${pr?'ราคาเพียง '+pr+' เท่านั้น 😍\n':''}ของมีจำนวนจำกัด สั่งก่อนได้ก่อนนะคะ\n${ct?'👉 '+ct:'👉 ทักแชทได้เลย'}\n\n${tags}`,
+  `${pr?'⚡ '+pr+' ⚡\n':''}${it}\n${pts.length?pts.map(p=>'· '+p).join('\n')+'\n':''}${ct?'สั่งซื้อ '+ct:'กดสั่งได้เลย'} 🛒\n${tags}`];
+ $('c_out').innerHTML=V.map((v,i)=>`<div class="cap"><b>แบบที่ ${i+1}</b>\n${esc(v)}<br><button class="btn g" data-copy="${esc(v)}">📋 คัดลอก</button></div>`).join('')+`<p class="muted">อยากได้เป็น<b>คลิปพากย์ไทย</b>ด้วย? <a href="pay.html?plan=t1">ให้หุ่นยนต์ทำคลิปนี้ 19 บาท →</a></p>`};
+
+/* 🧮 คิดราคาโปร */
+$('p_go').onclick=()=>{const c=+$('p_cost').value,p=+$('p_price').value,sh=+$('p_ship').value||0,fee=(+$('p_fee').value||0)/100;
+ if(!(c>0&&p>0)){$('p_out').innerHTML='<p class="bad">ใส่ต้นทุนกับราคาขายก่อนนะครับ</p>';return}
+ const prof=(n,total)=>total*(1-fee)-c*n-sh,round=x=>x>=100?Math.round(x/10)*10-1:Math.round(x);
+ const rows=[[1,p]];[[2,.05],[3,.1],[5,.15]].forEach(([n,d])=>rows.push([n,Math.max(round(p*n*(1-d)),Math.ceil(c*n+sh))]));
+ const html=rows.map(([n,t])=>{const pf=prof(n,t),per=t/n,disc=Math.round((1-per/p)*100);return `<tr><td>${n} ชิ้น</td><td><b>${t.toLocaleString()} ฿</b>${n>1?`<br><small class="muted">ชิ้นละ ${per.toFixed(0)} · ลด ${disc}%</small>`:''}</td><td class="${pf>0?'good':'bad'}">${pf>0?'+':''}${pf.toFixed(0)} ฿</td></tr>`}).join('');
+ const be=Math.ceil((c+sh)/(1-fee));
+ $('p_out').innerHTML=`<div class="res"><table><tr><th>โปร</th><th>ราคาขาย</th><th>กำไร/ออเดอร์</th></tr>${html}</table></div><p class="muted">ขายชิ้นเดียวต่ำกว่า <b>${be} บาท</b> = ขาดทุน · ตัวเลขเป็นการประมาณ ยังไม่รวมค่าแอด</p>`};
+
+/* 📱 QR พร้อมเพย์ (มาตรฐาน EMVCo ของ ธปท. สร้างในเครื่อง) */
+const f2=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function payload(id,amount){id=id.replace(/\D/g,'');const acc=id.length>=13?f2('02',id):f2('01',('0000000000000'+id.replace(/^0/,'66')).slice(-13));
+ let p=f2('00','01')+f2('01',amount?'12':'11')+f2('29',f2('00','A000000677010111')+acc)+f2('58','TH')+f2('53','764')+(amount?f2('54',amount.toFixed(2)):'')+'6304';return p+crc16(p)}
+$('q_go').onclick=()=>{const id=$('q_id').value.replace(/\D/g,''),amt=+$('q_amt').value||0,nm=$('q_name').value.trim();
+ if(!(id.length===10||id.length===13)){$('q_out').innerHTML='<p class="bad">ใส่เบอร์มือถือ 10 หลัก หรือเลขบัตร 13 หลัก</p>';return}
+ const {QRCode,ECL}=window.QRCodeLib,q=new QRCode(-1,ECL.M);q.addData(payload(id,amt));q.make();
+ const n=q.getModuleCount(),cell=Math.max(8,Math.floor(560/(n+8))),qs=cell*(n+8),W=qs+80,H=qs+(nm?280:240),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0d2a66';x.fillRect(0,0,W,110);x.fillStyle='#fff';x.textAlign='center';x.font='700 40px Prompt,sans-serif';x.fillText('PromptPay · พร้อมเพย์',W/2,70);
+ x.fillStyle='#000';const ox=40+4*cell,oy=130+4*cell;for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
+ x.fillStyle='#0d2a66';x.font='800 48px Prompt,sans-serif';x.fillText(amt?'฿'+amt.toLocaleString():'สแกนเพื่อชำระเงิน',W/2,130+qs+64);
+ if(nm){x.fillStyle='#333';x.font='600 32px Prompt,sans-serif';x.fillText(nm,W/2,130+qs+112)}
+ x.fillStyle='#888';x.font='500 20px Prompt,sans-serif';x.fillText('ทำ QR ฟรีที่ สมองสะดุ้ง AI Studio',W/2,H-20);
+ const u=c.toDataURL('image/png');$('q_out').innerHTML=`<img src="${u}" alt="QR พร้อมเพย์ของร้าน"><a class="btn" download="promptpay-qr.png" href="${u}">💾 บันทึกรูป QR</a><p class="muted">ลองสแกนด้วยแอปธนาคารของคุณก่อนใช้จริง ว่าชื่อบัญชีขึ้นถูกต้อง</p>`};
+
+/* 📅 ปฏิทินวันขายดี (วันที่คงที่ทุกปี + วันเงินเดือนออก + วันเลขเบิ้ล) */
+(()=>{const T=new Date();T.setHours(0,0,0,0);const out=[],Y=T.getFullYear(),M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+ const fixed=[[1,1,'🎆 ปีใหม่','โปรต้อนรับปีใหม่ ของขวัญ ของฝาก'],[2,14,'💝 วาเลนไทน์','ของขวัญคู่รัก เซ็ตคู่'],[4,13,'💦 สงกรานต์','ของใช้หน้าร้อน ของฝากกลับบ้าน'],[8,12,'💙 วันแม่','ของขวัญแม่ ชุดสุขภาพ'],[12,5,'💛 วันพ่อ','ของขวัญพ่อ'],[12,25,'🎄 คริสต์มาส','เซ็ตของขวัญ ของตกแต่ง'],[12,31,'🎉 ส่งท้ายปี','ล้างสต็อก โปรแรงสุดของปี']];
+ for(const y of [Y,Y+1]){fixed.forEach(([m,d,t,i])=>out.push([new Date(y,m-1,d),t,i]));for(let m=1;m<=12;m++){out.push([new Date(y,m-1,m),`🛒 ${m}.${m} วันเลขเบิ้ล`,'แพลตฟอร์มลดหนัก คนช้อปเยอะ']);out.push([new Date(y,m-1,25),'💰 เงินเดือนออก (ช่วง 25–1)','คนมีกำลังซื้อ ปล่อยโปรคุ้มๆ'])}}
+ const list=out.filter(([d])=>d>=T).sort((a,b)=>a[0]-b[0]).slice(0,10);
+ $('cal').innerHTML=list.map(([d,t,i])=>{const left=Math.round((d-T)/864e5);return `<div class="ev"><div class="d">${d.getDate()}<small>${M[d.getMonth()]}</small></div><div><b>${t}</b><p>${i}</p><span class="soon">${left===0?'วันนี้!':left<=3?`อีก ${left} วัน · ทำคลิปตอนนี้ทัน`:`อีก ${left} วัน`}</span></div></div>`}).join('')+`<p class="muted">อยากได้คลิปโปรสำหรับวันไหน <a href="pay.html?plan=t1">ให้หุ่นยนต์ทำให้ 19 บาท →</a></p>`})();
+</script>
+<script src="chatbot.js"></script>
+</body>
+</html>

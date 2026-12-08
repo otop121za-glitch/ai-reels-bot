@@ -5,6 +5,7 @@ import os
 import random
 import string
 import subprocess
+import re
 import sys
 import time
 from datetime import datetime
@@ -45,6 +46,30 @@ def watermark(src: Path, dst: Path):
                     str(dst)], check=True)
 
 
+def _qr_url(text: str) -> str:
+    """หาช่องทางที่สแกนได้จากชื่อร้าน/ช่องทางติดต่อ: LINE @id -> ลิงก์เพิ่มเพื่อน, หรือเว็บไซต์"""
+    t = text or ""
+    m = re.search(r"https?://[^\s·,]+", t)
+    if m:
+        return m.group(0)
+    m = re.search(r"(?:LINE|Line|line|ไลน์)\s*(?:ID|id)?\s*[:：]?\s*(@?[A-Za-z0-9._\-]{3,30})", t)
+    if m:
+        lid = m.group(1)
+        return f"https://line.me/R/ti/p/{lid}" if lid.startswith("@") else f"https://line.me/ti/p/~{lid}"
+    m = re.search(r"\b([a-z0-9-]+\.(?:com|co\.th|in\.th|net|shop|store|dev))\b", t, re.I)
+    return f"https://{m.group(1)}" if m else ""
+
+
+def _qr_matrix(url: str):
+    try:
+        r = subprocess.run(["node", str(ROOT / "tools/qrmatrix.js"), url], capture_output=True, text=True, timeout=20)
+        m = json.loads(r.stdout)
+        return m if m and all(len(x) == len(m) for x in m) else None
+    except Exception as e:
+        print(f"⚠️ ทำ QR ไม่ได้: {e}", flush=True)
+        return None
+
+
 def _end_card(w: int, h: int, logo: str, name: str, out: Path) -> bool:
     """การ์ดปิดท้ายแบบเต็มจอ พื้นสะอาด: โลโก้ลูกค้ากลางจอ + ชื่อร้าน/ช่องทางติดต่อ"""
     try:
@@ -83,6 +108,24 @@ def _end_card(w: int, h: int, logo: str, name: str, out: Path) -> bool:
             for i, ln in enumerate(lines[:3]):
                 ln = ln.replace("\u00a0", " ").strip(" ·")
                 d.text((w / 2, ty + i * int(w * .085)), ln, font=f, fill=(255, 255, 255) if i == 0 else (255, 212, 0), anchor="mm")
+            ty += len(lines[:3]) * int(w * .085)
+        url = _qr_url(name)
+        mat = _qr_matrix(url) if url else None
+        if mat:  # QR ร้าน: ลูกค้าสแกนแล้วไปแชท LINE / หน้าร้านได้เลย
+            n = len(mat)
+            qs = int(w * .27)
+            cell = max(1, qs // (n + 4))
+            qs = cell * (n + 4)
+            qy = max(int(ty + h * .01), int(h * .70) - qs // 2)
+            qy = min(qy, int(h * .93) - qs - int(w * .06))
+            qx = int((w - qs) / 2)
+            d.rounded_rectangle((qx - 8, qy - 8, qx + qs + 8, qy + qs + 8), int(w * .02), fill=(255, 255, 255, 255))
+            for r, row in enumerate(mat):
+                for c, v in enumerate(row):
+                    if v == "1":
+                        d.rectangle((qx + (c + 2) * cell, qy + (r + 2) * cell, qx + (c + 3) * cell - 1, qy + (r + 3) * cell - 1), fill=(0, 0, 0, 255))
+            fs = ImageFont.truetype(str(bold) if bold.exists() else FONT, int(w * .036))
+            d.text((w / 2, qy + qs + int(w * .05)), "สแกนเพื่อสั่งซื้อ", font=fs, fill=(255, 212, 0), anchor="mm")
         C.convert("RGB").save(out)
         return True
     except Exception as e:

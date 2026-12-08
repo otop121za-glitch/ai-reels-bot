@@ -36,6 +36,7 @@ def _log(job: dict, msg: str):
 
 def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     """บท (dict มี title/scenes/caption/hashtags/highlights) -> คลิป .mp4 ตัดต่อแบบมืออาชีพ"""
+    _POP["n"] = 0
     used, scene_files, narration, durs, timeline, t = set(), [], [], [], [], 0.0
     first_bg = None
     n = len(sc["scenes"])
@@ -139,6 +140,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                 editor.art_shot(img, ln, (i + j) % 4, shot)
                 first = first or img
                 parts.append(shot)
+                _price_pop(shot, chunks[j], work, job)
                 continue
             for attempt in range(3):  # ถ้า QA เจอภาพค้าง/ดำ เปลี่ยนฟุตเทจใหม่
                 kw = kws[(j + attempt) % len(kws)]
@@ -172,6 +174,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                     break
                 _log(job, f"🔍 QA เจอ {', '.join(issues[:3])} -> เปลี่ยนฟุตเทจ")
             parts.append(shot)
+            _price_pop(shot, chunks[j], work, job)
         out = work / f"s{i}.mp4"
         editor.concat(parts, out, work, f"scene{i}")
         got = editor.fit_length(out, full, work)
@@ -288,6 +291,51 @@ def publish_existing(video_name: str, caption: str) -> dict:
 
 
 _CARD_N = [0]
+
+
+_POP = {"n": 0}
+
+
+def _price_pop(shot: Path, said: str, work: Path, job) -> None:
+    """คลิปร้านลูกค้า: ช็อตที่พูดถึงราคา -> ป้ายราคาเด้งขึ้นกลางจอ (ไม่เกิน 2 ครั้งต่อคลิป)"""
+    brief = os.getenv("BRIEF", "")
+    m = re.search(r"(?:ราคา/โปร|ราคา|โปร)\s*[:：]\s*([^\n]{1,60})", brief)
+    if not m or _POP["n"] >= 2 or not shot.exists():
+        return
+    price = m.group(1).strip()
+    nums = set(re.findall(r"\d+", price))
+    if not nums or not (nums & set(re.findall(r"\d+", said or ""))):
+        return
+    _POP["n"] += 1
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        W = 1080
+        fb = config.BASE_DIR / "web/fonts/Kanit-Bold.ttf"
+        txt = price[:30]
+        size = 92
+        f = ImageFont.truetype(str(fb), size)
+        d0 = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        while d0.textlength(txt, font=f) > W * .78 and size > 44:
+            size -= 6
+            f = ImageFont.truetype(str(fb), size)
+        tw = int(d0.textlength(txt, font=f))
+        pw, ph = tw + 110, int(size * 1.9)
+        im = Image.new("RGBA", (pw + 30, ph + 40), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((18, 26, pw + 18, ph + 26), ph // 2, fill=(0, 0, 0, 120))  # เงา
+        d.rounded_rectangle((8, 12, pw + 8, ph + 12), ph // 2, fill=(255, 212, 0, 255), outline=(20, 20, 20, 255), width=6)
+        d.text((8 + pw / 2, 12 + ph / 2), txt, font=f, fill=(15, 15, 15), anchor="mm")
+        pop = work / f"pop_{shot.stem}.png"
+        im.save(pop)
+        tmp = shot.with_name(shot.stem + "_pop.mp4")
+        fc = ("[1:v]format=rgba,scale=w='iw*min(1,0.6+t*2)':h=-1:eval=frame,fade=in:st=0:d=0.15:alpha=1[p];"
+              "[0:v][p]overlay=x=(W-w)/2:y=H*0.26-h/2:eval=frame:shortest=1:enable='gte(t,0.1)'[v]")
+        editor.run(["ffmpeg", "-y", "-v", "error", "-i", shot, "-loop", "1", "-i", pop, "-filter_complex", fc,
+                    "-map", "[v]", "-map", "0:a?", "-shortest", *editor.ENC, tmp])
+        tmp.replace(shot)
+        _log(job, f"💰 ป้ายราคาเด้ง: {txt}")
+    except Exception as e:
+        _log(job, f"⚠️ ป้ายราคาเด้งไม่ได้: {e}")
 
 
 def _product_card(out: Path, said: str = "") -> Path:
