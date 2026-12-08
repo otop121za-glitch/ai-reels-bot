@@ -131,6 +131,44 @@ def art_shot(img: Path, dur: float, style: int, out: Path):
           f"eq=contrast=1.04:saturation=1.08,vignette=PI/6,format=yuv420p[v]")
     run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", img, "-t", f"{dur:.3f}",
          "-filter_complex", fc, "-map", "[v]", *ENC, out])
+    _with_sweep(out)
+
+
+_SWEEP: dict = {}
+
+
+def _sweep_png() -> Path:
+    """แถบแสงเฉียงโปร่งๆ สำหรับเอฟเฟกต์แสงกวาด (ทำครั้งเดียวต่อรอบ)"""
+    if _SWEEP.get("p") and Path(_SWEEP["p"]).exists():
+        return Path(_SWEEP["p"])
+    import numpy as np
+    from PIL import Image
+    bw = int(W * 0.9)
+    ys, xs = np.mgrid[0:H, 0:bw].astype(np.float32)
+    cx = bw / 2 + (ys - H / 2) * 0.32  # แถบเฉียง
+    dist = np.abs(xs - cx) / (W * 0.11)
+    a = (np.clip(1 - dist, 0, 1) ** 1.8 * 90).astype(np.uint8)
+    rgba = np.dstack([np.full_like(a, 255), np.full_like(a, 250), np.full_like(a, 228), a])
+    im = Image.fromarray(rgba, "RGBA")
+    p = Path(os.getenv("TMPDIR", "/tmp")) / f"sweep_{os.getpid()}.png"
+    im.save(p)
+    _SWEEP["p"] = str(p)
+    return p
+
+
+def _with_sweep(out: Path, start: float = 0.35, dur: float = 0.9):
+    """คลิปร้านลูกค้า: แสงกวาดผ่านภาพ 1 ครั้ง (ดูแพงแบบโฆษณา)"""
+    if not os.getenv("CLIENT_ORDER") or not out.exists():
+        return
+    try:
+        sw = _sweep_png()
+        tmp = out.with_name(out.stem + "_sw.mp4")
+        x = f"-w+(W+w)*min(1\\,max(0\\,(t-{start})/{dur}))"
+        run(["ffmpeg", "-y", "-v", "error", "-i", out, "-loop", "1", "-i", sw, "-filter_complex",
+             f"[0:v][1:v]overlay=x='{x}':y=0:shortest=1:format=auto,format=yuv420p[v]", "-map", "[v]", *ENC, tmp])
+        tmp.replace(out)
+    except Exception as e:
+        print(f"[sweep] ข้าม: {e}", flush=True)
 
 
 def card_shot(img: Path, dur: float, style: int, out: Path):
@@ -141,6 +179,7 @@ def card_shot(img: Path, dur: float, style: int, out: Path):
           f"setsar=1,fps={FPS},format=yuv420p[v]")
     run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", img, "-t", f"{dur:.3f}",
          "-filter_complex", fc, "-map", "[v]", *ENC, out])
+    _with_sweep(out, 0.5, 1.0)
 
 
 def qa_issues(path: Path, black: bool = True) -> list[str]:
@@ -282,7 +321,7 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{f},120,&H00FFFFFF,&H0000E6FF,&H00101010,&H90000000,1,0,0,0,100,100,0,0,1,10,5,2,50,50,{sub_mv},1
+Style: Sub,{f},120,&H00FFFFFF,&H0000E6FF,&H00101010,&H90000000,1,0,0,0,100,100,0,0,1,10,5,2,90,90,{sub_mv},1
 Style: Name,{f},60,&H00FFFFFF,&H00FFFFFF,&H00202020,&H00000000,1,0,0,0,100,100,1,0,3,12,0,2,10,10,10,1
 Style: Title,{f},118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,3,22,0,8,90,90,300,1
 Style: Tag,{f},54,&H00101010,&H00FFFFFF,&H0000D7FF,&H00000000,1,0,0,0,100,100,2,0,3,14,0,8,90,90,215,1
@@ -354,7 +393,9 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         chain.append(f"{last}[{k}:v]xfade=transition={tr}:duration={T}:offset={starts[k]:.3f}{lbl}")
         last = lbl
     sub = ass.resolve().as_posix().replace(":", r"\:")
-    tail = (f"drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"
+    grade = ("eq=contrast=1.05:saturation=1.08,colorbalance=rm=0.03:gm=0.01:bm=-0.03,"  # โทนอุ่นแบบโฆษณา ทุกฉากเป็นชุดเดียวกัน
+             "vignette=PI/5.5,noise=alls=4:allf=t,")
+    tail = (grade + f"drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"
             f"subtitles='{sub}',format=yuv420p[v]")
 
     # 2) เสียง: พากย์ + เพลงที่แต่งเอง (ducking) + เสียงเอฟเฟกต์

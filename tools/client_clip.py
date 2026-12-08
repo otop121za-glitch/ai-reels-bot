@@ -134,16 +134,16 @@ def _end_card(w: int, h: int, logo: str, name: str, out: Path) -> bool:
 
 
 def brand_end(src: Path, dst: Path, logo: str, name: str) -> bool:
-    """การ์ดท้ายคลิป 3 วินาที: พื้นเต็มจอสะอาด (ไม่ทับภาพเดิม) + โลโก้ + ชื่อร้าน/ช่องทางติดต่อของลูกค้า"""
+    """การ์ดท้ายคลิป 4.5 วินาที: พื้นเต็มจอสะอาด (ไม่ทับภาพเดิม) + โลโก้ + ชื่อร้าน/ช่องทางติดต่อของลูกค้า"""
     if not (logo and Path(logo).exists()) and not name:
         return False
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=width,height", "-select_streams", "v:0",
                         "-of", "default=nw=1", str(src)], capture_output=True, text=True)
     info = dict(x.split("=", 1) for x in r.stdout.split() if "=" in x)
     d, w, h = float(info.get("duration") or 0), int(info.get("width") or 1080), int(info.get("height") or 1920)
-    if d < 6:
+    if d < 8:
         return False
-    t0 = d - 3.0
+    t0 = d - 4.5  # ฉากท้ายค้าง 4.5 วิ ให้สแกน QR ทัน
     card = dst.with_suffix(".end.png")
     if not _end_card(w, h, logo, name[:60], card):
         return False

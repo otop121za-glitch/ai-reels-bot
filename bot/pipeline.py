@@ -196,7 +196,11 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     ass = work / "subs.ass"
     if cast:
         editor.DRAMA = {"cast": cast, "spans": spans, "lines": [str(x.get("speaker", "")).lower() for x in sc["scenes"]]}
-    fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, sc.get("highlights", []))
+    hl = list(sc.get("highlights", []) or [])
+    pm = re.search(r"(?:ราคา/โปร|ราคา|โปร)\s*[:：]\s*([^\n]{1,60})", os.getenv("BRIEF", ""))
+    if pm:  # คลิปร้านลูกค้า: ตัวเลขราคาเป็นคำไฮไลต์ -> มีเสียงกริ๊งตอนพูดราคา
+        hl += [x for x in re.findall(r"\d{2,}", pm.group(1)) if x not in hl][:3]
+    fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, hl)
     final = config.OUTPUT_DIR / f"{name}.mp4"
     music = editor.pick_music(config.BASE_DIR / "music")
     mood = sc.get("music_mood", "chill")

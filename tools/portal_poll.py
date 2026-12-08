@@ -446,6 +446,8 @@ for m in msgs:
            "CAST_NAMES": ",".join(re.sub(r"[^\w\u0E00-\u0E7F .'-]", "", x).strip()[:14] for x in str(req.get("cn") or "").split(",")[:3] if x.strip())
                          or (CHARS[ch]["name"][:14] if ch.startswith("a:") and ch in CHARS else ""),
            "CHARACTER": chx, "CLIENT_IMAGES": ",".join(imgs), "BRAND_LOGO": bl, "BRAND_NAME": bn, "CHANNEL_NAME": chn,
+           # สไตล์ขายของ -> คลิปโฆษณาสั้น 25-35 วิ · สไตล์เล่าเรื่อง/สาระ -> ยาวแบบเดิม
+           **({} if style in ("review", "promo", "minimal", "mirror", "basket", "reno") else {"CLIENT_LONG": "1"}),
            **({"VIDEO_STYLE": "footage", "CHARACTER": chx or "none"} if q.get("vs") == "footage" else {}),
            **({"CLIENT_IMAGES_MODE": sty["imgmode"]} if imgs and sty.get("imgmode") else {}),
            # โควตาฟรี: ใช้ AI รุ่น Lite เป็นหลัก (โควตาต่อวันมากกว่าหลายเท่า) + จำกัดการดูภาพ · เปิดจ่ายเงินแล้วตั้ง CLIENT_MODEL=- เพื่อกลับไปรุ่นเต็ม
