@@ -555,5 +555,20 @@
       "url": "https://youtube.com/shorts/OlF0-oO82QY",
       "privacy": "public"
     }
+  },
+  {
+    "title": "มดไม่มีปอด!",
+    "video": "20261208-072920-v1.mp4",
+    "caption": "รู้ไหมว่า มดไม่มีปอด! แล้วมันหายใจยังไง? มาหาคำตอบในคลิปนี้ครับ!\n\n#สาระสะดุ้ง #มดไม่มีปอด #ความรู้รอบตัว #วิทยาศาสตร์น่ารู้ #สัตว์โลกน่ารัก",
+    "duration": 53.8,
+    "thumb": "thumbs/sara-20261208-072920-v1.jpg",
+    "topic": "ความลับระบบหายใจของมด",
+    "time": 1796690314.097303,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261208-072920-v1.mp4",
+    "youtube": {
+      "video_id": "aN4B8GWI998",
+      "url": "https://youtube.com/shorts/aN4B8GWI998",
+      "privacy": "public"
+    }
   }
 ]
