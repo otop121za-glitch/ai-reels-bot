@@ -134,6 +134,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
         pkeys = [w for w in re.split(r"\s+", pname) if len(w) >= 2][:3]
         for j, ln in enumerate(lens):
             shot = work / f"shot{i}_{j}.mp4"
+            card = False
             if prod and pkeys and any(k in chunks[j] for k in pkeys):  # กำลังพูดถึงสินค้า -> โชว์รูปสินค้าจริงของลูกค้าเสมอ
                 img = prod[(i + j) % len(prod)]
                 _log(job, f"🛍️ ฉาก {i + 1} ช็อต {j + 1}: พูดถึง '{pname}' -> ใช้รูปสินค้าของลูกค้า")
@@ -158,6 +159,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                         editor.art_shot(img, ln, (i + j) % 4, shot)
                     else:
                         editor.card_shot(img, ln, (i + j) % 2, shot)
+                        card = True  # การ์ดมีราคาอยู่แล้ว ไม่ต้องเด้งป้ายซ้ำ
                     if j == 0 and first is None:
                         first = img
                     break
@@ -174,7 +176,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                     break
                 _log(job, f"🔍 QA เจอ {', '.join(issues[:3])} -> เปลี่ยนฟุตเทจ")
             parts.append(shot)
-            _price_pop(shot, chunks[j], work, job)
+            if not card:
+                _price_pop(shot, chunks[j], work, job)
         out = work / f"s{i}.mp4"
         editor.concat(parts, out, work, f"scene{i}")
         got = editor.fit_length(out, full, work)
@@ -407,7 +410,7 @@ def _product_card(out: Path, said: str = "") -> Path:
         kind = 1 if price else 0
     if kind == 1 and not price:
         kind = 0
-    y = int(H * .22)
+    y = int(H * .27)
     d.rounded_rectangle((W / 2 - 60, y - 70, W / 2 + 60, y - 60), 5, fill=acc)
     if kind == 0:  # ชื่อสินค้า + ราคา
         if shop:
