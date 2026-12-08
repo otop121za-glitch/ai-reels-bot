@@ -337,6 +337,129 @@ body.stkon .cbfab{bottom:92px!important}body.stkon .guide{bottom:92px!important}
 <section class="vs" aria-labelledby="vsh"><div class="w"><h2 id="vsh" class="vsh">ทำคลิปเอง vs ให้หุ่นยนต์ทำ</h2>
 <div class="vsg"><div class="vsc old"><b>😩 ทำเอง / จ้างคนทำ</b><ul><li>ถ่ายเอง ตัดต่อเอง หลายชั่วโมง</li><li>จ้างตัดต่อ หลักร้อยบาทต่อคลิป</li><li>รอหลายวันกว่าจะได้</li><li>พากย์เองต้องกล้าพูด</li></ul></div>
 <div class="vsc new"><b>🤖 สมองสะดุ้ง AI</b><ul><li>พิมพ์เรื่องเดียว จบ</li><li>เริ่ม <strong>19 บาท</strong> ต่อคลิป</li><li>ได้คลิปใน <strong>10–15 นาที</strong></li><li>พากย์ไทย ซับใหญ่ ใส่เพลงให้ครบ</li></ul><a class="btn y glow" href="#plans">ลองเลย 19 บาท →</a></div></div></div></section>
+
+<!-- ===== เรื่องเล่า 3 มิติ: เลื่อนจอแล้วฉากเปลี่ยน (CSS 3D ล้วน ไม่โหลดไลบรารี เบาบนมือถือ) ===== -->
+<style>
+#story{position:relative;height:520vh;background:radial-gradient(120% 70% at 50% 0%,#1b2030 0%,#0d0f14 60%);padding:0;overflow:clip}
+#story .stg{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+#story .floor{position:absolute;left:-50%;right:-50%;bottom:-30%;height:75%;transform:perspective(600px) rotateX(72deg);transform-origin:50% 100%;
+  background:linear-gradient(transparent 0 96%,rgba(255,212,0,.35) 96%) 0 calc(var(--p,0)*900px)/100% 60px,
+  linear-gradient(90deg,transparent 0 97%,rgba(255,212,0,.25) 97%) 0 0/60px 100%;
+  -webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%);opacity:.55;pointer-events:none}
+#story .sp{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd400;box-shadow:0 0 12px #ffd400;opacity:.5;animation:stfl 7s linear infinite;pointer-events:none}
+@keyframes stfl{from{transform:translateY(20vh)}to{transform:translateY(-110vh)}}
+#story .cap{position:relative;z-index:3;text-align:center;padding:84px 20px 0;min-height:210px}
+#story .cap .ch{position:absolute;left:0;right:0;top:84px;padding:0 20px;opacity:0;transform:translateY(24px) scale(.97);transition:.55s cubic-bezier(.2,.8,.2,1)}
+#story .cap .ch.on{opacity:1;transform:none}
+#story .cap small{display:inline-block;font:700 13px "Chakra Petch",Prompt,sans-serif;letter-spacing:1px;background:#ffd400;color:#0d0f14;border-radius:999px;padding:3px 12px;margin-bottom:10px}
+#story .cap h2{font:900 clamp(28px,7vw,50px)/1.12 Prompt,sans-serif;color:#fff;margin:0 0 8px;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#story .cap h2 em{font-style:normal;color:#ffd400}
+#story .cap p{color:#c9cdd8;font-size:17px;margin:0 auto;max-width:520px}
+#story .scene{position:relative;perspective:1100px;perspective-origin:50% 35%;display:grid;place-items:center;z-index:2;padding-top:24px}
+#story .rig{position:relative;width:min(48vw,230px);aspect-ratio:9/18.5;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#story .ph{position:absolute;inset:0;border-radius:34px;background:#05060a;border:7px solid #2b303c;box-shadow:0 0 0 2px #444b5a,0 40px 80px rgba(0,0,0,.6),0 0 60px rgba(255,212,0,.12);transform-style:preserve-3d;overflow:hidden}
+#story .ph::before{content:"";position:absolute;top:8px;left:50%;width:34%;height:16px;transform:translateX(-50%);background:#05060a;border-radius:99px;z-index:9}
+#story .scr{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+#story .scr.on{opacity:1}
+#story .scr img,#story .scr video{width:100%;height:100%;object-fit:cover;display:block}
+#story .s0 img{filter:grayscale(.55) brightness(.75)}
+#story .s0 .scroll{position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(0,0,0,.8));display:grid;align-content:end;justify-items:center;padding-bottom:30px;color:#fff;font:700 15px Prompt,sans-serif}
+#story .s0 .hand{font-size:36px;animation:stswipe 1.4s ease-in-out infinite}
+@keyframes stswipe{0%,100%{transform:translateY(10px)}50%{transform:translateY(-26px)}}
+#story .s1{background:#141823;display:grid;place-items:center;color:#ffd400;font:800 18px Prompt,sans-serif;text-align:center}
+#story .s1 .up{width:70%;border:3px dashed rgba(255,212,0,.6);border-radius:22px;padding:22px 8px}
+#story .s2{background:#0d0f14}
+#story .s4 .pl{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#ffd400;color:#0d0f14;font:800 13px Prompt,sans-serif;border-radius:99px;padding:4px 12px;white-space:nowrap}
+/* รูปสินค้าบินเข้าโทรศัพท์ */
+#story .card{position:absolute;width:44%;aspect-ratio:3/4;border-radius:16px;border:4px solid #fff;background:#333 center/cover;box-shadow:0 20px 40px rgba(0,0,0,.5);
+  transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .6s;opacity:0;left:28%;top:30%}
+#story[data-ch="1"] .card{opacity:1}
+#story .c1{transform:translate3d(-150%,-40%,180px) rotate(-14deg)}
+#story .c2{transform:translate3d(150%,-60%,240px) rotate(12deg)}
+#story .c3{transform:translate3d(-120%,70%,120px) rotate(8deg)}
+#story[data-ch="1"] .c1{transform:translate3d(-62%,-18%,90px) rotate(-10deg);transition-delay:.05s}
+#story[data-ch="1"] .c2{transform:translate3d(58%,-30%,130px) rotate(9deg);transition-delay:.2s}
+#story[data-ch="1"] .c3{transform:translate3d(-8%,38%,170px) rotate(-3deg);transition-delay:.35s}
+/* ชั้นของคลิป แยกออกมาเป็น 3 มิติ */
+#story .ly{position:absolute;left:-6%;right:-6%;height:21%;border-radius:18px;display:flex;align-items:center;gap:10px;padding:0 14px;
+  font:800 15px Prompt,sans-serif;color:#0d0f14;opacity:0;transform:translateZ(0);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .5s;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#story .ly i{font-style:normal;font-size:24px}
+#story .l1{top:6%;background:#ffd400}#story .l2{top:29%;background:#3fd3ff}#story .l3{top:52%;background:#fff}#story .l4{top:75%;background:#ff6b5a;color:#fff}
+#story[data-ch="2"] .ly{opacity:1}
+#story[data-ch="2"] .l1{transform:translate3d(-12%,0,200px) rotateY(16deg)}
+#story[data-ch="2"] .l2{transform:translate3d(12%,0,150px) rotateY(-16deg);transition-delay:.12s}
+#story[data-ch="2"] .l3{transform:translate3d(-10%,0,100px) rotateY(12deg);transition-delay:.24s}
+#story[data-ch="2"] .l4{transform:translate3d(10%,0,50px) rotateY(-12deg);transition-delay:.36s}
+#story[data-ch="3"] .ly{opacity:0;transform:translateZ(0)}
+/* ป้ายลอยรอบโทรศัพท์ตอนท้าย */
+#story .orb{position:absolute;left:50%;top:50%;font:800 14px Prompt,sans-serif;background:#171a23;color:#fff;border:2px solid #ffd400;border-radius:999px;padding:6px 14px;white-space:nowrap;opacity:0;transition:opacity .5s;transform-style:preserve-3d}
+#story[data-ch="3"] .orb,#story[data-ch="4"] .orb{opacity:1;animation:storb 9s linear infinite}
+#story .o2{animation-delay:-3s!important}#story .o3{animation-delay:-6s!important}
+@keyframes storb{from{transform:translate(-50%,-50%) rotateY(0) translateZ(min(46vw,210px)) rotateY(0)}to{transform:translate(-50%,-50%) rotateY(360deg) translateZ(min(46vw,210px)) rotateY(-360deg)}}
+#story .go{position:absolute;bottom:15vh;left:50%;transform:translate(-50%,30px);opacity:0;transition:.5s;z-index:5;pointer-events:none}
+#story[data-ch="4"] .go{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#story .dots{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:grid;gap:8px;z-index:4}
+#story .dots b{width:8px;height:8px;border-radius:50%;background:#444b5a;transition:.3s}
+#story .dots b.on{background:#ffd400;height:22px;border-radius:6px;box-shadow:0 0 10px #ffd400}
+@media (min-width:900px){#story .stg{grid-template-columns:1fr 1fr;grid-template-rows:1fr}#story .cap{display:grid;align-items:center;text-align:left;padding:0 0 0 8vw}
+  #story .cap .ch{top:50%;transform:translateY(-40%) scale(.97);padding:0}#story .cap .ch.on{transform:translateY(-50%)}#story .cap p{margin:0}}
+@media (prefers-reduced-motion:reduce){#story .rig,#story .card,#story .ly,#story .cap .ch{transition:none!important}#story .orb,#story .sp,#story .s0 .hand{animation:none!important}}
+</style>
+<section id="story" data-ch="0" aria-label="เรื่องเล่า: จากรูปสินค้า สู่คลิปขายของ">
+  <div class="stg">
+    <div class="floor" aria-hidden="true"></div>
+    <div class="cap">
+      <div class="ch on"><small>บทที่ 1</small><h2>ของดี… แต่<em>ไม่มีใครหยุดดู</em></h2><p>รูปนิ่งๆ ในฟีด ถูกเลื่อนผ่านภายในเสี้ยววินาที</p></div>
+      <div class="ch"><small>บทที่ 2</small><h2>ส่ง<em>รูปสินค้า</em>มาไม่กี่รูป</h2><p>ถ่ายจากมือถือก็พอ บอกชื่อสินค้า ราคา จุดเด่น</p></div>
+      <div class="ch"><small>บทที่ 3</small><h2>หุ่นยนต์ AI <em>ประกอบคลิป</em>ทีละชั้น</h2><p>เขียนบท · พากย์ไทย · ซับตัวใหญ่ · เพลง เอฟเฟกต์ แอนิเมชัน</p></div>
+      <div class="ch"><small>บทที่ 4</small><h2>ได้<em>คลิปขายของ</em>พร้อมโพสต์</h2><p>ประมาณ 10–15 นาที กดโหลดไปลง TikTok · Reels · Shorts</p></div>
+      <div class="ch"><small>ตาคุณแล้ว</small><h2>ลองคลิปแรกของร้านคุณ</h2><p>เริ่มแค่ <b style="color:#ffd400">19 บาท</b> · ไม่ถูกใจ แก้ฟรี 1 ครั้ง</p></div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="rig" id="strig">
+        <div class="ph">
+          <div class="scr s0 on"><img src="img/sample-coffee.jpg" alt="" loading="lazy"><div class="scroll"><span class="hand">👆</span>เลื่อนผ่าน…</div></div>
+          <div class="scr s1"><div class="up">📷<br>ส่งรูปสินค้า<br><span style="font:500 13px Prompt;color:#c9cdd8">+ ชื่อ · ราคา · จุดเด่น</span></div></div>
+          <div class="scr s2"></div>
+          <div class="scr s4"><video id="stv" muted playsinline loop preload="none" poster="img/sample-coffee.jpg" data-src="https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sample-coffee.mp4"></video><span class="pl">▶ คลิปตัวอย่างจริงจากระบบ</span></div>
+        </div>
+        <div class="card c1" style="background-image:url(img/sample-coffee.jpg)"></div>
+        <div class="card c2" style="background-image:url(img/sample-shirt.jpg)"></div>
+        <div class="card c3" style="background:linear-gradient(135deg,#ffd400,#ff9f1a);display:grid;place-items:center;font-size:44px">🏷️</div>
+        <div class="ly l1"><i>📝</i>บทพูดขายของ</div>
+        <div class="ly l2"><i>🎙️</i>เสียงพากย์ไทย</div>
+        <div class="ly l3"><i>💬</i>ซับตัวใหญ่ทีละคำ</div>
+        <div class="ly l4"><i>✨</i>เพลง · เอฟเฟกต์</div>
+        <span class="orb o1">🎵 TikTok</span><span class="orb o2">📸 Reels</span><span class="orb o3">▶️ Shorts</span>
+      </div>
+    </div>
+    <a class="btn y glow go" href="#plans">🚀 เริ่ม 19 บาท →</a>
+    <div class="dots" aria-hidden="true"><b class="on"></b><b></b><b></b><b></b><b></b></div>
+  </div>
+</section>
+<script>
+(function(){
+  var st=document.getElementById('story');if(!st)return;
+  var rig=document.getElementById('strig'),caps=st.querySelectorAll('.cap .ch'),dots=st.querySelectorAll('.dots b'),
+      scr=st.querySelectorAll('.scr'),v=document.getElementById('stv'),stage=st.querySelector('.stg');
+  for(var i=0;i<14;i++){var s=document.createElement('i');s.className='sp';s.style.left=(Math.random()*100)+'%';s.style.top=(60+Math.random()*60)+'%';
+    s.style.animationDelay=(-Math.random()*7)+'s';s.style.transform='scale('+(.5+Math.random())+')';stage.appendChild(s)}
+  var POSE=[[-28,8,0],[22,-6,0],[-12,14,0],[0,0,0],[0,0,0]],SCR=[0,1,2,3,3],cur=-1;
+  function upd(){
+    var r=st.getBoundingClientRect(),tot=st.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,-r.top/Math.max(1,tot)));
+    st.style.setProperty('--p',p.toFixed(3));
+    var ch=Math.min(4,Math.floor(p*5)),k=p*5-ch,ps=POSE[ch];
+    rig.style.transform='rotateY('+(ps[0]+(ch<3?k*8:Math.sin(p*12)*4))+'deg) rotateX('+ps[1]+'deg) translateZ('+(ch==4?40:0)+'px)';
+    if(ch===cur)return;cur=ch;st.dataset.ch=ch;
+    caps.forEach(function(c,j){c.classList.toggle('on',j===ch)});dots.forEach(function(d,j){d.classList.toggle('on',j===ch)});
+    scr.forEach(function(s,j){s.classList.toggle('on',j===SCR[ch])});
+    if(ch>=3){if(!v.src)v.src=v.dataset.src;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else if(v.src){v.pause()}
+  }
+  var tk=0;addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(function(){tk=0;upd()})}},{passive:true});
+  addEventListener('resize',upd);upd();
+})();
+</script>
+
 <section id="how"><div class="w">
   <div class="sh"><small>ใช้ง่ายแค่ 3 ขั้น</small><h2>จ่ายเสร็จ ใช้งานได้เลย</h2><p>ไม่ต้องรอแอดมินตอบ ไม่ต้องส่งไฟล์ไปมา ทุกอย่างทำในมือถือ</p></div>
   <div class="steps">
