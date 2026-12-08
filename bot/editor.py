@@ -107,8 +107,43 @@ def make_shot(clip: Path, dur: float, style: int, out: Path):
     fit_length(out, dur, out.parent)
 
 
+def _is_client_photo(img) -> bool:
+    if not os.getenv("CLIENT_ORDER") or os.getenv("CLIENT_IMAGES_MODE") == "steps" or os.getenv("PHOTO_MOTION", "1") == "0":
+        return False
+    return str(img) in [x.strip() for x in os.getenv("CLIENT_IMAGES", "").split(",") if x.strip()]
+
+
+def product_shot(img: Path, dur: float, style: int, out: Path):
+    """รูปสินค้าจริงของลูกค้า -> เต็มจอ + กล้องขยับชัดๆ (ฟรี ไม่ใช้ AI เปลี่ยนภาพ ของในรูปตรงของจริง 100%)
+    0 ซูมพุ่งเข้า  1 แพนไล่  2 เอียงแบบ 3 มิติ  3 เริ่มกว้างแล้วซูมไปจุดเด่น"""
+    d = max(dur, 0.3)
+    cover = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1"
+    e = f"(1-exp(-t*3.2/{d}))"  # ease-out
+    if style == 0:
+        z = f"(1+0.20*(1-exp(-t*6))+0.05*t/{d})"
+        mv = f"scale=w='trunc(iw*{z}/2)*2':h=-2:eval=frame,crop={W}:{H}:(iw-{W})/2:'(ih-{H})*0.55'"
+    elif style == 1:
+        mv = (f"scale={int(W * 1.24)}:-2,crop={W}:{H}:x='(iw-{W})*{e}':y='(ih-{H})/2'")
+    elif style == 2:
+        a = f"(0.05*sin(2*PI*t/{d * 1.1:.3f})-0.02)"
+        mv = (f"scale={int(W * 1.22)}:-2,rotate=a='{a}':ow={int(W * 1.22)}:oh=ih:c=black,"
+              f"scale=w='trunc(iw*(1+0.06*t/{d})/2)*2':h=-2:eval=frame,crop={W}:{H}:(iw-{W})/2:(ih-{H})/2")
+    else:
+        z = f"(1+0.42*{e})"
+        mv = f"scale=w='trunc(iw*{z}/2)*2':h=-2:eval=frame,crop={W}:{H}:'(iw-{W})*0.5':'(ih-{H})*0.62'"
+    fc = (f"[0:v]{cover},{mv},setsar=1,fps={FPS},eq=contrast=1.05:saturation=1.12,vignette=PI/6,format=yuv420p[v]")
+    run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", img, "-t", f"{dur:.3f}",
+         "-filter_complex", fc, "-map", "[v]", *ENC, out])
+    _with_sweep(out)
+
+
 def art_shot(img: Path, dur: float, style: int, out: Path):
     """ภาพการ์ตูน -> ช็อตเคลื่อนไหว: พื้นหลังเบลอจากภาพเดียวกัน + ภาพหลักลอยเด่นมีเงา + กล้องซูม/แพนนุ่มๆ"""
+    if _is_client_photo(img):
+        try:
+            return product_shot(img, dur, style, out)
+        except Exception as e:
+            print(f"[product_shot] ใช้แบบกรอบแทน: {e}", flush=True)
     fw, fh = int(W * 0.9), int(H * 0.56)
     try:
         iw, ih = (int(x) for x in subprocess.run(
@@ -302,7 +337,8 @@ def _esc(s: str) -> str:
     return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
-FX_TRACK: Path | None = None  # แอนิเมชันประกอบ (bot/fx.py) ซ้อนก่อนซับ
+FX_TRACK: Path | None = None
+SHAKES: list = []  # เวลาที่ภาพสั่น (คำแรง เช่น เผ็ด! หม่าล่า!)  # แอนิเมชันประกอบ (bot/fx.py) ซ้อนก่อนซับ
 DRAMA: dict | None = None  # ตั้งโดย pipeline เมื่อเป็นละคร: {"cast", "spans", "lines"}
 
 
@@ -393,6 +429,13 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         lbl = f"[x{k}]"
         chain.append(f"{last}[{k}:v]xfade=transition={tr}:duration={T}:offset={starts[k]:.3f}{lbl}")
         last = lbl
+    if os.getenv("CLIENT_ORDER") and os.getenv("BEAT_PULSE", "1") != "0":
+        # ซูมกระแทกทุกครั้งที่เปลี่ยนฉาก + ภาพสั่นตอนพูดคำแรง (แบบคลิป TikTok)
+        zp = "+".join(f"0.06*between(t,{a:.2f},{a + 0.28:.2f})*(1-(t-{a:.2f})/0.28)" for a in starts[1:][:20]) or "0"
+        sh = "+".join(f"between(t,{b:.2f},{b + 0.4:.2f})*(1-(t-{b:.2f})/0.4)" for b in SHAKES[:6]) or "0"
+        chain.append(f"{last}scale=w='trunc(iw*(1.05+{zp})/2)*2':h=-2:eval=frame,"
+                     f"crop={W}:{H}:x='(iw-{W})/2+({sh})*16*sin(t*75)':y='(ih-{H})/2+({sh})*10*cos(t*63)',setsar=1[bp]")
+        last = "[bp]"
     if FX_TRACK and Path(FX_TRACK).exists():
         inputs += ["-i", FX_TRACK]
         chain.append(f"[{n}:v]scale={W}:{H}:flags=bicubic,format=rgba[fxz];{last}[fxz]overlay=0:0:format=auto:eof_action=pass[fxo]")

@@ -17,6 +17,8 @@ from pathlib import Path
 
 from . import config
 
+LAST_EVENTS: list = []
+STRONG = ("หม่าล่า", "เผ็ด", "แซ่บ", "จัดจ้าน", "ปัง", "เด็ด", "คุ้ม", "อร่อย")
 S = 2  # เรนเดอร์ครึ่งความละเอียด แล้วขยายตอนซ้อน (เร็วขึ้น 4 เท่า)
 W, H = config.WIDTH // S, config.HEIGHT // S
 
@@ -341,5 +343,7 @@ def track(timeline: list[dict], total: float, work: Path) -> Path | None:
     if not os.getenv("CLIENT_ORDER") or os.getenv("FX_ANIM", "1") == "0":
         return None
     ev = plan(timeline, total, os.getenv("BRIEF", ""))
+    global LAST_EVENTS
+    LAST_EVENTS = ev
     print(f"[fx] แอนิเมชันประกอบ: " + ", ".join(f"{e['type']}@{e['t']:.1f}" for e in ev), flush=True)
     return render(ev, total, work / "fx.mov")

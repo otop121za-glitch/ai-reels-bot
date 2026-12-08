@@ -201,10 +201,12 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     if pm:  # คลิปร้านลูกค้า: ตัวเลขราคาเป็นคำไฮไลต์ -> มีเสียงกริ๊งตอนพูดราคา
         hl += [x for x in re.findall(r"\d{2,}", pm.group(1)) if x not in hl][:3]
     fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, hl)
-    editor.FX_TRACK = None
+    editor.FX_TRACK, editor.SHAKES = None, []
     try:
         from . import fx
         editor.FX_TRACK = fx.track(timeline, t, work)
+        editor.SHAKES = [e["t"] + 0.1 for e in fx.LAST_EVENTS
+                         if e["type"] == "badge" and any(k in e["word"] for k in fx.STRONG)]
         if editor.FX_TRACK:
             _log(job, "✨ ใส่แอนิเมชัน: สติกเกอร์คำเด็ด อีโมจิลอย ไอเย็น/ประกาย การ์ดเมนู")
     except Exception as e:
