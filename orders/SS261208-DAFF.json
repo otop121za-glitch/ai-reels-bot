@@ -1,0 +1,22 @@
+{
+ "id": "SS261208-DAFF",
+ "customer": "ร้านป้าแดง",
+ "created": 1796733127.7338006,
+ "price": 0.0,
+ "deposit": 0.0,
+ "paid": false,
+ "revisions": 2,
+ "clips": [
+  {
+   "n": 1,
+   "title": "ขนมเปี๊ยะไส้ทะลัก",
+   "duration": 47.0,
+   "time": 1796733567.5912607,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261208-DAFF-1-6e9e159b.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261208-DAFF-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261208-DAFF-1-6e9e159b.mp4",
+   "caption": "ขนมเปี๊ยะไส้ทะลัก ร้านป้าแดง ไส้แน่น หอมกรุ่น อบใหม่ทุกวัน! โปรโมชั่นพิเศษ กล่องละ 99 บาท หรือ 3 กล่อง 279 บาท สั่งซื้อได้ทาง LINE @padaeng\n\n#ขนมเปี๊ยะ #ร้านป้าแดง #ขนมเปี๊ยะไส้ทะลัก #ของอร่อย #ขนมมงคล"
+  }
+ ]
+}
