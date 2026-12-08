@@ -40,6 +40,12 @@ on:
       character:
         description: "ตัวละคร (เช่น a:cat · เว้นว่าง = อัตโนมัติ)"
         default: ""
+      brand:
+        description: "ข้อความท้ายคลิป (ชื่อร้าน · เบอร์ · LINE) แทนค่าเริ่มต้น"
+        default: ""
+      imgmode:
+        description: "วิธีใช้รูป: steps (เรียงสอนใช้) / dense (รูปสินค้าเกือบทุกฉาก)"
+        default: "steps"
       own:
         description: "งานของร้านเอง (ใช้โควตาช่องเรา · ไฟล์เต็มไม่มีลายน้ำ · ใส่โลโก้ร้านท้ายคลิป)"
         type: boolean
@@ -83,9 +89,9 @@ jobs:
           SERIES_TAG: ${{ inputs.series }}
           END_TEXT: ${{ inputs.series && 'ติดตามตอนต่อไป' || '' }}
           CLIENT_IMAGES: ${{ inputs.images }}
-          CLIENT_IMAGES_MODE: ${{ inputs.images && 'steps' || '' }}
+          CLIENT_IMAGES_MODE: ${{ inputs.images && inputs.imgmode || '' }}
           BRAND_LOGO: ''
-          BRAND_NAME: ${{ inputs.own && 'สมองสะดุ้ง AI Studio · เริ่ม 19 บาท · samongsadung.pages.dev' || '' }}
+          BRAND_NAME: ${{ inputs.brand || inputs.own && 'สมองสะดุ้ง AI Studio · เริ่ม 19 บาท · samongsadung.pages.dev' || '' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || secrets.PEXELSAPIKEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY || secrets.PIXABAYAPIKEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || '583931048480-n1remvfecp4dpis9an2vsgnbrtsgrof2.apps.googleusercontent.com' }}
