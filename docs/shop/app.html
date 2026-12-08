@@ -471,5 +471,15 @@ function fixBox(c){const q=((window.ssCust||{}).queue||[]).filter(x=>x.fix===c.n
  draw();try{const d=JSON.parse(localStorage.getItem('ss_draft')||'{}');if(d.m&&!document.querySelector('input[name=m]:checked:not([value=""])'))ssPickChar(d.m)}catch(e){}})();
 </script>
 <script src="workroom.js"></script>
+<a class="fbchat" href="https://www.facebook.com/share/1KWUKcJwtB/" target="_blank" rel="noopener" aria-label="ทักแชทเพจ Facebook ส่งรูปมา เราทำคลิปให้">💬<span>ทักแชท<br><small>ส่งรูปมา เราทำให้</small></span></a>
+<style>.fbchat{position:fixed;left:14px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px;background:#0866ff;color:#fff!important;text-decoration:none;border-radius:999px;padding:9px 16px 9px 12px;font:700 15px/1.15 Prompt,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4)}.fbchat small{font:500 11.5px Prompt,sans-serif;opacity:.9}.fbchat:focus-visible{outline:3px solid #ffd400;outline-offset:3px}@media (max-width:380px){.fbchat span{display:none}}</style>
+<script>/* เปิดจากหน้าหลังร้าน (รับงานจากแชท): กรอกเรื่อง + ชื่อร้านท้ายคลิปให้ */
+addEventListener('load',()=>{try{if(!location.hash||location.hash.indexOf('t=')<0)return;const h=new URLSearchParams(location.hash.slice(1)),t=h.get('t')||'',b=h.get('b')||'',ch=h.get('ch')||'';
+ const set=()=>{const tb=document.getElementById('tbox');if(!tb||document.getElementById('app').hidden)return false;tb.value=t;tb.dispatchEvent(new Event('input',{bubbles:true}));
+  const bn=document.getElementById('bname');if(bn&&b){bn.value=b;bn.dispatchEvent(new Event('input',{bubbles:true}))}const cn=document.getElementById('chname');if(cn&&ch){cn.value=ch;cn.dispatchEvent(new Event('input',{bubbles:true}))}
+  const pr=document.querySelector('#ssel option[value="promo"]');if(pr){document.getElementById('ssel').value='promo';document.getElementById('ssel').dispatchEvent(new Event('change',{bubbles:true}))}
+  history.replaceState(null,'',location.pathname);tb.scrollIntoView({block:'center'});const m=document.getElementById('omsg');if(m)m.textContent='📨 กรอกงานจากแชทให้แล้ว แนบรูปสินค้าของลูกค้า แล้วกดส่งได้เลย';return true};
+ let n=0;const iv=setInterval(()=>{if(set()||++n>40)clearInterval(iv)},500)}catch(e){}});
+</script>
 </body>
 </html>

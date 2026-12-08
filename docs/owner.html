@@ -71,6 +71,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
 .edit .full{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:600px){.kpis,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.edit{grid-template-columns:minmax(0,1fr)}}
 .nc{margin-top:10px;background:#0f131c;border:1.5px solid var(--yl);border-radius:14px;padding:12px;font:600 14px Prompt,sans-serif}.nc b{display:block;font:800 24px Prompt,sans-serif;color:var(--yl);letter-spacing:2px;margin:4px 0}
+.chato details{border-top:1px solid #2a3142;padding:10px 0}.chato summary{cursor:pointer;font:700 15px Prompt,sans-serif}.chato .cf{display:grid;gap:8px;margin:10px 0}.chato .cf input,.chato .cf select{font:16px "IBM Plex Sans Thai";padding:10px 12px;border:1.5px solid #343c50;border-radius:12px;background:#0d0f14;color:#fff;width:100%;box-sizing:border-box}.canned{display:grid;gap:8px;margin-top:10px}.canned div{background:#0f131c;border:1px solid #2a3142;border-radius:12px;padding:10px;white-space:pre-wrap;font-size:14px}.canned button{margin-top:6px}
 </style>
 </head>
 <body>
@@ -121,6 +122,22 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font:600 13px Pr
       <button class="btn g" id="gift">🎁 สร้างรหัสทดลองฟรี</button>
     </div>
     <div class="nc gbox" id="gbox" hidden></div>
+    <section class="card chato" id="chato" aria-labelledby="chatoh">
+      <h2 id="chatoh">📨 รับงานจากแชท</h2>
+      <p class="muted" style="margin:4px 0 10px">ลูกค้าไม่สะดวกทำเอง: กรอกแทน → เปิดห้องทำงานของคุณ → กดส่ง ได้คลิปแล้วส่งกลับในแชท</p>
+      <details open><summary><b>① ทำคลิปแทนลูกค้า</b></summary>
+        <div class="cf"><input id="co_shop" placeholder="ชื่อร้านลูกค้า"><input id="co_item" placeholder="สินค้า *"><input id="co_price" placeholder="ราคา / โปร"><input id="co_pt" placeholder="จุดเด่น"><input id="co_ct" placeholder="ช่องทางสั่งซื้อ เช่น LINE @ร้าน · โทร"></div>
+        <div class="acts"><button class="btn y" id="co_go">🤖 เปิดห้องทำงาน พร้อมข้อความนี้</button></div>
+        <p class="muted" style="font-size:13px;margin:6px 0 0">ห้องทำงานจะกรอกเรื่อง + ชื่อร้านท้ายคลิปให้ แนบรูปสินค้าที่ลูกค้าส่งมา แล้วกด "ส่งให้หุ่นยนต์ทำเลย!" (ใช้เครดิตบัญชีคุณ)</p>
+      </details>
+      <details><summary><b>② ส่งลิงก์จ่ายเงินให้ลูกค้า</b></summary>
+        <div class="cf"><select id="co_plan"><option value="t1">ลองก่อน 1 คลิป · 19 บาท</option><option value="c10">10 คลิป · 179 บาท</option><option value="c20" selected>20 คลิป · 299 บาท</option><option value="c50">50 คลิป · 599 บาท</option><option value="m30">รายเดือน 30 คลิป · 349 บาท</option></select></div>
+        <div class="acts"><button class="btn y" data-copy="pay">📋 คัดลอกข้อความ + ลิงก์จ่าย</button></div>
+      </details>
+      <details><summary><b>③ ข้อความตอบแชทสำเร็จรูป</b></summary>
+        <div class="canned" id="canned"></div>
+      </details>
+    </section>
     <div class="tabs" role="group" aria-label="กรอง"><button data-f="all" aria-pressed="true">ทั้งหมด</button><button data-f="wait" aria-pressed="false">⏳ รอเช็กเงิน</button><button data-f="ok" aria-pressed="false">✅ ยืนยันแล้ว</button><button data-f="rev" aria-pressed="false">⛔ ระงับ</button><button data-f="test" aria-pressed="false">🧪 ทดสอบ</button></div>
     <div id="list"><p class="muted">กำลังโหลด…</p></div>
     <p class="muted" style="margin:24px 0">ขั้นตอนทุกครั้งที่มีลูกค้าจ่าย: มือถือแจ้งเตือนพร้อมสลิป → เช็กแอปธนาคาร → เงินเข้า กด <b>✅ เงินเข้าแล้ว</b> · ไม่เข้า กด <b>⛔ ระงับ</b> · <button class="btn" id="logout" style="min-height:30px">ลบโทเคนออกจากเครื่องนี้</button></p>
@@ -309,5 +326,23 @@ $('gift').onclick=async()=>{
  catch(err){toast('⚠️ '+err.message)}finally{b.disabled=false}};
 </script>
 <script src="shop/bgfx.js"></script>
+<script>
+(()=>{const $=id=>document.getElementById(id),SHOP='https://samongsadung.pages.dev/docs/shop/';
+ const toast=t=>{const el=$('toast');if(!el)return alert(t);el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2200)};
+ const cp=async t=>{try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว ✓ วางในแชทลูกค้าได้เลย')}catch(e){prompt('คัดลอกข้อความนี้',t)}};
+ const PL={t1:['ลองก่อน 1 คลิป',19],c10:['10 คลิป (แถม 2)',179],c20:['20 คลิป (แถม 5)',299],c50:['50 คลิป (แถม 15)',599],m30:['รายเดือน 30 คลิป',349]};
+ $('co_go').onclick=()=>{const v=id=>$(id).value.trim(),it=v('co_item');if(!it){toast('ใส่ชื่อสินค้าก่อนครับ');$('co_item').focus();return}
+  const shop=v('co_shop'),t=`${shop?'ร้าน'+shop.replace(/^ร้าน/,'')+': ':''}แนะนำ${it}\nสินค้า: ${it}`+(v('co_price')?`\nราคา/โปร: ${v('co_price')}`:'')+(v('co_pt')?`\nจุดเด่น: ${v('co_pt')}`:'')+(v('co_ct')?`\nสั่งซื้อ/ที่ตั้ง: ${v('co_ct')}`:'');
+  const b=[shop,v('co_ct')].filter(Boolean).join(' · ');window.open(SHOP+'app.html#'+new URLSearchParams({t,b,ch:shop}).toString(),'_blank')};
+ const payMsg=()=>{const k=$('co_plan').value,[n,p]=PL[k];return `สรุปออเดอร์: ${n} · ${p} บาท 😊\nจ่ายผ่านพร้อมเพย์ได้ที่ลิงก์นี้เลยค่ะ (สแกน QR แล้วแนบสลิป)\n👉 ${SHOP}pay.html?plan=${k}\nจ่ายเสร็จแจ้งในแชทได้เลยนะคะ`};
+ const C=[['ตอบราคา',`สวัสดีค่ะ 😊 ร้านเราทำคลิปขายของด้วย AI มือใหม่ก็ใช้ได้ค่ะ แค่ส่งชื่อสินค้า + รูป ได้คลิปพากย์ไทยใน 15 นาที\n💛 ลองก่อน 1 คลิป 19 บาท\n🔥 20 คลิป 299 บาท (แถม 5)\nขายอะไรอยู่คะ? ส่งรูปสินค้ามาได้เลย เดี๋ยวแนะนำแบบคลิปให้ค่ะ`],
+  ['ขอข้อมูลทำคลิป',`รบกวนส่งข้อมูลมาในแชทนี้ได้เลยค่ะ\n📸 รูปสินค้าจริง 3–5 รูป\n💰 ราคา / โปร\n⭐ จุดเด่นที่อยากเน้น\n📞 ช่องทางสั่งซื้อที่จะขึ้นท้ายคลิป (LINE / เบอร์)\nได้ครบแล้วทำให้เลย ประมาณ 15 นาทีค่ะ`],
+  ['ได้รับเงินแล้ว',`ได้รับยอดแล้วค่ะ ขอบคุณมากนะคะ 🙏 กำลังทำคลิปให้ ประมาณ 15 นาทีเสร็จ เดี๋ยวส่งให้ในแชทนี้เลยค่ะ`],
+  ['ส่งคลิป + ขอรีวิว',`คลิปเสร็จแล้วค่ะ 🎉 กดดาวน์โหลดแล้วโพสต์ได้เลยนะคะ ถ้าอยากแก้ตรงไหน บอกได้ แก้ให้ฟรี 1 ครั้งค่ะ\nถ้าชอบ รบกวนรีวิวเพจให้หน่อยนะคะ ตามที่รู้สึกจริงได้เลย 💛`],
+  ['สอนสั่งเอง',`สั่งเองได้ใน 3 ขั้นค่ะ 👇\n① ใส่ชื่อสินค้า + รูป ② สแกนจ่าย ③ แนบสลิปกดส่ง แล้วหุ่นยนต์ทำคลิปให้เลย\n👉 ${SHOP}pay.html?plan=t1\nติดตรงไหนทักมาได้เลยนะคะ 😊`]];
+ $('canned').innerHTML=C.map(([h,t],i)=>`<div><b>${h}</b>\n${t.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')}<br><button class="btn" data-c="${i}">📋 คัดลอก</button></div>`).join('');
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-copy]');if(!b||!b.closest('#chato'))return;if(b.dataset.copy==='pay')cp(payMsg());else cp(C[+b.dataset.c][1])});
+})();
+</script>
 </body>
 </html>
