@@ -51,6 +51,11 @@ nav{border-bottom:1px solid #1d2230}
 .qact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.qb{all:unset;cursor:pointer;background:#fff;color:#0d2a66;font:700 14px Prompt,sans-serif;border-radius:999px;padding:9px 14px}.qb:focus-visible{outline:3px solid var(--yl)}
 .qhelp{margin:10px 4px 0;font-size:13px;line-height:1.5;color:#dbe4ff}
 .agree{display:flex!important;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;margin:6px 0 12px}.agree input{width:20px;height:20px;flex:none;margin-top:2px}.agree a{color:var(--yl,#ffd400)}
+.easy{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0 0;font:700 14px Prompt,sans-serif}.easy span{background:rgba(255,212,0,.12);border:1px solid rgba(255,212,0,.45);color:var(--yl);border-radius:999px;padding:6px 12px}
+.prod h2 small{display:block;font:500 14px "IBM Plex Sans Thai";color:var(--mute);margin-top:4px}.prod textarea{font:16px "IBM Plex Sans Thai";padding:12px 14px;border:1.5px solid #343c50;border-radius:12px;background:#0d0f14;color:#fff;width:100%;min-height:72px;resize:vertical}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 10px}.pics div{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.pics img{width:100%;height:100%;object-fit:cover}.pics button{all:unset;position:absolute;top:2px;right:2px;background:#000c;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font:700 13px/22px sans-serif;cursor:pointer}
+.chatb{display:block;text-align:center;margin:10px 0 0;font:600 14.5px Prompt,sans-serif;color:var(--mute)}.chatb a{color:var(--yl)}
+.firstok{background:rgba(31,157,85,.15);border:1.5px solid #1f9d55;border-radius:14px;padding:12px;margin:12px 0;font:600 15px Prompt,sans-serif;color:#b7f5cf}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="สมองสะดุ้ง AI Studio"><meta property="og:title" content="เพิ่มเครดิต · สมองสะดุ้ง AI Studio"><meta property="og:description" content="จ่ายผ่านพร้อมเพย์ ใช้ได้ทันที แพ็กทดลอง 19 บาท ได้ 1 คลิป"><meta property="og:url" content="https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/pay.html"><meta property="og:image" content="https://otop121za-glitch.github.io/ai-reels-bot/docs/shop/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="th_TH"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="จ่ายผ่านพร้อมเพย์ ใช้ได้ทันที แพ็กทดลอง 19 บาท ได้ 1 คลิป">
@@ -60,6 +65,19 @@ nav{border-bottom:1px solid #1d2230}
 <nav><div class="w"><img src="../brand/sara.png" alt=""><a href="./">สมองสะดุ้ง AI Studio</a></div></nav>
 <main class="w">
   <div class="test" id="testBar" hidden>🧪 โหมดทดสอบ — QR นี้เป็นเบอร์ตัวอย่าง ห้ามโอนเงินจริง</div>
+  <div class="easy" aria-label="ขั้นตอน"><span>① ใส่สินค้า</span><span>② สแกนจ่าย</span><span>③ แนบสลิป กดส่ง</span></div>
+  <section class="card prod" id="prod" aria-labelledby="prodh">
+    <h2 id="prodh">🛍️ สินค้าที่จะทำคลิปแรก<small>กรอกตอนนี้เลย จ่ายเสร็จหุ่นยนต์เริ่มทำคลิปให้ทันที ไม่ต้องเข้าห้องทำงาน</small></h2>
+    <label style="margin-top:14px">ชื่อร้าน<input id="fp_shop" maxlength="40" placeholder="เช่น ร้านป้าแดง"></label>
+    <label>สินค้า *<input id="fp_item" maxlength="80" placeholder="เช่น ขนมเปี๊ยะไส้ทะลัก / แผ่นปูน 40×40 ซม."></label>
+    <label>ราคา / โปร<input id="fp_price" maxlength="80" placeholder="เช่น กล่องละ 99 · 3 กล่อง 279"></label>
+    <label>จุดเด่น <small style="font-weight:500;color:var(--mute)">(ไม่ใส่ก็ได้)</small><textarea id="fp_pt" maxlength="200" placeholder="เช่น ไส้แน่น อบใหม่ทุกวัน มีส่ง"></textarea></label>
+    <label>ช่องทางสั่งซื้อ (ขึ้นท้ายคลิป)<input id="fp_ct" maxlength="80" placeholder="เช่น LINE @ร้านของฉัน · โทร 08x-xxx-xxxx"></label>
+    <label class="file" for="fp_img">📸 แนบรูปสินค้าจริง (ไม่เกิน 5 รูป) <small style="display:block;color:var(--mute);font-weight:500">มีรูป = ภาพในคลิปเป็นสินค้าของคุณจริงๆ</small></label>
+    <input id="fp_img" type="file" accept="image/*" multiple hidden>
+    <div class="pics" id="fp_pics"></div>
+    <small class="chatb">ไม่สะดวกกรอกเอง? <a href="https://www.facebook.com/share/1KWUKcJwtB/" target="_blank" rel="noopener">💬 ทักแชทเพจ ส่งรูปมา เราทำให้</a></small>
+  </section>
   <div class="card">
     <h2>ชำระเงิน</h2>
     <div class="ref">เลขที่ออเดอร์ <b id="ref"></b></div>
@@ -91,9 +109,10 @@ nav{border-bottom:1px solid #1d2230}
     <div style="font-size:44px;line-height:1">🎉</div>
     <h2 style="margin:6px 0 4px" id="doneh">ชำระเงินเรียบร้อย ใช้งานได้เลย!</h2>
     <p style="margin:0;color:var(--mute)" id="plan"></p>
+    <div class="firstok" id="firstok" hidden>🤖 หุ่นยนต์ได้รับข้อมูลสินค้าแล้ว กำลังเริ่มทำคลิปแรก (ประมาณ 15 นาที) กดปุ่มด้านล่างเพื่อดูความคืบหน้า คลิปเสร็จแล้วกดบันทึกได้เลย</div>
     <div class="codebox"><small>รหัสเข้าห้องทำงานของคุณ</small><b id="code"></b><button type="button" id="copy">คัดลอกรหัส</button></div>
     <p style="margin:0 0 12px;color:#c9cdd8;font-size:15px">📸 แคปหน้าจอนี้เก็บไว้ ใช้รหัสนี้เข้าห้องทำงานได้จากทุกเครื่อง</p>
-    <a class="btn" href="app.html">🤖 เข้าห้องทำงาน สั่งหุ่นยนต์เลย →</a>
+    <a class="btn" href="app.html" id="goapp">🤖 เข้าห้องทำงาน สั่งหุ่นยนต์เลย →</a>
     <p style="margin:12px 0 0;color:var(--mute);font-size:13.5px">ร้านจะตรวจยอดเงินอีกครั้ง หากยอดไม่ถูกต้อง บัญชีจะถูกระงับ</p>
   </section>
 </main>
@@ -172,6 +191,23 @@ async function enc(obj){PUB=PUB||await crypto.subtle.importKey('jwk',await (awai
  const d=await crypto.subtle.encrypt({name:'AES-GCM',iv},ak,new TextEncoder().encode(JSON.stringify(obj)));
  const k=await crypto.subtle.encrypt({name:'RSA-OAEP'},PUB,key);const b=x=>{const u=new Uint8Array(x);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
  return btoa(JSON.stringify({k:b(k),iv:b(iv),d:b(d)}))}
+
+/* คลิปแรก: เก็บรูปสินค้า (ไม่เกิน 5) แล้วส่งคำสั่งทำคลิปต่อจากการสมัครทันที */
+let FP=[];
+function fpDraw(){$('fp_pics').innerHTML=FP.map((b,i)=>`<div><img src="${URL.createObjectURL(b)}" alt="รูปสินค้า ${i+1}"><button type="button" data-i="${i}" aria-label="ลบรูป">×</button></div>`).join('')}
+$('fp_img').onchange=e=>{[...e.target.files].slice(0,5-FP.length).forEach(f=>FP.push(f));e.target.value='';fpDraw()};
+$('fp_pics').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){FP.splice(+b.dataset.i,1);fpDraw()}};
+async function fpShrink(blob,side,q){const im=await createImageBitmap(blob),k=Math.min(1,side/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(b)})}
+function fpBrief(){const v=id=>($(id).value||'').trim().replace(/\s+/g,' '),shop=v('fp_shop'),it=v('fp_item'),pr=v('fp_price'),pt=v('fp_pt'),ct=v('fp_ct');if(!it)return null;
+ return {shop,ct,t:`${shop?'ร้าน'+shop.replace(/^ร้าน/,'')+': ':''}แนะนำ${it}\nสินค้า: ${it}`+(pr?`\nราคา/โปร: ${pr}`:'')+(pt?`\nจุดเด่น: ${pt}`:'')+(ct?`\nสั่งซื้อ/ที่ตั้ง: ${ct}`:''),it,pr,pt}}
+async function sendFirst(code){const fb=fpBrief();if(!fb)return false;
+ let body='';for(const [side,q] of [[1080,.72],[900,.62],[720,.55],[560,.5],[440,.45]]){const img=[];for(const b of FP)img.push(await fpShrink(b,side,q));
+  body=await enc({c:code,t:fb.t,s:'promo',m:'',face:'',v:'',vs:'footage',n:1,cn:'',sr:'',img,brand:{name:[fb.shop,fb.ct].filter(Boolean).join(' · '),ch:fb.shop,logo:''},first:1,ts:Date.now()});if(body.length<=1.85e6)break}
+ const r=await fetch(`https://ntfy.sh/${REQ}`,{method:'PUT',headers:{'Filename':'r.txt','Priority':'1'},body});if(!r.ok)return false;
+ try{if(fb.shop)localStorage.setItem('ss_bname',[fb.shop,fb.ct].filter(Boolean).join(' · '));if(fb.shop)localStorage.setItem('ss_chname',fb.shop);
+  if(!localStorage.getItem('ss_shop'))localStorage.setItem('ss_shop',JSON.stringify({name:fb.shop,items:[{id:'i'+Date.now().toString(36),p:fb.it,price:fb.pr}],hl:fb.pt,ct:fb.ct}))}catch(x){}
+ kick();return true}
 let slipBlob=null;
 $('slip').onchange=async e=>{const file=e.target.files[0];if(!file)return;const img=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(img.width,img.height));
  const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -189,6 +225,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const m=$('msg'),fd=new FormData(e.
   if(plan){const top=!!OLD,code=OLD||newCode();const s64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.onerror=()=>r('');fr.readAsDataURL(slipBlob)});
    const rq=await fetch(`https://ntfy.sh/${REQ}`,{method:'PUT',headers:{'Filename':'r.txt','Priority':'1'},body:await enc({type:'signup',slip:s64,agree:'2026-12-02',c:code,plan,rf:(()=>{try{return localStorage.getItem('ss_ref')||''}catch(x){return ''}})(),name:fd.get('name'),contact:fd.get('contact'),amt:a,ref,test,ts:Date.now()})});if(!rq.ok)throw 0;kick();
    try{localStorage.setItem('ss_code',code);if(plan==='t1')localStorage.setItem('ss_trial','1');if(top)localStorage.setItem('ss_topup',JSON.stringify({code,add:PLANS[plan].c+bonusOf(plan),t:Date.now()}));else localStorage.setItem('ss_signup',JSON.stringify({code,plan,name:fd.get('name'),credits:PLANS[plan].c+bonusOf(plan),t:Date.now()}))}catch(x){}
+   let first=false;try{first=await sendFirst(code)}catch(x){}$('firstok').hidden=!first;if(first){$('goapp').textContent='👀 ดูหุ่นยนต์ทำคลิปแรก →';$('prod').hidden=true}
    $('f').hidden=true;$('done').hidden=false;$('code').textContent=code;$('plan').textContent=(top?'เพิ่ม ':'')+PLANS[plan].n;if(top)$('doneh').textContent='เพิ่มเครดิตเรียบร้อย ใช้ได้เลย!';return}
   m.style.color='#1f9d55';m.textContent=`✅ แจ้งชำระเงินแล้ว (ออเดอร์ ${ref}) ร้านจะตรวจยอดและติดต่อกลับเร็วที่สุดครับ`;e.target.reset();$('prev').innerHTML='';slipBlob=null}
  catch(err){m.style.color='#c0392b';m.textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะครับ';$('send').disabled=false}};
