@@ -1,0 +1,22 @@
+{
+ "id": "SS261208-HVPR",
+ "customer": "ร้านป้าแดง",
+ "created": 1796734343.887982,
+ "price": 0.0,
+ "deposit": 0.0,
+ "paid": false,
+ "revisions": 2,
+ "clips": [
+  {
+   "n": 1,
+   "title": "ขนมเปี๊ยะไส้ทะลัก",
+   "duration": 28.2,
+   "time": 1796734901.8627236,
+   "preview": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261208-HVPR-1-5a5fbe08.mp4",
+   "thumb": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261208-HVPR-1.jpg",
+   "enc": null,
+   "full": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/orders/SS261208-HVPR-1-5a5fbe08.mp4",
+   "caption": "ขนมเปี๊ยะไส้ทะลัก อบใหม่ทุกวัน ไส้แน่นเน้นๆ อิ่มคุ้มแน่นอนครับ สั่งซื้อได้ที่ ไลน์ @padaeng\n\n#ขนมเปี๊ยะ #ขนมมงคล #ร้านป้าแดง #ของอร่อยบอกต่อ #ขนมเปี๊ยะไส้ทะลัก"
+  }
+ ]
+}
