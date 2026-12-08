@@ -302,6 +302,7 @@ def _esc(s: str) -> str:
     return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+FX_TRACK: Path | None = None  # แอนิเมชันประกอบ (bot/fx.py) ซ้อนก่อนซับ
 DRAMA: dict | None = None  # ตั้งโดย pipeline เมื่อเป็นละคร: {"cast", "spans", "lines"}
 
 
@@ -392,6 +393,10 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         lbl = f"[x{k}]"
         chain.append(f"{last}[{k}:v]xfade=transition={tr}:duration={T}:offset={starts[k]:.3f}{lbl}")
         last = lbl
+    if FX_TRACK and Path(FX_TRACK).exists():
+        inputs += ["-i", FX_TRACK]
+        chain.append(f"[{n}:v]scale={W}:{H}:flags=bicubic,format=rgba[fxz];{last}[fxz]overlay=0:0:format=auto:eof_action=pass[fxo]")
+        last = "[fxo]"
     sub = ass.resolve().as_posix().replace(":", r"\:")
     grade = ("eq=contrast=1.05:saturation=1.08,colorbalance=rm=0.03:gm=0.01:bm=-0.03,"  # โทนอุ่นแบบโฆษณา ทุกฉากเป็นชุดเดียวกัน
              "vignette=PI/5.5,noise=alls=4:allf=t,")
@@ -430,7 +435,10 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         pass
     elif mt:
         mi = add_input(mt)
-        chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=-40:y=H-h-130:format=auto:eof_action=pass,{tail}")
+        if os.getenv("CLIENT_ORDER"):  # คลิปขายของ: พรีเซนเตอร์ตัวเล็กมุมขวาล่าง ไม่บังสินค้า
+            chain.append(f"[{mi}:v]format=rgba,scale=400:-1[mz];{last}[mz]overlay=x=W-w+20:y=H-h-40:format=auto:eof_action=pass,{tail}")
+        else:
+            chain.append(f"[{mi}:v]format=rgba[mz];{last}[mz]overlay=x=-40:y=H-h-130:format=auto:eof_action=pass,{tail}")
     else:
         chain.append(f"{last}{tail}")
     ni = add_input(nar)

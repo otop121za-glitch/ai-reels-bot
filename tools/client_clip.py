@@ -147,8 +147,12 @@ def brand_end(src: Path, dst: Path, logo: str, name: str) -> bool:
     card = dst.with_suffix(".end.png")
     if not _end_card(w, h, logo, name[:60], card):
         return False
-    chain = (f"[1:v]scale={w}:{h},format=rgba,fade=in:st={t0:.2f}:d=0.4:alpha=1[c];"
-             f"[0:v][c]overlay=0:0:shortest=1:enable='gte(t,{t0:.2f})'[v]")
+    # การ์ดเด้งเข้า: 0.82 -> 1.06 -> 1.0 (ดูมีชีวิต ไม่ใช่ภาพนิ่งโผล่มาเฉยๆ)
+    k = f"(t-{t0:.2f})"
+    sc = f"if(lt({k},0),0.82,if(lt({k},0.28),0.82+0.24*{k}/0.28,max(1,1.06-({k}-0.28)/0.16*0.06)))"
+    chain = (f"[1:v]scale={w}:{h},format=rgba,scale=w='trunc({w}*{sc}/2)*2':h=-2:eval=frame,"
+             f"fade=in:st={t0:.2f}:d=0.25:alpha=1[c];"
+             f"[0:v][c]overlay=x=(W-w)/2:y=(H-h)/2:shortest=1:enable='gte(t,{t0:.2f})'[v]")
     try:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-loop", "1", "-t", f"{d:.2f}", "-i", str(card),
                         "-filter_complex", chain, "-map", "[v]", "-map", "0:a?",

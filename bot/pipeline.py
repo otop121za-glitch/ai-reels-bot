@@ -201,6 +201,14 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     if pm:  # คลิปร้านลูกค้า: ตัวเลขราคาเป็นคำไฮไลต์ -> มีเสียงกริ๊งตอนพูดราคา
         hl += [x for x in re.findall(r"\d{2,}", pm.group(1)) if x not in hl][:3]
     fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, hl)
+    editor.FX_TRACK = None
+    try:
+        from . import fx
+        editor.FX_TRACK = fx.track(timeline, t, work)
+        if editor.FX_TRACK:
+            _log(job, "✨ ใส่แอนิเมชัน: สติกเกอร์คำเด็ด อีโมจิลอย ไอเย็น/ประกาย การ์ดเมนู")
+    except Exception as e:
+        _log(job, f"⚠️ ข้ามแอนิเมชันประกอบ: {e}")
     final = config.OUTPUT_DIR / f"{name}.mp4"
     music = editor.pick_music(config.BASE_DIR / "music")
     mood = sc.get("music_mood", "chill")
