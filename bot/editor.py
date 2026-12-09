@@ -514,7 +514,7 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
     grade = ("eq=contrast=1.05:saturation=1.08,colorbalance=rm=0.03:gm=0.01:bm=-0.03,"  # โทนอุ่นแบบโฆษณา ทุกฉากเป็นชุดเดียวกัน
              "vignette=PI/5.5,noise=alls=4:allf=t,")
     if HORROR:  # หนังผี: มืดลง สีจืด อมเขียวฟ้า ขอบมืดหนัก เม็ดฟิล์ม + ไฟกะพริบเบาๆ
-        grade = ("eq=contrast=1.14:brightness='-0.07+0.02*sin(t*7)*sin(t*2.3)':saturation=0.55:eval=frame,"
+        grade = ("eq=contrast=1.10:brightness='-0.035+0.02*sin(t*7)*sin(t*2.3)':saturation=0.55:eval=frame,"
                  "colorbalance=rs=-0.06:gs=0.02:bs=0.09:rm=-0.04:gm=0.03:bm=0.05,"
                  "vignette=PI/3.4,noise=alls=10:allf=t,")
     tail = (grade + f"drawbox=x=0:y=ih-14:w='iw*t/{total:.3f}':h=14:color=0xFFD400@0.95:t=fill,"

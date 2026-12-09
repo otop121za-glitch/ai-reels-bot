@@ -199,6 +199,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                     lum = editor.mean_luma(shot)
                     if lum is not None and lum > 0.42:
                         issues = [f"ภาพสว่างเกินสำหรับเรื่องผี ({lum:.0%})"]
+                    elif lum is not None and lum < 0.06:
+                        issues = [f"ภาพมืดจนมองไม่เห็นอะไร ({lum:.0%})"]
                 if not issues:
                     break
                 _log(job, f"🔍 QA เจอ {', '.join(issues[:3])} -> เปลี่ยนฟุตเทจ")
