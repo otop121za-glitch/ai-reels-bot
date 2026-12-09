@@ -133,6 +133,20 @@ def _end_card(w: int, h: int, logo: str, name: str, out: Path) -> bool:
         return False
 
 
+def feed45(src: Path, dst: Path) -> bool:
+    """9:16 -> 4:5 (1080x1350): คลิปเต็มความสูงตรงกลาง + พื้นหลังเบลอจากคลิปเดียวกัน (ไม่ตัดซับ/ราคา)"""
+    try:
+        fc = ("[0:v]split[a][b];[a]scale=1080:1350:force_original_aspect_ratio=increase,crop=1080:1350,gblur=sigma=28,"
+              "eq=brightness=-0.08[bg];[b]scale=-2:1350[fg];[bg][fg]overlay=(W-w)/2:0,setsar=1,format=yuv420p[v]")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-filter_complex", fc, "-map", "[v]", "-map", "0:a?",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "copy", "-movflags", "+faststart", str(dst)],
+                       check=True, timeout=600)
+        return dst.exists() and dst.stat().st_size > 10000
+    except Exception as e:
+        print(f"⚠️ ทำไฟล์ 4:5 ไม่สำเร็จ: {e}", flush=True)
+        return False
+
+
 def brand_end(src: Path, dst: Path, logo: str, name: str) -> bool:
     """การ์ดท้ายคลิป 4.5 วินาที: พื้นเต็มจอสะอาด (ไม่ทับภาพเดิม) + โลโก้ + ชื่อร้าน/ช่องทางติดต่อของลูกค้า"""
     if not (logo and Path(logo).exists()) and not name:
@@ -199,6 +213,11 @@ for i in range(COUNT):
         u = media.upload(full)
         clip = {"n": n, "title": res.get("title") or f"คลิปที่ {n}", "duration": res.get("duration"), "time": time.time(),
                 "preview": u, "thumb": media.upload(th), "enc": None, "full": u, "caption": res.get("caption") or ""}
+        if not os.getenv("CLIENT_LONG"):  # คลิปขายของ: ทำไฟล์ 4:5 ไว้ลงโพสต์ฟีด/แอด Facebook-IG ด้วย
+            fd = out / f"{OID}-{n}-{os.urandom(4).hex()}-4x5.mp4"
+            if feed45(path, fd):
+                clip["feed"] = media.upload(fd)
+                print("🟦 ทำไฟล์ 4:5 สำหรับโพสต์ฟีดแล้ว", flush=True)
     else:
         watermark(path, pv)
         enc.write_bytes(youtube._fernet().encrypt(path.read_bytes()))

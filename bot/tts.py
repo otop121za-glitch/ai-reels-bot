@@ -1,5 +1,6 @@
 """เสียงพากย์ภาษาไทย: Microsoft Edge TTS (เสียงดีกว่า) -> สำรองด้วย Google TTS"""
 import asyncio
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -40,6 +41,13 @@ def reset_voice():
     _LOCKED.clear()
 
 
+def _rate() -> str:
+    """ความเร็วเสียงพากย์: ปกติเร็วขึ้นนิด (+6%) ฟังกระชับ · เรื่องผีช้าลงนิดให้หลอน · ตั้งเองได้ด้วย TTS_RATE"""
+    if os.getenv("TTS_RATE"):
+        return os.getenv("TTS_RATE")
+    return "-4%" if config.horror() else "+6%"
+
+
 def speak(text: str, out: Path, voice: str = None) -> float:
     if "voice" in _LOCKED:
         voices = [_LOCKED["voice"]]
@@ -50,7 +58,7 @@ def speak(text: str, out: Path, voice: str = None) -> float:
             break
         for attempt in range(3):
             try:
-                asyncio.run(_edge(text, out, v))
+                asyncio.run(_edge(text, out, v, _rate()))
                 if out.exists() and out.stat().st_size > 1000:
                     _LOCKED["voice"] = v
                     return duration(out)
