@@ -71,7 +71,7 @@ jobs:
                    if (want == "all" and p.get("enabled", True) and p.get("page_id")
                        and (rnd is None or rnd in p.get("rounds", [0, 1, 2]))) or p["key"] == want]
           # ลูกค้ามาก่อน: ถ้ามีคลิปลูกค้ากำลังรอ/กำลังทำ ข้ามรอบอัตโนมัติของช่องเรา (ไม่แย่งโควตา AI)
-          if want == "all" and os.environ.get("CRON"):
+          def _busy():
               import urllib.request
               busy = 0
               # คลิปลูกค้าจริงทำใน portal-poll: ถ้ารันนานเกิน 4 นาที = กำลังทำคลิปให้ลูกค้า
@@ -93,8 +93,19 @@ jobs:
                       busy += json.load(urllib.request.urlopen(rq, timeout=20)).get("total_count", 0)
                   except Exception:
                       pass
+              return busy
+          if want == "all" and os.environ.get("CRON"):
+              import sys, time
+              # เช็กซ้ำ 3 ครั้ง ห่างกัน 2 นาที: ข้ามรอบเฉพาะเมื่อลูกค้ายังรออยู่จริง (กันข้ามทั้งรอบเพราะสถานะค้างชั่วคราว)
+              busy = 0
+              for k in range(3):
+                  busy = _busy()
+                  print(f"เช็กคลิปลูกค้าครั้งที่ {k + 1}: {busy} งาน", file=sys.stderr)
+                  if not busy:
+                      break
+                  if k < 2:
+                      time.sleep(120)
               if busy:
-                  import sys
                   print(f"มีคลิปลูกค้า {busy} งาน -> ข้ามรอบนี้", file=sys.stderr)
                   pages = []
           print("pages=" + json.dumps(pages, ensure_ascii=False))

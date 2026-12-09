@@ -107,6 +107,21 @@ def make_shot(clip: Path, dur: float, style: int, out: Path):
     fit_length(out, dur, out.parent)
 
 
+def mean_luma(clip: Path) -> float | None:
+    """ความสว่างเฉลี่ย 0-1 (สุ่ม 3 จุดในคลิป) ใช้คัดภาพสว่างจ้าออกจากคลิปเรื่องผี"""
+    try:
+        d = vdur(clip)
+        vals = []
+        for f in (0.2, 0.5, 0.8):
+            r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{d * f:.2f}", "-i", str(clip), "-frames:v", "1",
+                                "-vf", "scale=64:-2,format=gray", "-f", "rawvideo", "-"], capture_output=True, timeout=30)
+            if r.stdout:
+                vals.append(sum(r.stdout) / len(r.stdout) / 255)
+        return sum(vals) / len(vals) if vals else None
+    except Exception:
+        return None
+
+
 def _is_client_photo(img) -> bool:
     if not os.getenv("CLIENT_ORDER") or os.getenv("CLIENT_IMAGES_MODE") == "steps" or os.getenv("PHOTO_MOTION", "1") == "0":
         return False

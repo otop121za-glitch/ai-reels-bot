@@ -42,6 +42,9 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     n = len(sc["scenes"])
     theme = [t.strip() for t in sc.get("theme", []) if str(t).strip()] if isinstance(sc.get("theme"), list) \
         else [t.strip() for t in str(sc.get("theme", "")).split(",") if t.strip()]
+    for _s in sc.get("scenes", []):
+        if isinstance(_s, dict) and isinstance(_s.get("text"), str):
+            _s["text"] = _tidy_thai(_s["text"])
     HR = config.horror()
     editor.HORROR = HR
     if HR:  # ธีมภาพสำรองของเรื่องผี: มืด หมอก กลางคืน
@@ -192,6 +195,10 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                     _log(job, f"📐 ฟุตเทจต้นฉบับ: {editor.probe_info(clip)}")
                 editor.make_shot(clip, ln, (i + j) % 4, shot)
                 issues = editor.qa_issues(shot)
+                if HR and not issues and attempt < 2:  # เรื่องผี: ภาพสว่างจ้า/สีสดเกินไป = ไม่หลอน เปลี่ยนภาพ
+                    lum = editor.mean_luma(shot)
+                    if lum is not None and lum > 0.42:
+                        issues = [f"ภาพสว่างเกินสำหรับเรื่องผี ({lum:.0%})"]
                 if not issues:
                     break
                 _log(job, f"🔍 QA เจอ {', '.join(issues[:3])} -> เปลี่ยนฟุตเทจ")
@@ -373,6 +380,16 @@ def _price_pop(shot: Path, said: str, work: Path, job) -> None:
         _log(job, f"💰 ป้ายราคาเด้ง: {txt}")
     except Exception as e:
         _log(job, f"⚠️ ป้ายราคาเด้งไม่ได้: {e}")
+
+
+_TH = r"[\u0E00-\u0E7F]"
+
+
+def _tidy_thai(text: str) -> str:
+    """AI บางครั้งเว้นวรรคทุกคำ ("ป่า กล้วย มืด") -> ซับดูแปลก: ต่อคำไทยสั้นๆ ที่ถูกเว้นวรรคติดกันเป็น 3 คำขึ้นไป"""
+    def join(m):
+        return m.group(0).replace(" ", "")
+    return re.sub(rf"(?:{_TH}{{1,8}} ){{2,}}{_TH}{{1,8}}(?!{_TH})", join, text)
 
 
 def _product_card(out: Path, said: str = "") -> Path:
