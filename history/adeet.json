@@ -401,5 +401,22 @@
       "url": "https://youtube.com/shorts/iYbsvmi4T7s",
       "privacy": "public"
     }
+  },
+  {
+    "title": "วิ่งฝ่าพายุ 1,000 กม.",
+    "video": "20261209-132722-v1.mp4",
+    "caption": "เรื่องจริงอันน่าทึ่งของสุนัขฮีโร่ผู้ฝ่าพายุหิมะหนึ่งพันกิโลเมตรเพื่อส่งยาช่วยชีวิตคน\n\n#ประวัติศาสตร์ #เรื่องจริง #สุนัขฮีโร่ #อดีตไม่ลับ",
+    "duration": 52.3,
+    "thumb": "thumbs/adeet-20261209-132722-v1.jpg",
+    "topic": "ภารกิจส่งเซรุ่มด้วยสุนัขลากเลื่อน ปี 1925",
+    "series": "เรื่องจริงไม่ลับ",
+    "ep": 1,
+    "time": 1796798237.088098,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261209-132722-v1.mp4",
+    "youtube": {
+      "video_id": "j-P3pVvhPMg",
+      "url": "https://youtube.com/shorts/j-P3pVvhPMg",
+      "privacy": "public"
+    }
   }
 ]
