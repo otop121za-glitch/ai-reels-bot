@@ -387,5 +387,22 @@
       "url": "https://youtube.com/shorts/pnTb-K_b_Jo",
       "privacy": "public"
     }
+  },
+  {
+    "title": "กะปิ หรือ เยื่อเคย?",
+    "video": "20261210-134221-v1.mp4",
+    "caption": "รู้ไหม? \"กะปิ\" เครื่องปรุงคู่ครัวไทย เคยเกือบถูกเปลี่ยนชื่อเป็น \"เยื่อเคย\" มาก่อน! แถมชื่อนี้จริงๆ แล้วมาจากภาษาพม่าด้วยนะ\n\n#จานนี้มีที่มา #กะปิ #ประวัติศาสตร์ไทย #สาระอาหาร #ความรู้น่าสนใจ",
+    "duration": 51.6,
+    "thumb": "thumbs/kin-20261210-134221-v1.jpg",
+    "topic": "ที่มาของกะปิและชื่อเยื่อเคย",
+    "series": "ตำนานเครื่องปรุงไทย",
+    "ep": 1,
+    "time": 1796885388.152463,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261210-134221-v1.mp4",
+    "youtube": {
+      "video_id": "hwcVW-NamMw",
+      "url": "https://youtube.com/shorts/hwcVW-NamMw",
+      "privacy": "public"
+    }
   }
 ]
