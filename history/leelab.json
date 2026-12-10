@@ -239,5 +239,22 @@
       "url": "https://youtube.com/shorts/M0nzHIZHbDo",
       "privacy": "public"
     }
+  },
+  {
+    "title": "เสียงกระซิบจากกอกล้วยตานี",
+    "video": "20261210-140010-v1.mp4",
+    "caption": "ความเชื่อโบราณเรื่องต้นกล้วยตานีและนางตานี ตำนานไทยที่คนโบราณเตือนห้ามปลูกใกล้บ้านครับ\n\n#ตำนาน #เรื่องเล่า #ความเชื่อ #ลี้ลับ #นางตานี",
+    "duration": 37.4,
+    "thumb": "thumbs/leelab-20261210-140010-v1.jpg",
+    "topic": "ตำนานนางตานีและความเชื่อไทย",
+    "series": "ตำนานผีไทย",
+    "ep": 2,
+    "time": 1796886485.499462,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261210-140010-v1.mp4",
+    "youtube": {
+      "video_id": "a5_VGBNmoMQ",
+      "url": "https://youtube.com/shorts/a5_VGBNmoMQ",
+      "privacy": "public"
+    }
   }
 ]
