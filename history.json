@@ -630,5 +630,22 @@
       "url": "https://youtube.com/shorts/gMcCRufICYs",
       "privacy": "public"
     }
+  },
+  {
+    "title": "เมฆหนักเท่าช้างร้อยตัว",
+    "video": "20261210-074319-v1.mp4",
+    "caption": "คุณรู้ไหมว่าเมฆก้อนหนึ่งที่คุณเห็นลอยสวยๆ บนฟ้า ความจริงมันหนักมหาศาล หนักเท่าช้าง 100 ตัวเลยนะ แล้วทำไมมันถึงไม่หล่นใส่หัวเรา มาหาคำตอบกันครับ\n\n#สาระสะดุ้ง #ความรู้รอบตัว #เมฆ #วิทยาศาสตร์น่ารู้ #เพิ่งรู้เลย",
+    "duration": 47.4,
+    "thumb": "thumbs/sara-20261210-074319-v1.jpg",
+    "topic": "น้ำหนักของก้อนเมฆและวิทยาศาสตร์ที่ทำให้มันลอยได้",
+    "series": "ความลับของธรรมชาติ",
+    "ep": 1,
+    "time": 1796864157.762874,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261210-074319-v1.mp4",
+    "youtube": {
+      "video_id": "BUWwswivBcg",
+      "url": "https://youtube.com/shorts/BUWwswivBcg",
+      "privacy": "public"
+    }
   }
 ]
