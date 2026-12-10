@@ -222,5 +222,22 @@
       "url": "https://youtube.com/shorts/j087ylur2i8",
       "privacy": "public"
     }
+  },
+  {
+    "title": "อาถรรพ์พรายนางตานี",
+    "video": "20261210-082055-v1.mp4",
+    "caption": "ตำนานความเชื่อเรื่องกล้วยตานีและพรายนางตานี ผีสาวในต้นกล้วยตามความเชื่อโบราณของไทย\n\n#ตำนานไทย #เรื่องลี้ลับ #นางตานี #ผีไทย #ความเชื่อโบราณ",
+    "duration": 33.7,
+    "thumb": "thumbs/leelab-20261210-082055-v1.jpg",
+    "topic": "ตำนานพรายนางตานีและความเชื่อเรื่องกล้วยตานี",
+    "series": "ตำนานเรื่องลี้ลับไทย",
+    "ep": 1,
+    "time": 1796866087.561187,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261210-082055-v1.mp4",
+    "youtube": {
+      "video_id": "M0nzHIZHbDo",
+      "url": "https://youtube.com/shorts/M0nzHIZHbDo",
+      "privacy": "public"
+    }
   }
 ]
