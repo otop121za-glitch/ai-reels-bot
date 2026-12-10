@@ -267,5 +267,22 @@
       "url": "https://youtube.com/shorts/G7Pf8NJM64Y",
       "privacy": "public"
     }
+  },
+  {
+    "title": "Signal 2 รีเซ็ตใหม่?",
+    "video": "20261210-204303-v1.mp4",
+    "caption": "สรุปกระแส Signal: Part 2 ที่เพิ่งออนแอร์! ทำไมแฟนคลับถึงอึ้งกับการรีเซ็ตเนื้อเรื่องใหม่หมด? พร้อมไขปมข่าวลือเรื่องนักแสดงที่ทำให้หนังช้า!\n\n#Signal2 #ซีรีส์เกาหลี #รีวิวซีรีส์ #โจจินอุง #กระแสวันนี้",
+    "duration": 57.2,
+    "thumb": "thumbs/kraes-20261210-204303-v1.jpg",
+    "topic": "กระแสซีรีส์ Signal: Part 2 และการรีเซ็ตเนื้อเรื่อง",
+    "series": "สรุปเทรนด์บันเทิงวันนี้",
+    "ep": 1,
+    "time": 1796910711.983749,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kraes-20261210-204303-v1.mp4",
+    "youtube": {
+      "video_id": "6K1umkWr5X4",
+      "url": "https://youtube.com/shorts/6K1umkWr5X4",
+      "privacy": "public"
+    }
   }
 ]
