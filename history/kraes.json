@@ -250,5 +250,22 @@
       "url": "https://youtube.com/shorts/ydOOCcJrKpw",
       "privacy": "public"
     }
+  },
+  {
+    "title": "กล้องจักรวาล 100 เท่า",
+    "video": "20261210-135042-v1.mp4",
+    "caption": "NASA ปล่อยภาพชุดแรกจากกล้อง 'โรมัน' กว้างกว่าฮับเบิล 100 เท่า! 🔭✨ กล้องตัวใหม่ที่จะเปลี่ยนวิธีที่เรามองจักรวาลไปตลอดกาล ด้วยความละเอียด 300 ล้านพิกเซล และมุมมองที่กว้างสุดๆ\n\n#กล้องโรมัน #NASA #อวกาศ #ดาราศาสตร์ #กระแสสะดุ้ง #สาระรอบโลก",
+    "duration": 51.7,
+    "thumb": "thumbs/kraes-20261210-135042-v1.jpg",
+    "topic": "กล้องโทรทรรศน์อวกาศ Nancy Grace Roman",
+    "series": "อวกาศน่ารู้",
+    "ep": 1,
+    "time": 1796885954.527164,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kraes-20261210-135042-v1.mp4",
+    "youtube": {
+      "video_id": "G7Pf8NJM64Y",
+      "url": "https://youtube.com/shorts/G7Pf8NJM64Y",
+      "privacy": "public"
+    }
   }
 ]
