@@ -21,6 +21,13 @@ static unsigned char out[H][W][3];
 static unsigned int rs = 1;
 static float frand(void) { rs = rs * 1664525u + 1013904223u; return (rs >> 8) / 16777216.0f; }
 static float rr(float a, float b) { return a + (b - a) * frand(); }
+static unsigned int rs2 = 99;  // สุ่มชุดที่ 2 (ควัน/ประกายย่อย) ไม่ให้กระทบสี/รูปทรงเดิมของ seed
+static float frand2(void) { rs2 = rs2 * 22695477u + 1u; return (rs2 >> 8) / 16777216.0f; }
+static float rr2(float a, float b) { return a + (b - a) * frand2(); }
+static float slow = 1.0f;
+typedef struct { float x, y, r, a, vx, vy; } S;
+static S sm[400]; static int ns = 0;
+static float smk[QH][QW];
 static FILE *ev;
 static float HOR = H * 0.74f, flash = 0, fr = 0, fg = 0, fb = 0;
 
@@ -83,13 +90,19 @@ static void burst(float t, P *rk) {
     if (k == 7) { p->strobe = 1; p->r = p->g = p->b = 1; p->max = rr(2.2f, 3.0f); } // ประกายระยิบ
     if (mode == 1) { p->max = rr(4.2f, 5.6f); p->drag = k == 2 ? 0.955f : 0.968f; p->bright *= 1.7f; }
   }
+  if (mode == 1) for (int i = 0; i < 160 && ns < 400; i++) { // ควันพลุ: กลุ่มควันจางๆ ที่แสงพลุส่อง
+    float a = rr2(0, 6.2831853f), d = rr2(0, 1); d = sqrtf(d);
+    S *q = &sm[ns++]; q->x = x + cosf(a) * d * 20; q->y = y + sinf(a) * d * 20; q->r = rr2(6, 14); q->a = rr2(0.5f, 1.0f);
+    q->vx = cosf(a) * d * rr2(150, 280) + rr2(-10, 10); q->vy = sinf(a) * d * rr2(150, 280); }
   // แฟลชส่องฟ้า
   flash = fmaxf(flash, 0.55f); fr = C1[0]; fg = C1[1]; fb = C1[2];
   fprintf(ev, "%.3f boom %.2f %d\n", t, x / W, k);
   if (k == 7 || k == 6) fprintf(ev, "%.3f crackle %.2f\n", t + 0.6f, x / W);
 }
 
+static float KI = 1.0f;  // ชดเชยความสว่างเมื่อสโลว์ (หางจางช้าลง = สะสมแสงมากขึ้น)
 static void splat(float x, float y, float r, float g, float b) {
+  r *= KI; g *= KI; b *= KI;
   int ix = (int)floorf(x), iy = (int)floorf(y); float fx = x - ix, fy = y - iy;
   float w[4] = {(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy};
   int dx[4] = {0, 1, 0, 1}, dy[4] = {0, 0, 1, 1};
@@ -128,14 +141,15 @@ int main(int argc, char **argv) {
   float dur = argc > 1 ? atof(argv[1]) : 30; rs = argc > 2 ? atoi(argv[2]) : 1; theme = argc > 3 ? atoi(argv[3]) % 4 : 0;
   ev = fopen(argc > 4 ? argv[4] : "events.txt", "w");
   mode = argc > 5 ? atoi(argv[5]) : 0;
+  slow = argc > 6 ? atof(argv[6]) : 1.0f; if (slow < 1) slow = 1;
   palette(theme); make_bg();
-  int N = (int)(dur * FPS); float next = 0.4f; float dt = 1.0f / FPS;
+  int N = (int)(dur * FPS); float next = 0.4f; float dt = 1.0f / FPS / slow; float vt = 0;
   for (int f = 0; f < N; f++) {
-    float t = f * dt;
+    float t = f * (1.0f / FPS); vt = t;
     // ตารางยิง: ช่วงแรกทีละลูก ค่อยๆ ถี่ขึ้น ช่วงท้าย (6 วิ) เป็นไฟนาเล่ยิงรัว
     int finale = t > dur - 7.5f && t < dur - 1.5f;
     if (mode == 1) { // ลูกเดียว: ยิงจากล่างกลางจอ แตกกลางจอเต็มเฟรม
-      if (f == (int)(0.5f * FPS)) {
+      if (f == (int)(0.4f * FPS)) {
         int ks[6] = {0, 1, 2, 6, 7, 1}; int kind = ks[(int)rr(0, 6)];
         launch(t, W * rr(0.46f, 0.54f), H * rr(0.36f, 0.42f), kind); ps[np - 1].y = H * 1.02f;
         float h = ps[np - 1].y - H * 0.39f; ps[np - 1].vy = -sqrtf(2 * 300.0f * h); ps[np - 1].vx = rr(-6, 6);
@@ -153,7 +167,7 @@ int main(int argc, char **argv) {
       next = t + (finale ? rr(0.18f, 0.35f) : rr(0.4f, 0.95f) * (1.1f - 0.35f * t / dur));
     }
     // จางรอยเดิม (ทำให้เกิดหางประกาย)
-    float dk = mode == 1 ? 0.86f : 0.80f;
+    float dk0 = mode == 1 ? 0.86f : 0.80f, dk = powf(dk0, 1.0f / slow); KI = (1 - dk) / (1 - dk0);
     for (int y = 0; y < HOR; y++) for (int x = 0; x < W; x++) { fw[y][x][0] *= dk; fw[y][x][1] *= dk; fw[y][x][2] *= dk; }
     int nn = 0;
     for (int i = 0; i < np; i++) {
@@ -168,7 +182,8 @@ int main(int argc, char **argv) {
       }
       if (p->life > p->max) continue;
       float g = p->kind == 2 ? 70 : 55;
-      p->vx *= p->drag; p->vy = p->vy * p->drag + g * dt; p->x += p->vx * dt; p->y += p->vy * dt;
+      float dg = slow > 1 ? powf(p->drag, 1.0f / slow) : p->drag;
+      p->vx *= dg; p->vy = p->vy * dg + g * dt; p->x += p->vx * dt; p->y += p->vy * dt;
       float k = 1 - p->life / p->max; float a = p->bright * (k < 0.3f ? k / 0.3f : 1) * (0.55f + 0.45f * k);
       if (p->life < 0.08f) a *= 2.2f; // แตกสว่างวาบ
       if (p->strobe && ((int)(p->life * 22 + i) & 1)) a *= 0.08f;
@@ -179,6 +194,9 @@ int main(int argc, char **argv) {
       }
       float wr = p->r + (1 - p->r) * 0.35f * (p->life < 0.3f), wg = p->g + (1 - p->g) * 0.35f * (p->life < 0.3f), wb = p->b + (1 - p->b) * 0.35f * (p->life < 0.3f);
       splat(p->x, p->y, wr * a, wg * a, wb * a);
+      if (mode == 1 && p->life > 0.15f && frand2() < 0.22f / slow * 1.4f) { // สะเก็ดไฟหลุดจากดาวพลุ (หางระยิบ)
+        P *c = add(); if (c) { c->x = p->x; c->y = p->y; c->vx = p->vx * 0.15f + rr2(-12, 12); c->vy = p->vy * 0.15f + rr2(-6, 14);
+          c->max = rr2(0.25f, 0.55f); c->r = 1; c->g = 0.75f; c->b = 0.4f; c->drag = 0.9f; c->bright = 0.3f * a; c->kind = 9; } }
       if (p->split && p->life > 0.7f) { // แตกซ้ำเป็น 4 ทาง
         for (int s = 0; s < 4; s++) { P *c = add(); if (!c) break; *c = *p; c->split = 0; c->life = 0; c->max = 0.7f;
           float aa = 1.5708f * s + 0.78f; c->vx = p->vx * 0.3f + 60 * cosf(aa); c->vy = p->vy * 0.3f + 60 * sinf(aa); }
@@ -187,6 +205,18 @@ int main(int argc, char **argv) {
       ps[nn++] = *p;
     }
     np = nn;
+    // ควัน: ขยายตัว ลอยช้าๆ จางลง -> ความหนาแน่นที่ 1/4 ความละเอียด
+    if (ns) {
+      memset(smk, 0, sizeof(smk));
+      for (int i = 0; i < ns; i++) { S *q = &sm[i];
+        q->vx *= powf(0.90f, 1.0f / slow); q->vy = q->vy * powf(0.90f, 1.0f / slow) + 4 * dt; q->x += q->vx * dt; q->y += q->vy * dt;
+        q->r += 9 * dt; q->a *= powf(0.995f, 1.0f / slow);
+        int cx = (int)(q->x / 4), cy = (int)(q->y / 4), rq = (int)(q->r / 4) + 1; float inv = 1.0f / ((q->r / 4) * (q->r / 4) + 1);
+        for (int yy = cy - rq * 2; yy <= cy + rq * 2; yy++) for (int xx = cx - rq * 2; xx <= cx + rq * 2; xx++) {
+          if (xx < 0 || yy < 0 || xx >= QW || yy >= QH) continue;
+          float d2 = (xx - cx) * (xx - cx) + (yy - cy) * (yy - cy); smk[yy][xx] += q->a * 0.05f * expf(-d2 * inv); }
+      }
+    }
     // แสงฟุ้ง: ย่อ 1/4 แล้วเบลอ
     for (int y = 0; y < QH; y++) for (int x = 0; x < QW; x++) for (int c = 0; c < 3; c++) {
       float s = 0; for (int yy = 0; yy < 4; yy++) for (int xx = 0; xx < 4; xx++) s += fw[y * 4 + yy][x * 4 + xx][c]; q1[y][x][c] = s / 16; }
@@ -205,10 +235,15 @@ int main(int argc, char **argv) {
       for (int c = 0; c < 3; c++) {
         float fwv = sy < HOR ? fw[sy][sx][c] + gq * q1[sy / 4 < QH ? sy / 4 : QH - 1][sx / 4][c] : 0;
         float fl = flash * (c == 0 ? fr : c == 1 ? fg : fb) * 0.10f * (1 - (float)(sy < HOR ? sy : HOR) / HOR * 0.5f);
+        float sd = ns ? smk[sy / 4 < QH ? sy / 4 : QH - 1][sx / 4] : 0; if (sd > 0.6f) sd = 0.6f;
+        float lit = sy < HOR ? q1[sy / 4 < QH ? sy / 4 : QH - 1][sx / 4][c] : 0;
+        fl += sd * (0.010f + lit * 1.6f + flash * 0.04f);
         float v = bg[y][x][c] + m * (fwv + fl);
         if (refl) v = bg[y][x][c] * 0.6f + m * (fwv + fl);
         v = v / (1 + v * 0.35f);       // ไม่ให้แสงจ้าจนขาวโพลน
         v = powf(v > 1 ? 1 : v, 0.85f);
+        float gr = mode == 1 ? (frand2() - 0.5f) * 0.012f : 0;  // เม็ดภาพเหมือนกล้องจริง
+        v += gr; if (v < 0) v = 0; if (v > 1) v = 1;
         out[y][x][c] = (unsigned char)(v * 255);
       }
     }
