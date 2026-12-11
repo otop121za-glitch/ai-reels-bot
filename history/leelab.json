@@ -307,5 +307,20 @@
       "url": "https://youtube.com/shorts/1dYqAIctLYA",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ตำนานกุมารทองสุดหลอน",
+    "video": "20261211-210055-v1.mp4",
+    "caption": "ตำนานกุมารทอง วิญญาณเด็กที่อยู่คู่ความเชื่อไทยมานาน คุณกล้าเลี้ยงไหม\n\n#กุมารทอง #ตำนานไทย #เรื่องลี้ลับ #ลี้ลับสะดุ้ง #ขุนแผน",
+    "duration": 42.6,
+    "thumb": "thumbs/leelab-20261211-210055-v1.jpg",
+    "topic": "ตำนานกุมารทองและความเชื่อไทย",
+    "time": 1796998112.850584,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261211-210055-v1.mp4",
+    "youtube": {
+      "video_id": "qyqgTine8gE",
+      "url": "https://youtube.com/shorts/qyqgTine8gE",
+      "privacy": "public"
+    }
   }
 ]
