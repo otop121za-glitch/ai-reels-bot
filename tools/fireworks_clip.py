@@ -97,7 +97,7 @@ def _esc(s: str) -> str:
 
 
 def make(out: Path, sec: float = 32, seed: int | None = None, theme: int | None = None,
-         title: str = "", greet: str = "", brand: str = "") -> Path:
+         title: str = "", greet: str = "", brand: str = "", single: bool = False) -> Path:
     seed = seed if seed is not None else random.randint(1, 10 ** 6)
     theme = theme if theme is not None else random.randint(0, 3)
     exe = build()
@@ -105,7 +105,7 @@ def make(out: Path, sec: float = 32, seed: int | None = None, theme: int | None 
         td = Path(td)
         evf, wav = td / "ev.txt", td / "a.wav"
         silent = td / "v.mp4"
-        p1 = subprocess.Popen([str(exe), str(sec), str(seed), str(theme), str(evf)], stdout=subprocess.PIPE)
+        p1 = subprocess.Popen([str(exe), str(sec), str(seed), str(theme), str(evf), "1" if single else "0"], stdout=subprocess.PIPE)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "540x960", "-r", "30",
                         "-i", "-", "-vf", "scale=1080:1920:flags=lanczos", "-c:v", "libx264", "-preset", "veryfast",
                         "-crf", "18", "-pix_fmt", "yuv420p", str(silent)], stdin=p1.stdout, check=True)
@@ -153,5 +153,6 @@ if __name__ == "__main__":
     ap.add_argument("--title", default="")
     ap.add_argument("--greet", default="")
     ap.add_argument("--brand", default="")
+    ap.add_argument("--single", action="store_true", help="ลูกเดียวใหญ่ๆ พื้นหลังมืด")
     a = ap.parse_args()
-    make(Path(a.out), a.sec, a.seed, a.theme, a.title, a.greet, a.brand)
+    make(Path(a.out), a.sec, a.seed, a.theme, a.title, a.greet, a.brand, a.single)
