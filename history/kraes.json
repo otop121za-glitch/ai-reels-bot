@@ -345,5 +345,22 @@
       "url": "https://youtube.com/shorts/O8v9QCktTmk",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ซัปโปโระ เดือดในเจลีก 2",
+    "video": "20261212-133855-v2.mp4",
+    "caption": "เรื่องราวสุดเดือดของคอนซาโดเล ซัปโปโระ ในเจลีก 2 ที่แฟนบอลไทยและคอบอลห้ามพลาด!\n\n#เจลีก2 #ซัปโปโระ #สุภโชค #บอลไทย #กระแสสะดุ้ง",
+    "duration": 47.5,
+    "thumb": "thumbs/kraes-20261212-133855-v2.jpg",
+    "topic": "เจลีก 2 คอนซาโดเล ซัปโปโระ",
+    "series": "กระแสบอลเดือด",
+    "ep": 1,
+    "time": 1797057886.213216,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kraes-20261212-133855-v2.mp4",
+    "youtube": {
+      "video_id": "kgJ8hoQi8QQ",
+      "url": "https://youtube.com/shorts/kgJ8hoQi8QQ",
+      "privacy": "public"
+    }
   }
 ]
