@@ -743,5 +743,20 @@
       "url": "https://youtube.com/shorts/a8YCW5_AKy8",
       "privacy": "public"
     }
+  },
+  {
+    "title": "หมัดกุ้งดีดขัน",
+    "video": "20261212-130527-v2.mp4",
+    "caption": "หมัดกุ้งดีดขัน ร้อนเท่าผิวดวงอาทิตย์!\n\n#สาระสะดุ้ง #รอบรู้ #วิทยาศาสตร์ #ความรู้รอบตัว #เรื่องแปลก",
+    "duration": 57.4,
+    "thumb": "thumbs/sara-20261212-130527-v2.jpg",
+    "topic": "หมัดของกุ้งดีดขันร้อนเท่าผิวดวงอาทิตย์",
+    "time": 1797055947.937209,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261212-130527-v2.mp4",
+    "youtube": {
+      "video_id": "jyWQ28K14-s",
+      "url": "https://youtube.com/shorts/jyWQ28K14-s",
+      "privacy": "public"
+    }
   }
 ]
