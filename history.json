@@ -773,5 +773,22 @@
       "url": "https://youtube.com/shorts/St4_pNLae8k",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ดวงตาหายใจตรงจากอากาศ",
+    "video": "20261213-074429-v2.mp4",
+    "caption": "กระจกตาของเราเป็นอวัยวะสุดทึ่งที่ไม่มีหลอดเลือดเลยแม้แต่เส้นเดียว แล้วมันรับออกซิเจนได้ยังไง มาดูกันครับ\n\n#สาระสะดุ้ง #ความรู้รอบตัว #วิทยาศาสตร์น่ารู้ #ร่างกายมนุษย์ #ข้อเท็จจริง",
+    "duration": 54.2,
+    "thumb": "thumbs/sara-20261213-074429-v2.jpg",
+    "topic": "กระจกตามนุษย์ไร้หลอดเลือดและรับออกซิเจนจากอากาศผ่านน้ำตา",
+    "series": "ร่างกายสุดทึ่ง",
+    "ep": 1,
+    "time": 1797123222.229917,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261213-074429-v2.mp4",
+    "youtube": {
+      "video_id": "ogR0ze2w7xU",
+      "url": "https://youtube.com/shorts/ogR0ze2w7xU",
+      "privacy": "public"
+    }
   }
 ]
