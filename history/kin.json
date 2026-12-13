@@ -549,5 +549,22 @@
       "url": "https://youtube.com/shorts/1y_z9ZVvop0",
       "privacy": "public"
     }
+  },
+  {
+    "title": "โตเกียวที่ไม่มีในญี่ปุ่น",
+    "video": "20261213-201850-v1.mp4",
+    "caption": "รู้หรือไม่? ขนมโตเกียว ขนมโปรดของใครหลายคน จริง ๆ แล้วเป็นขนมไทยแท้ ๆ ที่ไม่มีขายในญี่ปุ่น เรื่องราวจะเป็นอย่างไร ไปดูกันครับ\n\n#ขนมโตเกียว #ที่มาของอาหาร #ประวัติศาสตร์อาหาร #จานนี้มีที่มา #StreetFoodThai",
+    "duration": 55.2,
+    "thumb": "thumbs/kin-20261213-201850-v1.jpg",
+    "topic": "ที่มาของขนมโตเกียว",
+    "series": "อาหารไทยมีที่มา",
+    "ep": 1,
+    "time": 1797168701.33379,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261213-201850-v1.mp4",
+    "youtube": {
+      "video_id": "KIryDHxOA7k",
+      "url": "https://youtube.com/shorts/KIryDHxOA7k",
+      "privacy": "public"
+    }
   }
 ]
