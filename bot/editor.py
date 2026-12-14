@@ -514,8 +514,10 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
             inputs += ["-loop", "1", "-t", f"{total:.2f}", "-i", sc_["body"]]
             bi = sum(1 for x in inputs if x == "-i") - 1
             chain.append(f"[{bi}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},hue=s=0.15,"
-                         f"eq=contrast=1.25:brightness=-0.05,format=rgba,colorchannelmixer=aa=0.30[gb];"
-                         f"{last}[gb]overlay=0:0:enable='between(t,{ta:.2f},{ta + 0.9:.2f})*gt(sin(t*41),-0.25)'[gbo]")
+                         f"eq=contrast=1.4:brightness=0.02,fps={FPS},format=yuv420p,setsar=1[gb];"
+                         f"{last}format=yuv420p,setsar=1[gbase];"
+                         f"[gbase][gb]blend=all_mode=screen:all_opacity=0.6:shortest=1:"
+                         f"enable='between(t,{ta:.2f},{ta + 1.0:.2f})*gt(sin(t*41),-0.35)'[gbo]")
             last = "[gbo]"
         if sc_.get("face"):  # ตุ้งแช่: หน้าผีเต็มจอ ซูมพุ่ง กะพริบ แล้วดับมืด
             tj = sc_["jump"]
