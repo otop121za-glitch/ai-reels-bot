@@ -54,6 +54,8 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     tts.reset_voice()
     from . import drama
     cast = drama.normalize_cast(sc.get("cast")) if (config.VIDEO_STYLE == "drama" or (sc.get("cast") and config.VIDEO_STYLE != "footage")) else None
+    if config.horror() and os.getenv("HORROR_CAST", "0") != "1":
+        cast = None  # เรื่องผีแบบสมจริง: ไม่มีตัวการ์ตูน ผู้บรรยายคนเดียว
     editor.DRAMA = None
     if cast:
         _log(job, "🎭 นักแสดง: " + ", ".join(f"{c['name']}({'ช' if c['gender'] == 'male' else 'ญ'}·{c['accessory']})"
@@ -230,6 +232,19 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     if pm:  # คลิปร้านลูกค้า: ตัวเลขราคาเป็นคำไฮไลต์ -> มีเสียงกริ๊งตอนพูดราคา
         hl += [x for x in re.findall(r"\d{2,}", pm.group(1)) if x not in hl][:3]
     fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, hl)
+    editor.SCARE = None
+    try:
+        from . import scare
+        if scare.enabled():
+            g = scare.pick(work)
+            if g:
+                st_ = [x["start"] for x in timeline]
+                g.update(scare.plan(st_, [x["dur"] for x in timeline], t))
+                g["sting"] = scare.stinger(work / "sting.wav", int(t * 1000) % 9973)
+                editor.SCARE = g
+                _log(job, f"👻 ผีโผล่: แวบที่ {g['apparition']:.1f} วิ · ตุ้งแช่ที่ {g['jump']:.1f} วิ")
+    except Exception as e:
+        _log(job, f"⚠️ ข้ามฉากผีโผล่: {e}")
     editor.FX_TRACK, editor.SHAKES = None, []
     try:
         from . import fx

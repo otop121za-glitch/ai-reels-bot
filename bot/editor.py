@@ -405,6 +405,7 @@ def _esc(s: str) -> str:
     return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+SCARE: dict | None = None  # ผีโผล่ {"face","body","apparition","jump","sting"} (bot/scare.py)
 HORROR = False  # โหมดเรื่องผี: โทนมืด อมเขียวฟ้า เม็ดฟิล์ม ซับจางเข้า สีแดง เสียงลม
 FX_TRACK: Path | None = None
 SHAKES: list = []  # เวลาที่ภาพสั่น (คำแรง เช่น เผ็ด! หม่าล่า!)  # แอนิเมชันประกอบ (bot/fx.py) ซ้อนก่อนซับ
@@ -506,6 +507,27 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         chain.append(f"{last}scale=w='trunc(iw*(1.05+{zp})/2)*2':h=-2:eval=frame,"
                      f"crop={W}:{H}:x='(iw-{W})/2+({sh})*16*sin(t*75)':y='(ih-{H})/2+({sh})*10*cos(t*63)',setsar=1[bp]")
         last = "[bp]"
+    if HORROR and SCARE:
+        sc_ = SCARE
+        if sc_.get("body"):  # ผีแวบ: เงาจางๆ ซ้อนฉาก กะพริบไม่ถึง 1 วิ
+            ta = sc_["apparition"]
+            inputs += ["-loop", "1", "-t", f"{total:.2f}", "-i", sc_["body"]]
+            bi = sum(1 for x in inputs if x == "-i") - 1
+            chain.append(f"[{bi}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},hue=s=0.15,"
+                         f"eq=contrast=1.25:brightness=-0.05,format=rgba,colorchannelmixer=aa=0.30[gb];"
+                         f"{last}[gb]overlay=0:0:enable='between(t,{ta:.2f},{ta + 0.9:.2f})*gt(sin(t*41),-0.25)'[gbo]")
+            last = "[gbo]"
+        if sc_.get("face"):  # ตุ้งแช่: หน้าผีเต็มจอ ซูมพุ่ง กะพริบ แล้วดับมืด
+            tj = sc_["jump"]
+            inputs += ["-loop", "1", "-t", f"{total:.2f}", "-i", sc_["face"]]
+            fi = sum(1 for x in inputs if x == "-i") - 1
+            z = f"(1.0+0.45*min(1,max(0,(t-{tj:.2f})/0.45)))"
+            chain.append(f"[{fi}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                         f"scale=w='trunc({W}*{z}/2)*2':h=-2:eval=frame,crop={W}:{H},"
+                         f"hue=s=0.35,eq=contrast=1.35:brightness=-0.02,colorbalance=gs=0.05:bs=0.03,setsar=1[gf];"
+                         f"{last}[gf]overlay=0:0:enable='between(t,{tj:.2f},{tj + 0.8:.2f})*gt(sin(t*55),-0.7)',"
+                         f"drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='between(t,{tj + 0.8:.2f},{tj + 0.95:.2f})'[gfo]")
+            last = "[gfo]"
     if FX_TRACK and Path(FX_TRACK).exists():
         inputs += ["-i", FX_TRACK]
         chain.append(f"[{n}:v]scale={W}:{H}:flags=bicubic,format=rgba[fxz];{last}[fxz]overlay=0:0:format=auto:eof_action=pass[fxo]")
@@ -543,7 +565,7 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
         except Exception as e:
             print(f"[drama] ทำนักแสดงไม่ได้: {e}", flush=True)
             chain.append(f"{last}{tail}")
-    elif config.MASCOT:
+    elif config.MASCOT and not HORROR:  # เรื่องผีเน้นสมจริง: ไม่ใส่ตัวการ์ตูน
         try:
             mt = mascot_track(nar, total, config.PAGE_KEY, work / "mascot.mov", size=540)
         except Exception as e:
@@ -581,6 +603,12 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
                        f"volume='0.10+0.08*sin(2*PI*t/6.5)*sin(2*PI*t/2.7)':eval=frame,"
                        f"afade=t=in:d=1.5,afade=t=out:st={max(total - 2, 0):.2f}:d=2[wind]")
         mix.append("[wind]")
+    if HORROR and SCARE and SCARE.get("sting") and SCARE.get("face"):
+        inputs += ["-i", SCARE["sting"]]
+        si = sum(1 for x in inputs if x == "-i") - 1
+        ms = int(SCARE["jump"] * 1000)
+        a_parts.append(f"[{si}:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay={ms}|{ms},volume=1.1[sting]")
+        mix.append("[sting]")
     # เสียงเอฟเฟกต์: (ไฟล์, เวลา, ความดัง)
     fx_files = {"impact": audio_fx.sfx_impact, "whoosh": None, "ding": audio_fx.sfx_ding,
                 "pop": audio_fx.sfx_pop, "riser": audio_fx.sfx_riser}
