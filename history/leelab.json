@@ -456,5 +456,17 @@
       "url": "https://youtube.com/shorts/QeIJHPop1F0",
       "privacy": "public"
     }
+  },
+  {
+    "title": "เสียงร้องไห้ปริศนา",
+    "video": "20261214-143948-v1.mp4",
+    "caption": "ตำนานผีไทย ความเชื่อเรื่องผีตายทั้งกลม เล่าขานกันมานับร้อยปี บรรยากาศลึกลับชวนขนลุก\n\n#ตำนานพื้นบ้าน #เรื่องผี #ความเชื่อ #ลี้ลับ #พรีเซนต์",
+    "duration": 36.1,
+    "thumb": "thumbs/leelab-20261214-143948-v1.jpg",
+    "topic": "ตำนานผีตายทั้งกลม",
+    "series": "ตำนานผีไทย",
+    "ep": 4,
+    "time": 1797234290.135392,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261214-143948-v1.mp4"
   }
 ]
