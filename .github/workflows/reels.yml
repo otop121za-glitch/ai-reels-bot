@@ -9,6 +9,11 @@ on:
     - cron: "40 11 * * *"   # 18:40 ไทย
     - cron: "40 8 * * *"    # 15:40 ไทย (รอบเสริม: เฉพาะเพจที่ตั้ง rounds มี 3)
     - cron: "40 14 * * *"   # 21:40 ไทย (รอบเสริม: เฉพาะเพจที่ตั้ง rounds มี 4)
+    - cron: "10 2 * * *"    # 09:10 ไทย (รอบเสริม 5)
+    - cron: "40 6 * * *"    # 13:40 ไทย (รอบเสริม 6)
+    - cron: "10 10 * * *"   # 17:10 ไทย (รอบเสริม 7)
+    - cron: "10 13 * * *"   # 20:10 ไทย (รอบเสริม 8)
+    - cron: "10 16 * * *"   # 23:10 ไทย (รอบเสริม 9)
   # ปุ่มกดสั่งทำเองในแท็บ Actions
   workflow_dispatch:
     inputs:
@@ -68,7 +73,8 @@ jobs:
           import json, os
           want = os.environ["WANT"].strip() or "all"
           # รอบไหนของวัน (0 เช้า, 1 กลางวัน, 2 เย็น) -> เพจที่ตั้ง "rounds" ไว้ทำเฉพาะรอบที่กำหนด
-          rnd = {"40 23 * * *": 0, "40 4 * * *": 1, "40 11 * * *": 2, "40 8 * * *": 3, "40 14 * * *": 4}.get(os.environ.get("CRON", ""))
+          rnd = {"40 23 * * *": 0, "40 4 * * *": 1, "40 11 * * *": 2, "40 8 * * *": 3, "40 14 * * *": 4,
+                 "10 2 * * *": 5, "40 6 * * *": 6, "10 10 * * *": 7, "10 13 * * *": 8, "10 16 * * *": 9}.get(os.environ.get("CRON", ""))
           pages = [p for p in json.load(open("pages.json", encoding="utf-8"))
                    if (want == "all" and p.get("enabled", True) and p.get("page_id")
                        and (rnd is None or rnd in p.get("rounds", [0, 1, 2]))) or p["key"] == want]

@@ -163,8 +163,9 @@ def watchdog(pages):
         except Exception:
             h = []
         last = max((e.get("time", 0) for e in h), default=0)
-        limit = 15 if len(p.get("rounds", [0, 1, 2])) >= 3 else 20  # ชั่วโมง
-        if last and time.time() - last > limit * 3600:
+        nr = len(p.get("rounds", [0, 1, 2]))
+        limit = 15 if nr >= 3 else 20 if nr == 2 else 30  # ชั่วโมง (rounds ว่าง = พักช่อง ไม่เตือน)
+        if nr and last and time.time() - last > limit * 3600:
             alerts.raise_alert("stale", p["name"], f"คลิปล่าสุดเมื่อ {int((time.time() - last) / 3600)} ชั่วโมงก่อน", run)
         posted = [e for e in h[-3:] if e.get("facebook") or e.get("youtube")]
         if config.FB_ENABLED and len(h) >= 3 and not posted and h[-1].get("time", 0) > time.time() - 2 * 86400:
