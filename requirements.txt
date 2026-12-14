@@ -11,3 +11,4 @@ numpy>=1.26
 pythainlp>=5.0
 pillow
 cryptography
+scipy
