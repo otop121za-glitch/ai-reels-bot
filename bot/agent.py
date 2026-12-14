@@ -142,6 +142,7 @@ TOOLS = [
                           "caption": {"type": "string"},
                           "hashtags": {"type": "array", "items": {"type": "string"}},
                           "series": {"type": "string", "description": "ชื่อซีรีส์ประจำช่อง (ไม่เข้าซีรีส์ = เว้นว่าง)"},
+                          "cover": {"type": "string", "description": "ข้อความบนภาพปก 2-5 คำ สั้น แรง ชวนกด (ไม่ซ้ำชื่อคลิปทั้งหมด)"},
                           "sources": {"type": "array", "items": {"type": "string"},
                                       "description": "ลิงก์แหล่งข้อมูลที่ใช้เช็กข้อเท็จจริง"}}}},
     {"name": "publish_reel", "description": "โพสต์คลิปล่าสุดที่สร้างลง Facebook Page Reels",
@@ -388,6 +389,12 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                     _t = f"{_t} | {state['video']['series']} EP.{state['video']['ep']}"
                 yt = youtube.upload(config.PAGE_KEY, Path(state["video"]["path"]), _t,
                                     state["video"].get("caption", ""))
+                if state["video"].get("cover"):
+                    try:
+                        youtube.set_thumbnail(config.PAGE_KEY, yt["video_id"], Path(state["video"]["cover"]))
+                        log("🖼️ ตั้งภาพปกคลิปใน YouTube แล้ว")
+                    except Exception as e:
+                        log(f"⚠️ ตั้งภาพปก YouTube ไม่ได้: {e}")
                 priv = yt["privacy"] != "public"
                 notify.send(f"🎬 ลงคลิปใหม่แล้ว · {config.PAGE_NAME}",
                             (state["video"].get("title") or "คลิปใหม่") + ("\n🔒 ยังเป็นส่วนตัว — แตะเพื่อกดเป็นสาธารณะ" if priv else "\n✅ เผยแพร่แล้ว"),

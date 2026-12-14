@@ -283,8 +283,13 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
             bg = work / "cover_bg.jpg"
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.0", "-i", str(final), "-frames:v", "1",
                             str(bg)], check=True, timeout=60)
-        cover = editor.make_cover(Path(bg), sc.get("title", ""), config.PAGE_KEY, config.PAGE_NAME,
-                                  config.OUTPUT_DIR / f"{final.stem}-cover.jpg", work)
+        ctext = str(sc.get("cover") or sc.get("title", "")).strip()
+        if HR and editor.SCARE and editor.SCARE.get("face"):  # ปกผี: หน้าผีเต็มจอ
+            cover = editor.horror_cover(Path(editor.SCARE["face"]), ctext, config.PAGE_NAME,
+                                        config.OUTPUT_DIR / f"{final.stem}-cover.jpg", work)
+        else:
+            cover = editor.make_cover(Path(bg), ctext, config.PAGE_KEY, config.PAGE_NAME,
+                                      config.OUTPUT_DIR / f"{final.stem}-cover.jpg", work)
         _log(job, "🖼️ ทำภาพปกคลิปแล้ว")
     except Exception as e:
         _log(job, f"⚠️ ทำภาพปกไม่ได้: {e}")

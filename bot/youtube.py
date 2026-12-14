@@ -72,3 +72,24 @@ def upload(page_key: str, path: Path, title: str, caption: str) -> dict:
     vid = v["id"]
     return {"video_id": vid, "url": f"https://youtube.com/shorts/{vid}",
             "privacy": v.get("status", {}).get("privacyStatus", PRIVACY)}
+
+
+def set_thumbnail(page_key: str, video_id: str, img: Path) -> bool:
+    """ตั้งภาพปกคลิป (ช่องต้องยืนยันเบอร์โทรใน YouTube ก่อนถึงจะใช้ปกเองได้)"""
+    import io
+    from PIL import Image
+    tok = _access(page_key)
+    im = Image.open(img).convert("RGB")
+    q, data = 90, b""
+    while q >= 50:  # ไม่เกิน 2 MB ตามกฎ YouTube
+        b = io.BytesIO()
+        im.save(b, "JPEG", quality=q)
+        data = b.getvalue()
+        if len(data) < 1_900_000:
+            break
+        q -= 10
+    r = requests.post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media",
+                      data=data, timeout=60, headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"})
+    if r.status_code != 200:
+        raise RuntimeError(f"ตั้งปกไม่ได้ ({r.status_code}): {r.text[:200]}")
+    return True

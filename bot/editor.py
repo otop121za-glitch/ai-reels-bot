@@ -965,6 +965,53 @@ def mascot_pose(key: str, out: Path, arms=(158, -158), mouth: int = 2, size: int
     return out
 
 
+def horror_cover(bg: Path, text: str, page: str, out: Path, work: Path, ep: str = "") -> Path:
+    """ปกคลิปผี 1080x1920: หน้าผีเต็มจอ มืด เม็ดฟิล์ม + ชื่อเรื่องตัวใหญ่ขาว-แดง + ป้าย "อย่าดูคนเดียว" """
+    def vis(x):
+        return sum(1 for ch in x if not unicodedata.combining(ch))
+
+    def wrap(limit):
+        out_, cur = [], ""
+        for wd in _thai_words(text.strip()):
+            if cur.strip() and vis(cur + wd) > limit:
+                out_.append(cur.strip())
+                cur = ""
+            cur += wd
+        return out_ + ([cur.strip()] if cur.strip() else [])
+    for limit, fs in ((6, 210), (7, 185), (9, 155), (12, 125)):
+        lines = wrap(limit)
+        if len(lines) <= 3:
+            break
+    body = "\\N".join(("{\\c&H2020E8&}" if i == len(lines) - 1 else "{\\c&HFFFFFF&}") + _esc(x) for i, x in enumerate(lines))
+    f = config.FONT_NAME
+    ass = work / "hcover.ass"
+    ass.write_text(f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Big,{f},{fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,14,12,2,60,60,300,1
+Style: Kick,{f},62,&H00FFFFFF,&H00FFFFFF,&H001818C8,&H00000000,1,0,0,0,100,100,2,0,3,16,0,2,60,60,{300 + fs * len(lines) + 40},1
+Style: Tag,{f},46,&H00D0D0D0,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,2,0,1,4,0,8,60,60,110,1
+Style: Ep,{f},64,&H00101010,&H00FFFFFF,&H00FFFFFF,&H00000000,1,0,0,0,100,100,0,0,3,14,0,9,60,60,230,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 2,0:00:00.00,0:00:09.00,Big,,0,0,0,,{{\\blur1}}{body}
+Dialogue: 2,0:00:00.00,0:00:09.00,Kick,,0,0,0,,⚠ อย่าดูคนเดียว
+Dialogue: 2,0:00:00.00,0:00:09.00,Tag,,0,0,0,,{_esc(page)}
+""" + (f"Dialogue: 2,0:00:00.00,0:00:09.00,Ep,,0,0,0,,{_esc(ep)}\n" if ep else ""), "utf-8")
+    sub = ass.resolve().as_posix().replace(":", r"\:")
+    fc = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},hue=s=0.35,"
+          f"eq=contrast=1.2:brightness=0.0:gamma=1.15,colorbalance=gs=0.04:bs=0.06,vignette=PI/3.5,noise=alls=10:allf=t,"
+          f"subtitles='{sub}',format=yuvj420p[v]")
+    run(["ffmpeg", "-y", "-v", "error", "-i", bg, "-filter_complex", fc, "-map", "[v]", "-frames:v", "1", "-q:v", "3", out])
+    return out
+
+
 def make_cover(bg: Path, title: str, key: str, page: str, out: Path, work: Path) -> Path:
     """ภาพปกคลิป 1080x1920: ภาพเรื่องเด่นด้านบน + ชื่อเรื่องตัวใหญ่สีเหลือง/ขาว + หุ่นยนต์ท่าตกใจ + ป้ายชื่อเพจ"""
     import numpy as np
