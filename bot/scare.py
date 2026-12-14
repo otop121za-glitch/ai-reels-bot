@@ -14,8 +14,8 @@ import requests
 
 from . import config
 
-QUERIES = ["ghost woman", "scary ghost", "horror woman long hair", "creepy ghost face", "ghost girl dark",
-           "horror face dark", "spooky woman white dress", "haunted woman"]
+QUERIES = ["creepy ghost face", "scary face horror", "horror face dark", "ghost face", "creepy woman face",
+           "ghost woman", "scary ghost", "horror woman long hair", "ghost girl dark", "haunted woman"]
 BAD = ("blood", "zombie", "skull", "corpse", "dead", "wound", "gore", "knife", "weapon", "halloween costume", "pumpkin",
        "cartoon", "clipart", "illustration", "nude", "sexy", "lingerie", "jesus", "cross", "church")
 USED = Path(__file__).resolve().parent.parent / "history" / "ghost_used.json"
@@ -25,7 +25,7 @@ def _candidates(rnd: random.Random) -> list[dict]:
     if not config.PIXABAY_API_KEY:
         return []
     out, seen = [], set()
-    for q in rnd.sample(QUERIES, 4):
+    for q in rnd.sample(QUERIES[:5], 3) + rnd.sample(QUERIES[5:], 2):  # เน้นหน้าผีระยะใกล้
         try:
             r = requests.get("https://pixabay.com/api/", timeout=30, params={
                 "key": config.PIXABAY_API_KEY, "q": q, "image_type": "photo", "per_page": 40,
@@ -59,8 +59,10 @@ def pick(work: Path, seed: int | None = None) -> dict:
     order = None
     try:
         order = llm_gemini.pick_image(
-            "ภาพผีที่น่ากลัวและดูสมจริง (หญิงผมยาว ชุดขาว หน้าซีด ในที่มืด) ใช้ทำฉากผีโผล่ให้คนดูตกใจ "
-            "ห้ามภาพเลือด แผล ศพ อาวุธ ความรุนแรง ภาพโป๊ ภาพการ์ตูน หรือภาพสว่างสดใส",
+            "ภาพผีที่น่ากลัวที่สุดและดูสมจริง ใช้ทำฉากผีโผล่ให้คนดูตกใจ เรียงภาพที่น่ากลัวที่สุดไว้ก่อน: "
+            "ให้คะแนนสูงกับหน้าผีระยะใกล้ ตาจ้องกล้อง หน้าซีด ผมยาวปรกหน้า ตาดำ/ขาวผิดปกติ ในที่มืด "
+            "ให้คะแนนต่ำกับภาพที่ดูเหมือนนางแบบโพสท่า ยิ้ม แต่งตัวสวย หรือดูไม่น่ากลัว "
+            "ห้ามภาพเลือด แผล ศพ อาวุธ ความรุนแรง ภาพโป๊/ล่อแหลม ภาพการ์ตูน หรือภาพสว่างสดใส",
             "ghost horror dark", [c["thumb"] for c in cands])
     except Exception:
         order = None
