@@ -353,10 +353,10 @@ function openClip(x){const v=$('ovv'),yv=x.youtube&&x.youtube.video_id,vid=(x.fa
 function closeClip(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load();$('ov').hidden=true}
 $('ovx').onclick=closeClip;$('ov').onclick=e=>{if(e.target.id==='ov')closeClip()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeClip()});
 $('pages').addEventListener('click',e=>{const b=e.target.closest('button.rc');if(b)openClip(CL[+b.dataset.i])});
-/* posting schedule: rounds start 06:40 / 11:40 / 18:40, pages run one after another (~18 min each) */
-const SLOTS=[400,700,1120];
+/* posting schedule: rounds start 06:40 / 11:40 / 15:40 / 18:40 / 21:40 (extra rounds only for pages that list them), pages run one after another (~18 min each) */
+const SLOTS=[400,700,1120,940,1300];
 function nextPost(i){const b=bkk(Date.now()/1000),m=b.getUTCHours()*60+b.getUTCMinutes(),pg=PAGES[i];
- for(let d=0;d<2;d++)for(let si=0;si<SLOTS.length;si++){const inR=p=>(p.rounds||[0,1,2]).includes(si);if(!inR(pg))continue;
+ for(let d=0;d<2;d++)for(const si of [0,1,3,2,4]){const inR=p=>(p.rounds||[0,1,2]).includes(si);if(!inR(pg))continue;
   const pos=PAGES.filter(inR).indexOf(pg),t=SLOTS[si]+20+pos*18+d*1440;if(t>m)return{t:t%1440,tomorrow:d>0||t>=1440}}return null}
 const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} น.`;
 function renderSched(){if(!PAGES.length)return;$('sched').innerHTML='<li style="border:0;color:var(--mute)">คลิปถัดไปจะขึ้นประมาณ</li>'+PAGES.map((p,i)=>{const n=nextPost(i);
