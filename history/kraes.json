@@ -443,5 +443,22 @@
       "url": "https://youtube.com/shorts/tpXYMaBz6ro",
       "privacy": "public"
     }
+  },
+  {
+    "title": "บีทีเอส รถไฟฟ้าสายแรก!",
+    "video": "20261214-140500-v2.mp4",
+    "caption": "เกร็ดความรู้เรื่องการเดินทางและบัตรแรบบิทที่หลายคนอาจยังไม่รู้ มาดูกันเลยครับ กระแสสะดุ้ง\n\n#กระแสสะดุ้ง #บีทีเอส #แรบบิทการ์ด #รถไฟฟ้า #เกร็ดความรู้",
+    "duration": 54.2,
+    "thumb": "thumbs/kraes-20261214-140500-v2.jpg",
+    "topic": "บัตร Rabbit การเดินทางและเทรนด์รถไฟฟ้า",
+    "series": "เกร็ดรอบตัว",
+    "ep": 1,
+    "time": 1797232398.837427,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kraes-20261214-140500-v2.mp4",
+    "youtube": {
+      "video_id": "aezckPr6Qgk",
+      "url": "https://youtube.com/shorts/aezckPr6Qgk",
+      "privacy": "public"
+    }
   }
 ]
