@@ -516,7 +516,7 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
             chain.append(f"[{bi}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},hue=s=0.15,"
                          f"eq=contrast=1.4:brightness=0.02,fps={FPS},format=yuv420p,setsar=1[gb];"
                          f"{last}format=yuv420p,setsar=1[gbase];"
-                         f"[gbase][gb]blend=c0_mode=screen:c0_opacity=0.6:c1_mode=normal:c1_opacity=0:c2_mode=normal:c2_opacity=0:shortest=1:"
+                         f"[gbase][gb]blend=c0_mode=screen:c0_opacity=0.6:c1_expr=A:c2_expr=A:shortest=1:"
                          f"enable='between(t,{ta:.2f},{ta + 1.0:.2f})*gt(sin(t*41),-0.35)'[gbo]")
             last = "[gbo]"
         if sc_.get("face"):  # ตุ้งแช่: หน้าผีเต็มจอ ซูมพุ่ง กะพริบ แล้วดับมืด
