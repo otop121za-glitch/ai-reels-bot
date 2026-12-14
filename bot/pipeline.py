@@ -241,6 +241,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                 st_ = [x["start"] for x in timeline]
                 g.update(scare.plan(st_, [x["dur"] for x in timeline], t))
                 g["sting"] = scare.stinger(work / "sting.wav", int(t * 1000) % 9973)
+                g["amb"] = scare.ambience(t, g, work / "ghost_amb.wav", int(t * 100) % 997)
                 editor.SCARE = g
                 _log(job, f"👻 ผีโผล่: แวบที่ {g['apparition']:.1f} วิ · ตุ้งแช่ที่ {g['jump']:.1f} วิ")
     except Exception as e:

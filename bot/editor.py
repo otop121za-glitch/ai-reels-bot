@@ -605,6 +605,11 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
                        f"volume='0.10+0.08*sin(2*PI*t/6.5)*sin(2*PI*t/2.7)':eval=frame,"
                        f"afade=t=in:d=1.5,afade=t=out:st={max(total - 2, 0):.2f}:d=2[wind]")
         mix.append("[wind]")
+    if HORROR and SCARE and SCARE.get("amb"):  # เสียงผี: โดรน หญิงฮัม ประตูเอี๊ยด กระซิบ หัวใจเต้น
+        inputs += ["-i", SCARE["amb"]]
+        ai_ = sum(1 for x in inputs if x == "-i") - 1
+        a_parts.append(f"[{ai_}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.55[ghostamb]")
+        mix.append("[ghostamb]")
     if HORROR and SCARE and SCARE.get("sting") and SCARE.get("face"):
         inputs += ["-i", SCARE["sting"]]
         si = sum(1 for x in inputs if x == "-i") - 1

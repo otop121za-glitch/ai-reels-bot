@@ -122,3 +122,127 @@ def plan(starts: list[float], durs: list[float], total: float, seed: int | None 
 
 def enabled() -> bool:
     return config.horror() and os.getenv("JUMP_SCARE", "1") != "0"
+
+
+# ---------- เสียงผี (สังเคราะห์เองทั้งหมด ไม่ใช้ไฟล์ของใคร) ----------
+SR = 44100
+
+
+def _lp(x, a):
+    from scipy.signal import lfilter
+    return lfilter([1 - a], [1, -a], x)
+
+
+def _bp(x, lo, hi):
+    from scipy.signal import butter, sosfilt
+    return sosfilt(butter(2, [lo, hi], btype="band", fs=SR, output="sos"), x)
+
+
+def _verb(x, wet=0.45):
+    y = x.copy()
+    for d, g in ((0.031, 0.5), (0.047, 0.45), (0.083, 0.4), (0.127, 0.33), (0.21, 0.25), (0.34, 0.18)):
+        k = int(d * SR)
+        z = np.zeros_like(x)
+        z[k:] = x[:-k] * g
+        y += _lp(z, 0.5) * wet
+    return y
+
+
+def _whisper(rng, d=1.6):
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal(n)
+    syl = np.clip(np.sin(2 * np.pi * rng.uniform(4, 6.5) * t + rng.uniform(0, 6)), 0, 1) ** 2  # จังหวะพยางค์
+    f = rng.uniform(1800, 2600)
+    voice = _bp(noise, f * 0.6, f * 1.6) * 0.7 + _bp(noise, 3500, 6500) * 0.5  # เสียงซ่า "ชู่..." แบบกระซิบ
+    env = np.minimum(1, t / 0.2) * np.minimum(1, (d - t) / 0.3)
+    return voice * syl * env * 3
+
+
+def _creak(rng, d=1.4):
+    n = int(d * SR)
+    out = np.zeros(n)
+    pos, f = 0.0, rng.uniform(40, 70)
+    while pos < n - 400:  # stick-slip: คลิกถี่ๆ ความถี่เลื่อนขึ้นลง = เสียงประตูไม้เอี๊ยด
+        i = int(pos)
+        out[i:i + 300] += np.exp(-np.arange(300) / 25) * rng.uniform(0.6, 1)
+        prog = pos / n
+        f = 55 + 70 * np.sin(np.pi * prog) + rng.normal(0, 4)
+        pos += SR / max(20, f)
+    return _bp(out, 300, 3000) * 2.2 * np.hanning(n) ** 0.3
+
+
+def _wail(rng, d=3.2):
+    t = np.arange(int(d * SR)) / SR
+    f0 = rng.uniform(380, 520)
+    glide = f0 * (1 + 0.25 * np.sin(np.pi * t / d)) * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * t))
+    ph = 2 * np.pi * np.cumsum(glide) / SR
+    v = np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)  # เสียงหญิงฮัมโหยหวนไกลๆ
+    env = np.sin(np.pi * t / d) ** 1.5
+    return _lp(v * env, 0.6) * 0.5
+
+
+def _heart(rng, d=3.6):
+    n = int(d * SR)
+    out = np.zeros(n)
+    t, gap = 0.0, 0.85
+    while t < d - 0.3:  # ตุบ-ตุบ เร็วขึ้นเรื่อยๆ ก่อนผีโผล่
+        for off, g in ((0, 1.0), (0.16, 0.7)):
+            i = int((t + off) * SR)
+            k = np.arange(int(0.16 * SR)) / SR
+            beat = np.sin(2 * np.pi * 52 * k) * np.exp(-k * 28) * g
+            out[i:i + len(beat)] += beat[: max(0, n - i)]
+        t += gap
+        gap = max(0.42, gap * 0.9)
+    return out * 1.6
+
+
+def _drone(rng, d):
+    t = np.arange(int(d * SR)) / SR
+    v = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) for f in (55, 55.7, 82.4, 116.3))  # คอร์ดเพี้ยนต่ำๆ
+    v *= 0.6 + 0.4 * np.sin(2 * np.pi * t / 9)
+    return _lp(v, 0.8) * 0.12
+
+
+def _swell(rng, d=1.4):
+    t = np.arange(int(d * SR)) / SR
+    noise = _bp(rng.standard_normal(len(t)), 400, 5000)
+    return noise * (t / d) ** 3 * 1.4  # เสียงดูดขึ้นก่อนตกใจ
+
+
+def ambience(total: float, g: dict, out: Path, seed: int = 0) -> Path:
+    """รวมเสียงผีทั้งคลิปเป็นไฟล์เดียว: โดรนต่ำ, เสียงหญิงฮัมไกลๆ, ประตูเอี๊ยด, เสียงกระซิบซ้ายขวา,
+    หัวใจเต้นเร็วขึ้น + เสียงดูดก่อนผีโผล่"""
+    import wave
+    rng = np.random.default_rng(seed)
+    n = int((total + 1) * SR)
+    L, R = np.zeros(n), np.zeros(n)
+
+    def put(sig, t, pan, gain):
+        i = int(max(0, t) * SR)
+        if i >= n:
+            return
+        sig = sig[: n - i] * gain
+        L[i:i + len(sig)] += sig * (1 - pan)
+        R[i:i + len(sig)] += sig * pan
+
+    d = _drone(rng, total + 1)
+    L += d
+    R += d
+    tj, ta = g.get("jump", total * 0.75), g.get("apparition", total * 0.4)
+    put(_verb(_wail(rng), 0.8), total * rng.uniform(0.12, 0.22), rng.uniform(0.25, 0.75), 0.22)
+    put(_verb(_creak(rng)), max(2.5, ta - rng.uniform(2.5, 4)), rng.choice([0.2, 0.8]), 0.30)
+    for k in range(2):
+        put(_verb(_whisper(rng), 0.6), ta + k * rng.uniform(1.2, 2.2) - 0.5, 0.1 if k % 2 == 0 else 0.9, 0.28)
+    put(_heart(rng), tj - 3.6, 0.5, 0.55)
+    put(_swell(rng), tj - 1.4, 0.5, 0.35)
+    if total - tj > 6:  # หลังตกใจ: กระซิบอีกครั้งเบาๆ ก่อนจบ
+        put(_verb(_whisper(rng), 0.7), total - rng.uniform(4, 5.5), rng.uniform(0.2, 0.8), 0.2)
+    st = np.stack([L, R], 1)[: int(total * SR)]
+    st /= max(1e-6, np.abs(st).max()) / 0.8
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((st * 32767).astype("<i2").tobytes())
+    return out
