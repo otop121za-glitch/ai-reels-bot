@@ -232,7 +232,7 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
     if pm:  # คลิปร้านลูกค้า: ตัวเลขราคาเป็นคำไฮไลต์ -> มีเสียงกริ๊งตอนพูดราคา
         hl += [x for x in re.findall(r"\d{2,}", pm.group(1)) if x not in hl][:3]
     fx_times = editor.write_ass(timeline, sc.get("title", ""), t, ass, hl)
-    editor.SCARE = None
+    editor.SCARE, editor.HFX = None, None
     try:
         from . import scare
         if scare.enabled():
@@ -241,7 +241,11 @@ def produce_video(job: dict, sc: dict, work: Path, name: str) -> dict:
                 st_ = [x["start"] for x in timeline]
                 g.update(scare.plan(st_, [x["dur"] for x in timeline], t))
                 g["sting"] = scare.stinger(work / "sting.wav", int(t * 1000) % 9973)
-                g["amb"] = scare.ambience(t, g, work / "ghost_amb.wav", int(t * 100) % 997)
+                from . import horror_fx
+                sel = horror_fx.choose(int(t * 1000) % 100003)
+                editor.HFX = sel
+                g["amb"] = scare.ambience(t, g, work / "ghost_amb.wav", int(t * 100) % 997, sel)
+                _log(job, "🎬 เอฟเฟกต์คลิปนี้: " + ", ".join(sel["v"] + sel["a"]))
                 editor.SCARE = g
                 _log(job, f"👻 ผีโผล่: แวบที่ {g['apparition']:.1f} วิ · ตุ้งแช่ที่ {g['jump']:.1f} วิ")
     except Exception as e:

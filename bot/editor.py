@@ -405,6 +405,7 @@ def _esc(s: str) -> str:
     return s.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+HFX: dict | None = None  # เอฟเฟกต์คลิปผีที่สุ่มได้ (bot/horror_fx.py)
 SCARE: dict | None = None  # ผีโผล่ {"face","body","apparition","jump","sting"} (bot/scare.py)
 HORROR = False  # โหมดเรื่องผี: โทนมืด อมเขียวฟ้า เม็ดฟิล์ม ซับจางเข้า สีแดง เสียงลม
 FX_TRACK: Path | None = None
@@ -530,6 +531,18 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
                          f"{last}[gf]overlay=0:0:enable='between(t,{tj:.2f},{tj + 0.8:.2f})',"
                          f"drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='between(t,{tj + 0.8:.2f},{tj + 0.95:.2f})'[gfo]")
             last = "[gfo]"
+    if HORROR and SCARE and HFX and HFX.get("v"):
+        try:
+            from . import horror_fx
+            import subprocess as _sp
+            _font = _sp.run(["fc-match", "-f", "%{file}", "Kanit:extrabold"], capture_output=True, text=True).stdout
+            hf = horror_fx.video_filters(HFX, W, H, total, SCARE.get("jump", total * 0.75),
+                                         SCARE.get("apparition", total * 0.4), starts, _font if "Kanit" in _font else "")
+            if hf:
+                chain.append(f"{last}{','.join(hf)},setsar=1[hfx]")
+                last = "[hfx]"
+        except Exception as e:
+            print(f"[horror_fx] ข้าม: {e}", flush=True)
     if FX_TRACK and Path(FX_TRACK).exists():
         inputs += ["-i", FX_TRACK]
         chain.append(f"[{n}:v]scale={W}:{H}:flags=bicubic,format=rgba[fxz];{last}[fxz]overlay=0:0:format=auto:eof_action=pass[fxo]")
@@ -583,7 +596,8 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
     else:
         chain.append(f"{last}{tail}")
     ni = add_input(nar)
-    a_parts = [f"[{ni}:a]volume=1.2,aformat=sample_rates=44100:channel_layouts=stereo[nar0]"]
+    _echo = ",aecho=0.8:0.6:70|140:0.22|0.12" if (HORROR and HFX and "voice_echo" in HFX.get("a", [])) else ""
+    a_parts = [f"[{ni}:a]volume=1.2,aformat=sample_rates=44100:channel_layouts=stereo{_echo}[nar0]"]
     mix = []
 
     # เพลง: ใช้ไฟล์ใน music/ ถ้ามี ไม่งั้นแต่งใหม่

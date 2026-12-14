@@ -212,7 +212,7 @@ def _swell(rng, d=1.4):
     return noise * (t / d) ** 3 * 1.4  # เสียงดูดขึ้นก่อนตกใจ
 
 
-def ambience(total: float, g: dict, out: Path, seed: int = 0) -> Path:
+def ambience(total: float, g: dict, out: Path, seed: int = 0, sel: dict | None = None) -> Path:
     """รวมเสียงผีทั้งคลิปเป็นไฟล์เดียว: โดรนต่ำ, เสียงหญิงฮัมไกลๆ, ประตูเอี๊ยด, เสียงกระซิบซ้ายขวา,
     หัวใจเต้นเร็วขึ้น + เสียงดูดก่อนผีโผล่"""
     import wave
@@ -240,6 +240,14 @@ def ambience(total: float, g: dict, out: Path, seed: int = 0) -> Path:
     put(_swell(rng), tj - 1.4, 0.5, 0.35)
     if total - tj > 6:  # หลังตกใจ: กระซิบอีกครั้งเบาๆ ก่อนจบ
         put(_verb(_whisper(rng), 0.7), total - rng.uniform(4, 5.5), rng.uniform(0.2, 0.8), 0.2)
+    if sel:  # เอฟเฟกต์เสียงสุ่มต่อคลิป (horror_fx): เคาะประตู ฝีเท้า หายใจ ระฆัง ฯลฯ
+        from . import horror_fx
+        for sig, t0, pan, gain in horror_fx.sound_events(sel, total, tj, ta, rng):
+            put(_verb(sig, 0.4), t0, pan, gain)
+        if "silence_before" in sel.get("a", []):  # เงียบสนิทก่อนผีโผล่ ให้ใจหาย
+            i0, i1 = int(max(0, tj - 0.9) * SR), int(max(0, tj - 0.03) * SR)
+            L[i0:i1] *= 0.03
+            R[i0:i1] *= 0.03
     st = np.stack([L, R], 1)[: int(total * SR)]
     st /= max(1e-6, np.abs(st).max()) / 0.8
     with wave.open(str(out), "wb") as w:
