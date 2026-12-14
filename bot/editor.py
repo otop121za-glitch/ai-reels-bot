@@ -517,7 +517,7 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
                          f"eq=contrast=1.4:brightness=0.02,fps={FPS},format=yuv420p,setsar=1[gb];"
                          f"{last}format=yuv420p,setsar=1[gbase];"
                          f"[gbase][gb]blend=c0_mode=screen:c0_opacity=0.6:c1_expr=A:c2_expr=A:shortest=1:"
-                         f"enable='between(t,{ta:.2f},{ta + 1.0:.2f})*gt(sin(t*41),-0.35)'[gbo]")
+                         f"enable='between(t,{ta:.2f},{ta + 0.35:.2f})+between(t,{ta + 0.7:.2f},{ta + 1.0:.2f})'[gbo]")
             last = "[gbo]"
         if sc_.get("face"):  # ตุ้งแช่: หน้าผีเต็มจอ ซูมพุ่ง กะพริบ แล้วดับมืด
             tj = sc_["jump"]
@@ -527,7 +527,7 @@ def assemble(scene_files: list[Path], durs: list[float], narration: list[Path],
             chain.append(f"[{fi}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
                          f"scale=w='trunc({W}*{z}/2)*2':h=-2:eval=frame,crop={W}:{H},"
                          f"hue=s=0.35,eq=contrast=1.35:brightness=-0.02,colorbalance=gs=0.05:bs=0.03,setsar=1[gf];"
-                         f"{last}[gf]overlay=0:0:enable='between(t,{tj:.2f},{tj + 0.8:.2f})*gt(sin(t*55),-0.7)',"
+                         f"{last}[gf]overlay=0:0:enable='between(t,{tj:.2f},{tj + 0.8:.2f})',"
                          f"drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='between(t,{tj + 0.8:.2f},{tj + 0.95:.2f})'[gfo]")
             last = "[gfo]"
     if FX_TRACK and Path(FX_TRACK).exists():
