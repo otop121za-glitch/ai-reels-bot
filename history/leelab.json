@@ -658,5 +658,22 @@
       "url": "https://youtube.com/shorts/kbFRU6OV-_8",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ตำนานผีโขมด ยามลมหนาว",
+    "video": "20261215-172405-v1.mp4",
+    "caption": "ตำนานผีโขมด ดวงไฟปริศนายามลมหนาว ตามความเชื่อโบราณของไทย\n\n#ผีโขมด #ตำนานผีไทย #เรื่องเล่าผี #ลี้ลับสะดุ้ง #ความเชื่อโบราณ",
+    "duration": 33.0,
+    "thumb": "thumbs/leelab-20261215-172405-v1.jpg",
+    "topic": "ตำนานผีโขมด ผีเรืองแสงยามลมหนาว",
+    "series": "ตำนานผีไทย",
+    "ep": 5,
+    "time": 1797331148.026366,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261215-172405-v1.mp4",
+    "youtube": {
+      "video_id": "6aa52XxZyg4",
+      "url": "https://youtube.com/shorts/6aa52XxZyg4",
+      "privacy": "public"
+    }
   }
 ]
