@@ -871,5 +871,22 @@
       "url": "https://youtube.com/shorts/mbNENiWnNqw",
       "privacy": "public"
     }
+  },
+  {
+    "title": "เหงื่อฮิปโป คือเลือดไหม",
+    "video": "20261215-075016-v1.mp4",
+    "caption": "ฮิปโปไม่ได้มีเหงื่อเป็นเลือดอย่างที่หลายคนเข้าใจผิด ความจริงคืออะไรมาดูกันครับ\n\n#สาระสะดุ้ง #สัตว์โลกน่ารู้ #ฮิปโป #เรื่องแปลก #สาระน่ารู้",
+    "duration": 58.7,
+    "thumb": "thumbs/sara-20261215-075016-v1.jpg",
+    "topic": "เหงื่อสีแดงของฮิปโปไม่ใช่เลือดแต่คือครีมกันแดดธรรมชาติ",
+    "series": "สาระสะดุ้งสัตว์โลก",
+    "ep": 1,
+    "time": 1797296293.072449,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261215-075016-v1.mp4",
+    "youtube": {
+      "video_id": "hi--3d06zos",
+      "url": "https://youtube.com/shorts/hi--3d06zos",
+      "privacy": "public"
+    }
   }
 ]
