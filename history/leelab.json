@@ -590,5 +590,22 @@
       "url": "https://youtube.com/shorts/gL2tDt_HGLQ",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ห้ามตัดใบกล้วยตานี",
+    "video": "20261215-075913-v1.mp4",
+    "caption": "ความเชื่อโบราณทำไมห้ามเอาใบกล้วยตานีเข้าบ้านทั้งใบ เป็นตำนานความเชื่อเรื่องลี้ลับที่คนโบราณเตือนกันไว้ครับ\n\n#ลี้ลับสะดุ้ง #เรื่องผี #ตำนานไทย #ความเชื่อโบราณ",
+    "duration": 35.9,
+    "thumb": "thumbs/leelab-20261215-075913-v1.jpg",
+    "topic": "ตำนานความเชื่อเรื่องห้ามเอาใบกล้วยตานีเข้าบ้าน",
+    "series": "ตำนานความเชื่อไทย",
+    "ep": 2,
+    "time": 1797296825.533173,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261215-075913-v1.mp4",
+    "youtube": {
+      "video_id": "y0pmPo_KbQ8",
+      "url": "https://youtube.com/shorts/y0pmPo_KbQ8",
+      "privacy": "public"
+    }
   }
 ]
