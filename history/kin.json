@@ -642,5 +642,22 @@
       "url": "https://youtube.com/shorts/s5K4l1O7dg4",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ชีสเบอร์เกอร์เกิดจากความบังเอิญ",
+    "video": "20261216-121637-v2.mp4",
+    "caption": "ใครจะไปคิดว่าความบังเอิญจะกลายเป็นเมนูระดับโลก ชีสเบอร์เกอร์เกิดขึ้นเพราะเด็กหนุ่มวัย 16 ปีคนนี้ครับ\n\n#ชีสเบอร์เกอร์ #ที่มาของอาหาร #เรื่องน่ารู้ #จานนี้มีที่มา",
+    "duration": 55.5,
+    "thumb": "thumbs/kin-20261216-121637-v2.jpg",
+    "topic": "ที่มาของชีสเบอร์เกอร์",
+    "series": "จานนี้มีที่มา",
+    "ep": 5,
+    "time": 1797398785.879423,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261216-121637-v2.mp4",
+    "youtube": {
+      "video_id": "gChMMSkGGJA",
+      "url": "https://youtube.com/shorts/gChMMSkGGJA",
+      "privacy": "public"
+    }
   }
 ]
