@@ -839,5 +839,22 @@
       "url": "https://youtube.com/shorts/o9p4FPMcXfQ",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ตำนานผีจะกละ ผีแมวใต้",
+    "video": "20261216-175240-v1.mp4",
+    "caption": "ตำนานผีจะกละ หรือผีล้วง ตามความเชื่อพื้นบ้านภาคใต้ เรื่องเล่าลี้ลับแมวสีดำตาแดงก่ำยามดึก\n\n#ตำนานผีไทย #ผีจะกละ #ผีประจำภาค #ลี้ลับสะดุ้ง #เรื่องเล่าลี้ลับ",
+    "duration": 33.9,
+    "thumb": "thumbs/leelab-20261216-175240-v1.jpg",
+    "topic": "ตำนานผีจะกละ ผีแมวภาคใต้",
+    "series": "ผีประจำภาค",
+    "ep": 1,
+    "time": 1797418956.643304,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261216-175240-v1.mp4",
+    "youtube": {
+      "video_id": "1uJpuWZgScs",
+      "url": "https://youtube.com/shorts/1uJpuWZgScs",
+      "privacy": "public"
+    }
   }
 ]
