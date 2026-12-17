@@ -686,5 +686,22 @@
       "url": "https://youtube.com/shorts/KFCfWQSWa6w",
       "privacy": "public"
     }
+  },
+  {
+    "title": "พาสต้ามาจากไหน",
+    "video": "20261217-194733-v2.mp4",
+    "caption": "ความจริงที่หลายคนเข้าใจผิดเกี่ยวกับเส้นพาสต้า มาร์โค โปโล ไม่ได้เป็นคนนำเข้าเส้นพาสต้ามาจากประเทศจีนอย่างที่หลายคนเข้าใจกัน\n\n#สาระน่ารู้ #อาหารอร่อย #ประวัติศาสตร์ #เรื่องแปลก",
+    "duration": 46.0,
+    "thumb": "thumbs/kin-20261217-194733-v2.jpg",
+    "topic": "ที่มาของพาสต้าและความเข้าใจผิดเรื่องมาร์โค โปโล",
+    "series": "จานนี้มีที่มา",
+    "ep": 6,
+    "time": 1797512129.523778,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261217-194733-v2.mp4",
+    "youtube": {
+      "video_id": "hU6peOcQ8NM",
+      "url": "https://youtube.com/shorts/hU6peOcQ8NM",
+      "privacy": "public"
+    }
   }
 ]
