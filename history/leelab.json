@@ -1051,5 +1051,22 @@
       "url": "https://youtube.com/shorts/BmXxI3fEvIE",
       "privacy": "public"
     }
+  },
+  {
+    "title": "เสียงปริศนาใต้ต้นตะเคียน",
+    "video": "20261217-222221-v1.mp4",
+    "caption": "ตำนานความเชื่อเรื่องนางตะเคียนในป่าใหญ่ เรื่องเล่าโบราณที่สืบต่อกันมา\n\n#ลี้ลับสะดุ้ง #ตำนาน #เรื่องเล่าโบราณ #ความเชื่อไทย #นางตะเคียน",
+    "duration": 44.5,
+    "thumb": "thumbs/leelab-20261217-222221-v1.jpg",
+    "topic": "ตำนานความเชื่อเรื่องนางตะเคียนและป่าโบราณ",
+    "series": "ตำนานลี้ลับไทย",
+    "ep": 8,
+    "time": 1797521587.71758,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261217-222221-v1.mp4",
+    "youtube": {
+      "video_id": "6segl0JsDcM",
+      "url": "https://youtube.com/shorts/6segl0JsDcM",
+      "privacy": "public"
+    }
   }
 ]
