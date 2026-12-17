@@ -937,5 +937,22 @@
       "url": "https://youtube.com/shorts/dyquDcmHCEY",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ตาใหญ่กว่าสมอง!",
+    "video": "20261217-070726-v1.mp4",
+    "caption": "คุณรู้ไหมว่า นกกระจอกเทศมีดวงตาที่ใหญ่กว่าสมองของมันเองซะอีก! มาดูกันว่าธรรมชาติออกแบบมาแบบนี้เพื่ออะไร?\n\n#สาระสะดุ้ง #นกกระจอกเทศ #สัตว์โลกน่ารัก #ความรู้รอบตัว #วิทยาศาสตร์",
+    "duration": 45.8,
+    "thumb": "thumbs/sara-20261217-070726-v1.jpg",
+    "topic": "ข้อเท็จจริงเรื่องดวงตาและสมองของนกกระจอกเทศ",
+    "series": "สัตว์โลกสุดแปลก",
+    "ep": 1,
+    "time": 1797466929.397035,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261217-070726-v1.mp4",
+    "youtube": {
+      "video_id": "OCNFWJvh0Eg",
+      "url": "https://youtube.com/shorts/OCNFWJvh0Eg",
+      "privacy": "public"
+    }
   }
 ]
