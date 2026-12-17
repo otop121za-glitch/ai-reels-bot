@@ -1017,5 +1017,22 @@
       "url": "https://youtube.com/shorts/SbnahujnWeQ",
       "privacy": "public"
     }
+  },
+  {
+    "title": "เสียงกระซิบริมน้ำผีพราย",
+    "video": "20261217-195700-v1.mp4",
+    "caption": "เสียงกระซิบจากผืนน้ำยามดึก ตำนานความเชื่อเรื่องผีพรายที่ไม่ควรเข้าใกล้ริมน้ำคนเดียวตอนกลางคืน เรื่องเล่าขานโบราณที่ยังคงหลอนใจถึงทุกวันนี้ เป็นความเชื่อส่วนบุคคลโปรดใช้วิจารณญาณในการรับชม\n\n#ผีพราย #เรื่องเล่าลี้ลับ #ตำนานไทย #ความเชื่อโบราณ #ลี้ลับสะดุ้ง",
+    "duration": 43.7,
+    "thumb": "thumbs/leelab-20261217-195700-v1.jpg",
+    "topic": "ตำนานผีพรายและความเชื่อโบราณเรื่องสายน้ำ",
+    "series": "ตำนานผีไทยสะดุ้ง",
+    "ep": 2,
+    "time": 1797513034.384089,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261217-195700-v1.mp4",
+    "youtube": {
+      "video_id": "7f06N-ndbYU",
+      "url": "https://youtube.com/shorts/7f06N-ndbYU",
+      "privacy": "public"
+    }
   }
 ]
