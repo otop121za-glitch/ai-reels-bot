@@ -1,5 +1,5 @@
 {
- "updated": 1797556508.9239874,
+ "updated": 1797566294.2195976,
  "rpm_usd": [
   0.02,
   0.05
@@ -8,7 +8,7 @@
  "pages": {
   "sara": {
    "name": "สาระสะดุ้ง",
-   "followers": 46,
+   "followers": 47,
    "reels": {
     "i5fD2C0COa8": {
      "views": 987,
@@ -380,7 +380,7 @@
      "yt": true
     },
     "hRFQBncnTRc": {
-     "views": 218,
+     "views": 221,
      "likes": 4,
      "comments": 0,
      "shares": 0,
@@ -389,7 +389,7 @@
      "yt": true
     },
     "dyquDcmHCEY": {
-     "views": 752,
+     "views": 759,
      "likes": 14,
      "comments": 0,
      "shares": 0,
@@ -407,8 +407,8 @@
      "yt": true
     },
     "eU5BU0WDLLY": {
-     "views": 410,
-     "likes": 11,
+     "views": 466,
+     "likes": 12,
      "comments": 0,
      "shares": 0,
      "reach": 0,
@@ -427,17 +427,17 @@
    },
    "youtube": {
     "title": "สมองสะดุ้ง",
-    "subs": 46,
+    "subs": 47,
     "views": 36881,
     "videos": 47,
     "id": "UC_O-cCauzyty32GypOQP6SQ",
     "url": "https://www.youtube.com/@samongsadung"
    },
-   "total_views": 37855,
-   "engagement": 530,
+   "total_views": 37921,
+   "engagement": 531,
    "est_thb": [
-    26.5,
-    66.25
+    26.54,
+    66.36
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -790,7 +790,7 @@
      "yt": true
     },
     "nEwYZRSw0TM": {
-     "views": 390,
+     "views": 413,
      "likes": 9,
      "comments": 0,
      "shares": 0,
@@ -799,7 +799,7 @@
      "yt": true
     },
     "TDbNVtkgxKs": {
-     "views": 604,
+     "views": 763,
      "likes": 5,
      "comments": 0,
      "shares": 0,
@@ -811,16 +811,16 @@
    "youtube": {
     "title": "อดีตไม่ลับ",
     "subs": 20,
-    "views": 20007,
+    "views": 20749,
     "videos": 41,
     "id": "UCN87WcL9GfxnNKdMlqU1iQw",
     "url": "https://www.youtube.com/@adeetmailabth"
    },
-   "total_views": 20761,
+   "total_views": 20943,
    "engagement": 304,
    "est_thb": [
-    14.53,
-    36.33
+    14.66,
+    36.65
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -1164,7 +1164,7 @@
      "yt": true
     },
     "KFCfWQSWa6w": {
-     "views": 446,
+     "views": 476,
      "likes": 4,
      "comments": 0,
      "shares": 0,
@@ -1173,9 +1173,9 @@
      "yt": true
     },
     "hU6peOcQ8NM": {
-     "views": 630,
+     "views": 774,
      "likes": 5,
-     "comments": 0,
+     "comments": 1,
      "shares": 0,
      "reach": 0,
      "privacy": "public",
@@ -1185,16 +1185,16 @@
    "youtube": {
     "title": "จานนี้มีที่มา",
     "subs": 39,
-    "views": 32385,
+    "views": 33287,
     "videos": 40,
     "id": "UCsVSBHGXa8RluKKTNoDgaoQ",
     "url": "https://www.youtube.com/@janneemeeteema-c5s"
    },
-   "total_views": 33159,
-   "engagement": 443,
+   "total_views": 33333,
+   "engagement": 444,
    "est_thb": [
-    23.21,
-    58.03
+    23.33,
+    58.33
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
@@ -1479,15 +1479,6 @@
    "name": "ลี้ลับสะดุ้ง",
    "followers": 77,
    "reels": {
-    "M0nzHIZHbDo": {
-     "views": 1221,
-     "likes": 12,
-     "comments": 0,
-     "shares": 0,
-     "reach": 0,
-     "privacy": "public",
-     "yt": true
-    },
     "a5_VGBNmoMQ": {
      "views": 1212,
      "likes": 11,
@@ -1840,7 +1831,7 @@
      "yt": true
     },
     "EO5OIh6BwBk": {
-     "views": 757,
+     "views": 813,
      "likes": 13,
      "comments": 0,
      "shares": 0,
@@ -1849,7 +1840,7 @@
      "yt": true
     },
     "Ldorj-pRz6E": {
-     "views": 154,
+     "views": 161,
      "likes": 1,
      "comments": 0,
      "shares": 0,
@@ -1858,7 +1849,7 @@
      "yt": true
     },
     "4YTTCvziFxY": {
-     "views": 879,
+     "views": 880,
      "likes": 11,
      "comments": 1,
      "shares": 0,
@@ -1921,7 +1912,16 @@
      "yt": true
     },
     "JQZ0pMJApoo": {
-     "views": 0,
+     "views": 58,
+     "likes": 1,
+     "comments": 0,
+     "shares": 0,
+     "reach": 0,
+     "privacy": "public",
+     "yt": true
+    },
+    "soeUn2mnHxM": {
+     "views": 4,
      "likes": 0,
      "comments": 0,
      "shares": 0,
@@ -1933,16 +1933,16 @@
    "youtube": {
     "title": "ลี้ลับสะดุ้ง",
     "subs": 77,
-    "views": 35941,
-    "videos": 64,
+    "views": 37199,
+    "videos": 65,
     "id": "UClWmslUZXIXgdEObkV_sZ4g",
     "url": "https://www.youtube.com/@ลลบสะดง"
    },
-   "total_views": 23392,
-   "engagement": 399,
+   "total_views": 22297,
+   "engagement": 388,
    "est_thb": [
-    16.37,
-    40.94
+    15.61,
+    39.02
    ],
    "notes": [
     "ปิดการเชื่อม Facebook ไว้ชั่วคราว"
