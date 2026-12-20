@@ -1525,5 +1525,22 @@
       "url": "https://youtube.com/shorts/FuJTwPIhHRk",
       "privacy": "public"
     }
+  },
+  {
+    "title": "เสื้อแดงผีแม่ม่าย",
+    "video": "20261220-205639-v1.mp4",
+    "caption": "แขวนเสื้อแดงหน้าบ้าน ไม่ใช่แค่แฟชั่น เปิดตำนานผีแม่ม่าย ความเชื่อลี้ลับที่ทำให้ชายหนุ่มต้องระวังตัวยามค่ำคืน\n\n#ผีแม่ม่าย #ตำนานไทย #เรื่องลี้ลับ #ความเชื่อโบราณ #ลี้ลับสะดุ้ง",
+    "duration": 43.7,
+    "thumb": "thumbs/leelab-20261220-205639-v1.jpg",
+    "topic": "ตำนานผีแม่ม่ายและความเชื่อเรื่องเสื้อแดง",
+    "series": "ตำนานลี้ลับรอบรั้วบ้าน",
+    "ep": 1,
+    "time": 1797775645.838981,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261220-205639-v1.mp4",
+    "youtube": {
+      "video_id": "C2y-zX3qC2w",
+      "url": "https://youtube.com/shorts/C2y-zX3qC2w",
+      "privacy": "public"
+    }
   }
 ]
