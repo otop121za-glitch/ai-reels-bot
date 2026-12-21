@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คลิปพร้อมลง TikTok · สมองสะดุ้ง</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--card:#171a23;--line:#2b303c;--y:#ffd400;--t:#f3f4f7;--m:#a9afbd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Prompt,system-ui,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:18px 14px 80px}
+h1{font-size:24px;margin:6px 0 4px}h1 b{color:var(--y)}
+.sub{color:var(--m);font-size:14px;margin:0 0 14px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--m)}
+.how b{color:var(--t)}.how ol{margin:6px 0 0 18px;padding:0}
+.tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--t);border-radius:99px;padding:7px 14px;font:600 14px Prompt}
+.tabs button.on{background:var(--y);color:#111;border-color:var(--y)}
+.c{display:grid;grid-template-columns:96px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px}
+.c.done{opacity:.45}
+.c img{width:96px;height:170px;object-fit:cover;border-radius:10px;background:#000}
+.c h3{margin:0 0 2px;font-size:16px}.c .t{color:var(--m);font-size:12px}
+.c .cap{white-space:pre-wrap;font-size:13px;color:#cfd3dc;background:#10131a;border-radius:10px;padding:8px;margin:6px 0;max-height:96px;overflow:auto}
+.b{display:flex;gap:6px;flex-wrap:wrap}
+.b a,.b button{border:0;border-radius:10px;padding:8px 10px;font:600 13px Prompt;text-decoration:none;cursor:pointer}
+.dl{background:var(--y);color:#111}.cp{background:#2b303c;color:var(--t)}.ok{background:#1f3b2a;color:#9be3b5}
+.empty{color:var(--m);text-align:center;padding:30px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--y);color:#111;font-weight:800;padding:8px 16px;border-radius:99px;opacity:0;transition:.3s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>📲 คลิปพร้อมลง <b>TikTok</b></h1>
+  <p class="sub">หุ่นยนต์ทำคลิปไว้ให้ทุกวัน โหลด + คัดลอกแคปชัน แล้วตั้งเวลาโพสต์ใน TikTok Studio</p>
+  <div class="how"><b>วิธีลง (ประมาณ 1 นาที/คลิป)</b>
+    <ol>
+      <li>กด <b>⬇️ โหลดคลิป</b> → บันทึกลงเครื่อง</li>
+      <li>กด <b>📋 คัดลอกแคปชัน</b></li>
+      <li>เปิดแอป TikTok หรือ <b>tiktokstudio</b> ในเบราว์เซอร์ → อัปโหลด → วางแคปชัน → ตั้งเวลาโพสต์ (ตั้งล่วงหน้าได้หลายวัน)</li>
+      <li>กด <b>✓ ลงแล้ว</b> จะได้ไม่ลงซ้ำ</li>
+    </ol>
+    เวลาแนะนำสำหรับเรื่องผี: <b>12:00 · 19:00 · 21:00 · 23:00</b> · วันละ 2–4 คลิปพอ ไม่ต้องลงครบทุกคลิป
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"><p class="empty">กำลังโหลด…</p></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CH={leelab:{n:'👻 ลี้ลับสะดุ้ง',tags:'#เรื่องผี #ผีไทย #เรื่องเล่า #ตำนาน #หลอน #เรื่องลี้ลับ #ลี้ลับสะดุ้ง'},
+  sara:{n:'💡 สาระสะดุ้ง',tags:'#รู้หรือไม่ #ความรู้ #สาระ #เกร็ดความรู้ #สาระสะดุ้ง'},
+  kin:{n:'🍜 จานนี้มีที่มา',tags:'#อาหาร #ที่มาของอาหาร #ของกิน #รู้หรือไม่ #จานนี้มีที่มา'},
+  adeet:{n:'📜 อดีตไม่ลับ',tags:'#ประวัติศาสตร์ #เรื่องจริง #รู้หรือไม่ #อดีตไม่ลับ'}};
+const qs=new URLSearchParams(location.search);let cur=CH[qs.get('ch')]?qs.get('ch'):'leelab';
+const done=JSON.parse((()=>{try{return localStorage.getItem('tt_done')}catch(e){return null}})()||'{}');
+const save=()=>{try{localStorage.setItem('tt_done',JSON.stringify(done))}catch(e){}};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1400)}
+function caption(e){
+  const first=String(e.caption||'').split('\n').map(s=>s.trim()).filter(Boolean)[0]||'';
+  const ser=e.series?` #${String(e.series).replace(/\s+/g,'')}`:'';
+  const q=cur==='leelab'?'\n\nถ้าเป็นคุณ จะเชื่อไหม? 👇 พิมพ์ 1 เชื่อ · 2 ไม่เชื่อ':'\n\nรู้มาก่อนไหม? คอมเมนต์บอกหน่อย 👇';
+  return `${e.title}${e.ep&&e.series?` (EP.${e.ep})`:''}\n${first}${q}\n\n${CH[cur].tags}${ser} #fyp`;
+}
+function tabs(){document.getElementById('tabs').innerHTML=Object.entries(CH).map(([k,v])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${v.n}</button>`).join('')}
+function go(k){cur=k;history.replaceState(null,'','?ch='+k);tabs();load()}
+async function load(){
+  const L=document.getElementById('list');L.innerHTML='<p class="empty">กำลังโหลด…</p>';
+  try{
+    const r=await fetch(`../history/${cur}.json?t=${Date.now()}`);const h=await r.json();
+    const items=h.filter(e=>e.media&&e.youtube).slice(-24).reverse();
+    if(!items.length){L.innerHTML='<p class="empty">ยังไม่มีคลิป</p>';return}
+    L.innerHTML=items.map((e,i)=>{const id=cur+':'+e.video,d=new Date(parseFloat(e.time)*1000);
+      return `<div class="c ${done[id]?'done':''}" id="c${i}">
+        <img src="${esc(e.thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div><h3>${esc(e.title)}</h3><div class="t">${d.toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})} · ${Math.round(e.duration||0)} วิ</div>
+        <div class="cap" id="cap${i}">${esc(caption(e))}</div>
+        <div class="b"><a class="dl" href="${esc(e.media)}" download>⬇️ โหลดคลิป</a>
+        <button class="cp" onclick="cp(${i})">📋 คัดลอกแคปชัน</button>
+        <button class="ok" onclick="mark(${i},'${esc(id)}')">${done[id]?'↺ ยังไม่ลง':'✓ ลงแล้ว'}</button></div></div></div>`}).join('');
+  }catch(err){L.innerHTML='<p class="empty">โหลดรายการไม่สำเร็จ ลองรีเฟรชอีกครั้ง</p>'}
+}
+function cp(i){const t=document.getElementById('cap'+i).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('คัดลอกแล้ว ✓')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('คัดลอกแล้ว ✓')})}
+function mark(i,id){done[id]=!done[id];if(!done[id])delete done[id];save();load()}
+tabs();load();
+</script>
+</body>
+</html>
