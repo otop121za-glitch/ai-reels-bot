@@ -1608,5 +1608,20 @@
       "url": "https://youtube.com/shorts/8QbNUpeqTNI",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ตำนานกุมารทองลี้ลับ",
+    "video": "20261221-130218-v1.mp4",
+    "caption": "ตำนานกุมารทอง เครื่องรางลี้ลับตามความเชื่อไทยโบราณที่เล่าขานกันมานานจากวรรณคดีไทยอันโด่งดัง\n\n#ตำนาน #ความเชื่อ #เรื่องเล่า #กุมารทอง",
+    "duration": 31.0,
+    "thumb": "thumbs/leelab-20261221-130218-v1.jpg",
+    "topic": "ตำนานกุมารทอง เครื่องรางลี้ลับตามความเชื่อไทย",
+    "time": 1797833463.428502,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261221-130218-v1.mp4",
+    "youtube": {
+      "video_id": "Jz4O0n8RgmA",
+      "url": "https://youtube.com/shorts/Jz4O0n8RgmA",
+      "privacy": "public"
+    }
   }
 ]
