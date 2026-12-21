@@ -1574,5 +1574,22 @@
       "url": "https://youtube.com/shorts/Ve82ZwuDiLc",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ไขลับอาการผีอำ",
+    "video": "20261221-072416-v1.mp4",
+    "caption": "ความเชื่อโบราณเรื่องผีอำยามค่ำคืน อาการที่หลายคนเคยเจอ และที่มาตามความเชื่อไทย\n\n#ลี้ลับสะดุ้ง #ผีอำ #เรื่องเล่า #ตำนานไทย #ความเชื่อโบราณ",
+    "duration": 35.1,
+    "thumb": "thumbs/leelab-20261221-072416-v1.jpg",
+    "topic": "ตำนานผีอำและความเชื่อไทย",
+    "series": "ตำนานไทยลี้ลับ",
+    "ep": 1,
+    "time": 1797813134.832586,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/leelab-20261221-072416-v1.mp4",
+    "youtube": {
+      "video_id": "uDX1NHTTZRU",
+      "url": "https://youtube.com/shorts/uDX1NHTTZRU",
+      "privacy": "public"
+    }
   }
 ]
