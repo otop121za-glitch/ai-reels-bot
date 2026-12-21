@@ -165,6 +165,13 @@ def _summary(md: str):
 RUN_URL = f"https://github.com/{os.getenv('GITHUB_REPOSITORY', '')}/actions/runs/{os.getenv('GITHUB_RUN_ID', '')}"
 
 
+def time_ok(h: dict, since: float) -> bool:
+    try:
+        return float(h.get("time") or 0) >= since
+    except Exception:
+        return False
+
+
 def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> dict:
     job = pipeline.JOBS.setdefault(job_id, {"id": job_id, "status": "running", "log": [], "result": None})
     log = lambda m: pipeline._log(job, m)
@@ -210,6 +217,12 @@ def run_agent(job_id: str, topic: str | None = None, publish: bool = False) -> d
                 pick.append(f"หุ่นยนต์ palette={rnd.choice(drama.PALETTES)} accessory={rnd.choice(accs)}")
         task += "\nนักแสดงแนะนำวันนี้ (ใช้ตามนี้ ปรับบทบาทให้เข้ากับเรื่อง): " + " | ".join(pick)
     if config.horror():
+        import time as _tm
+        _rec = [f"{h.get('title', '')} ({h.get('topic', '')})" for h in pipeline.load_history()
+                if time_ok(h, _tm.time() - 14 * 86400)][-60:]
+        if _rec:
+            task += ("\nเรื่องที่ช่องนี้ลงไปแล้วใน 14 วัน (ห้ามใช้ผี/ความเชื่อตัวเดียวกันซ้ำ แม้เปลี่ยนชื่อเรื่อง "
+                     "เช่น ถ้ามีผีโพงแล้ว ห้ามทำผีโพงอีก): " + " | ".join(_rec) + "\n")
         import random as _r
         task += "\nรูปแบบเล่าคลิปนี้ (สุ่ม): " + _r.choice([
             "ผีประจำภาค (เลือกภาคเหนือ/อีสาน/ใต้/กลาง สลับไม่ซ้ำคลิปก่อน)", "ข้อห้ามโบราณ 'ทำไมห้าม...' แล้วเล่าตำนานเบื้องหลัง",

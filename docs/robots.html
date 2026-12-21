@@ -354,7 +354,7 @@ function closeClip(){const v=$('ovv');v.pause();v.removeAttribute('src');v.load(
 $('ovx').onclick=closeClip;$('ov').onclick=e=>{if(e.target.id==='ov')closeClip()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeClip()});
 $('pages').addEventListener('click',e=>{const b=e.target.closest('button.rc');if(b)openClip(CL[+b.dataset.i])});
 /* posting schedule: rounds start 06:40 / 09:10 / 11:40 / 13:40 / 15:40 / 17:10 / 18:40 / 20:10 / 21:40 / 23:10 (extra rounds only for pages that list them), pages run one after another (~18 min each) */
-const SLOTS=[400,700,1120,940,1300,550,820,1030,1210,1390];
+const SLOTS=[400,700,1120,940,1300,550,820,1030,1210,1390]; /* ใช้จริง: 0,5,1,2 */
 function nextPost(i){const b=bkk(Date.now()/1000),m=b.getUTCHours()*60+b.getUTCMinutes(),pg=PAGES[i];
  for(let d=0;d<2;d++)for(const si of [0,5,1,6,3,7,2,8,4,9]){const inR=p=>(p.rounds||[0,1,2]).includes(si);if(!inR(pg))continue;
   const pos=PAGES.filter(inR).indexOf(pg),t=SLOTS[si]+20+pos*18+d*1440;if(t>m)return{t:t%1440,tomorrow:d>0||t>=1440}}return null}
