@@ -1118,5 +1118,22 @@
       "url": "https://youtube.com/shorts/pcY4oRe6TMs",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ความเร็วโลก",
+    "video": "20261222-122610-v2.mp4",
+    "caption": "คุณรู้ไหมว่าเรากำลังพุ่งไปกับโลกด้วยความเร็วสูง? พิมพ์ 1 เพื่อทึ่งครับ\n\n#สาระสะดุ้ง #วิทยาศาสตร์ #รอบตัวเรา #เรื่องน่ารู้ #ความรู้รอบตัว",
+    "duration": 45.9,
+    "thumb": "thumbs/sara-20261222-122610-v2.jpg",
+    "topic": "ความเร็วในการหมุนรอบตัวเองของโลก",
+    "series": "เกร็ดความรู้รอบโลก",
+    "ep": 1,
+    "time": 1797917873.866699,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20261222-122610-v2.mp4",
+    "youtube": {
+      "video_id": "wnTItyrNLrU",
+      "url": "https://youtube.com/shorts/wnTItyrNLrU",
+      "privacy": "public"
+    }
   }
 ]
