@@ -814,5 +814,22 @@
       "url": "https://youtube.com/shorts/zYPxKHp9prU",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ป๊อปคอร์น ขนมพันปี",
+    "video": "20261222-074151-v1.mp4",
+    "caption": "รู้ไหมครับว่าป๊อปคอร์นไม่ได้เพิ่งมี แต่เป็นขนมโบราณอายุนับพันปีที่ชนพื้นเมืองอเมริกาค้นพบมานานแล้วครับ\n\n#ป๊อบคอร์น #ประวัติอาหาร #จานนี้มีที่มา #เกร็ดความรู้",
+    "duration": 53.1,
+    "thumb": "thumbs/kin-20261222-074151-v1.jpg",
+    "topic": "ที่มาของป๊อบคอร์น",
+    "series": "จานนี้มีที่มา",
+    "ep": 10,
+    "time": 1797900743.210947,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261222-074151-v1.mp4",
+    "youtube": {
+      "video_id": "alv-GkQaGsE",
+      "url": "https://youtube.com/shorts/alv-GkQaGsE",
+      "privacy": "public"
+    }
   }
 ]
