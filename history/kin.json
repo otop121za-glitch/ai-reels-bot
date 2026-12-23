@@ -873,5 +873,22 @@
       "url": "https://youtube.com/shorts/I2bMupgkX0U",
       "privacy": "public"
     }
+  },
+  {
+    "title": "กำเนิดไอศกรีมโคน",
+    "video": "20261223-124550-v2.mp4",
+    "caption": "เรื่องเล่าไอศกรีมโคนกับการแก้ปัญหาเฉพาะหน้าในงานระดับโลกครับ\n\n#จานนี้มีที่มา #ไอศกรีมโคน #เกร็ดความรู้ #เรื่องนี้ไม่เคยรู้",
+    "duration": 51.6,
+    "thumb": "thumbs/kin-20261223-124550-v2.jpg",
+    "topic": "ที่มาของไอศกรีมโคนในงานเวิลด์แฟร์ปี 1904",
+    "series": "จานนี้มีที่มา",
+    "ep": 11,
+    "time": 1798005226.140293,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261223-124550-v2.mp4",
+    "youtube": {
+      "video_id": "fli5dXNtPmo",
+      "url": "https://youtube.com/shorts/fli5dXNtPmo",
+      "privacy": "public"
+    }
   }
 ]
