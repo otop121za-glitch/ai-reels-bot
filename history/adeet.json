@@ -981,5 +981,22 @@
       "url": "https://youtube.com/shorts/SofSGx7Py74",
       "privacy": "public"
     }
+  },
+  {
+    "title": "สึนามิน้ำเชื่อม 1919",
+    "video": "20261225-193451-v1.mp4",
+    "caption": "ใครจะเชื่อว่าน้ำเชื่อมก็ฆ่าคนได้ เรื่องจริงสุดแปลกจากปี 1919 ที่เปลี่ยนเมืองทั้งเมืองให้กลายเป็นสีน้ำตาล\n\n#ประวัติศาสตร์ #เรื่องแปลก #อดีตไม่ลับ #สาระรอบโลก",
+    "duration": 59.7,
+    "thumb": "thumbs/adeet-20261225-193451-v1.jpg",
+    "topic": "เหตุการณ์น้ำท่วมกากน้ำตาลมหาศาลที่บอสตัน ค.ศ. 1919",
+    "series": "ประวัติศาสตร์ที่ถูกลืม",
+    "ep": 15,
+    "time": 1798202970.25011,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261225-193451-v1.mp4",
+    "youtube": {
+      "video_id": "_zoIXPiiu-k",
+      "url": "https://youtube.com/shorts/_zoIXPiiu-k",
+      "privacy": "public"
+    }
   }
 ]
