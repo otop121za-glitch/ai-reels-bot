@@ -1061,5 +1061,22 @@
     "ep": 1,
     "time": 1798331418.951126,
     "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261227-071647-v1.mp4"
+  },
+  {
+    "title": "ความลับรถไฟสายแรก",
+    "video": "20261227-122820-v1.mp4",
+    "caption": "รู้ไหมคะว่า รถไฟสายแรกของไทยไม่ได้สร้างเพื่อความสะดวกสบายอย่างเดียว แต่สร้างขึ้นเพื่อป้องกันการล่าอาณานิคมในสมัยรัชกาลที่ 5 เมื่อปีพุทธศักราช 2439\n\n#ประวัติศาสตร์ไทย #เรื่องน่ารู้ #รถไฟไทย #อดีตไม่ลับ #ประวัติศาสตร์สยาม",
+    "duration": 50.9,
+    "thumb": "thumbs/adeet-20261227-122820-v1.jpg",
+    "topic": "ประวัติศาสตร์รถไฟสายแรกของไทย พ.ศ. 2439",
+    "series": "ประวัติศาสตร์ไทยไม่ลับ",
+    "ep": 1,
+    "time": 1798349903.671847,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20261227-122820-v1.mp4",
+    "youtube": {
+      "video_id": "Z-Lrd89uIvo",
+      "url": "https://youtube.com/shorts/Z-Lrd89uIvo",
+      "privacy": "public"
+    }
   }
 ]
