@@ -1267,5 +1267,22 @@
       "url": "https://youtube.com/shorts/rhv0JNb3rRY",
       "privacy": "public"
     }
+  },
+  {
+    "title": "บุฟเฟต์ไม่ได้เริ่มให้กินอิ่ม",
+    "video": "20261231-201156-v1.mp4",
+    "caption": "รู้ไหมว่าบุฟเฟต์ที่เรากินกันถล่มทลาย จริงๆ แล้วมีที่มาจากโต๊ะวางของกินเล่นในสวีเดน จากนั้นถูกพัฒนาเป็นกลยุทธ์การตลาดสุดล้ำในลาสเวกัส\n\n#บุฟเฟต์ #จานนี้มีที่มา #ความรู้รอบตัว #ประวัติศาสตร์อาหาร #อร่อยบอกต่อ",
+    "duration": 53.2,
+    "thumb": "thumbs/kin-20261231-201156-v1.jpg",
+    "topic": "ที่มาของบุฟเฟต์ จากสวีเดนสู่ลาสเวกัส",
+    "series": "จานนี้มีที่มา",
+    "ep": 20,
+    "time": 1798723961.51437,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/kin-20261231-201156-v1.mp4",
+    "youtube": {
+      "video_id": "zuhwGEHZLKg",
+      "url": "https://youtube.com/shorts/zuhwGEHZLKg",
+      "privacy": "public"
+    }
   }
 ]
