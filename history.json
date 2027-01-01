@@ -1576,5 +1576,20 @@
       "url": "https://youtube.com/shorts/8xlvtzrbS1c",
       "privacy": "public"
     }
+  },
+  {
+    "title": "ผึ้งบินสูงกว่าเอเวอเรสต์",
+    "video": "20270101-200824-v1.mp4",
+    "caption": "ผึ้งตัวจิ๋วแต่บินสูงกว่ายอดเขาเอเวอเรสต์! ความลับที่นักวิทยาศาสตร์ยังตะลึง\n\n#ผึ้ง #เอเวอเรสต์ #สาระสะดุ้ง #ความรู้รอบตัว #สัตว์โลกน่ารัก",
+    "duration": 46.0,
+    "thumb": "thumbs/sara-20270101-200824-v1.jpg",
+    "topic": "ความลับการบินของผึ้งบัมเบิลบีที่สูงกว่ายอดเขาเอเวอเรสต์",
+    "time": 1798809558.655345,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20270101-200824-v1.mp4",
+    "youtube": {
+      "video_id": "4AhaE2i8auw",
+      "url": "https://youtube.com/shorts/4AhaE2i8auw",
+      "privacy": "public"
+    }
   }
 ]
