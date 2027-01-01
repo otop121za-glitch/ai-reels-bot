@@ -1559,5 +1559,22 @@
     "ep": 2,
     "time": 1798744419.283613,
     "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20270101-020046-v1.mp4"
+  },
+  {
+    "title": "หัวใจวาฬ เท่ารถยนต์",
+    "video": "20270101-110026-v2.mp4",
+    "caption": "หัวใจวาฬสีน้ำเงิน ใหญ่เท่ารถยนต์คันโต มหัศจรรย์สัตว์ยักษ์ใต้ท้องทะเลที่ฟังแล้วต้องอึ้ง\n\n#สาระสะดุ้ง #วาฬสีน้ำเงิน #เรื่องแปลก #สาระน่ารู้ #สัตว์โลกน่ารัก",
+    "duration": 59.8,
+    "thumb": "thumbs/sara-20270101-110026-v2.jpg",
+    "topic": "ขนาดหัวใจและหลอดเลือดของวาฬสีน้ำเงินเทียบเท่ารถยนต์",
+    "series": "ธรรมชาติมหัศจรรย์",
+    "ep": 1,
+    "time": 1798776730.711336,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/sara-20270101-110026-v2.mp4",
+    "youtube": {
+      "video_id": "8xlvtzrbS1c",
+      "url": "https://youtube.com/shorts/8xlvtzrbS1c",
+      "privacy": "public"
+    }
   }
 ]
