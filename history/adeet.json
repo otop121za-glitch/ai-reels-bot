@@ -1367,5 +1367,22 @@
       "url": "https://youtube.com/shorts/T1wDCy3VnhU",
       "privacy": "public"
     }
+  },
+  {
+    "title": "สงครามเพราะหมาตัวเดียว",
+    "video": "20270102-185717-v1.mp4",
+    "caption": "สงครามที่เกิดจากหมาตัวเดียว เมื่อทหารกรีกวิ่งตามหมาข้ามพรมแดน จนกลายเป็นเรื่องใหญ่ระดับโลกในปี 1925\n\n#ประวัติศาสตร์ #อดีตไม่ลับ #สาระ #เรื่องแปลก #WarOfTheStrayDog",
+    "duration": 54.8,
+    "thumb": "thumbs/adeet-20270102-185717-v1.jpg",
+    "topic": "ประวัติศาสตร์สงครามสุนัขจรจัด ค.ศ. 1925",
+    "series": "ประวัติศาสตร์ที่ถูกลืม",
+    "ep": 26,
+    "time": 1798891702.324373,
+    "media": "https://github.com/otop121za-glitch/ai-reels-bot/releases/download/clips/adeet-20270102-185717-v1.mp4",
+    "youtube": {
+      "video_id": "07FpT1HuLbw",
+      "url": "https://youtube.com/shorts/07FpT1HuLbw",
+      "privacy": "public"
+    }
   }
 ]
